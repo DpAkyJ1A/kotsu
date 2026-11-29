@@ -4,6 +4,7 @@ import type { JSONContent, TiptapEditorHTMLElement } from '@tiptap/core';
 import { expect, mocked, screen, spyOn, waitFor, within } from 'storybook/test';
 
 import { ShelvesProvider } from '@/modules/shelves';
+import { isApplePlatform } from '@/ui/shortcut';
 import { SidebarInset, SidebarProvider } from '@/ui/sidebar';
 import { Toaster } from '@/ui/toast';
 import { TooltipProvider } from '@/ui/tooltip';
@@ -53,6 +54,10 @@ const NOTES = doc(
 const DELETED_ID = '019a9c3e-0103-7000-8000-000000000103';
 
 const RAE = 'https://www.rae.es/';
+
+const MOD_CLICK = isApplePlatform(navigator.userAgent)
+  ? { metaKey: true }
+  : { ctrlKey: true };
 
 const LINKS_BODY = docOf(
   paragraph(
@@ -432,7 +437,7 @@ export const PastingAnAddressIntoMarkdownInCodePastesIt: Story = {
   },
 };
 
-function clickOn(element: Element, keys: { metaKey?: boolean } = {}) {
+function clickOn(element: Element, keys: Partial<typeof MOD_CLICK> = {}) {
   const { left, top, width, height } = element.getBoundingClientRect();
   const at = {
     bubbles: true,
@@ -457,7 +462,7 @@ export const ClickingADocLinkOpensTheDocAndModClickANewTab: Story = {
       `/docs/${IRREGULAR.id}`,
     );
 
-    clickOn(linkIn(body, 'the irregular ones'), { metaKey: true });
+    clickOn(linkIn(body, 'the irregular ones'), MOD_CLICK);
     await expect(opened).toHaveBeenCalledWith(
       `/docs/${IRREGULAR.id}`,
       '_blank',
