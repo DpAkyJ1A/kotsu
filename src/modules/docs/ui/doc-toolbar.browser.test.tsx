@@ -29,6 +29,7 @@ const LABELS: Record<Format, string> = {
   italic: 'Italic',
   strike: 'Strikethrough',
   code: 'Inline code',
+  link: 'Link',
   bulletList: 'Bulleted list',
   orderedList: 'Numbered list',
   taskList: 'Checklist',
@@ -46,6 +47,7 @@ const FORMATS: Format[] = [
   'italic',
   'strike',
   'code',
+  'link',
   'bulletList',
   'orderedList',
   'taskList',
@@ -91,7 +93,7 @@ function docOf(...content: JSONContent[]): JSONContent {
 }
 
 function Body({ content }: { content: Doc['content'] }) {
-  const editor = useDocEditor(content);
+  const editor = useDocEditor(content, vi.fn());
   return (
     <TooltipProvider delayDuration={0}>
       <DocToolbar editor={editor} />
@@ -352,7 +354,7 @@ describe('a button', () => {
   });
 });
 
-test('the toolbar has a button for every format: headings, marks, colours, lists, then the other blocks', async () => {
+test('the toolbar has a button for every format: headings, marks and the link, colours, lists, then the other blocks', async () => {
   await renderDoc(null);
 
   const names = toolbar()
@@ -361,10 +363,10 @@ test('the toolbar has a button for every format: headings, marks, colours, lists
     .map((element) => element.getAttribute('aria-label'));
 
   expect(names).toEqual([
-    ...FORMATS.slice(0, 7).map((format) => LABELS[format]),
+    ...FORMATS.slice(0, 8).map((format) => LABELS[format]),
     'Colour',
     'Last colour: red text',
-    ...FORMATS.slice(7).map((format) => LABELS[format]),
+    ...FORMATS.slice(8).map((format) => LABELS[format]),
   ]);
 });
 

@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { docPath } from '@/lib/doc-path';
 import type { PaletteColor } from '@/lib/palette-colors';
 
-import { docPath } from '../core/doc-path';
 import { shelfPath } from '../core/shelf-path';
 import { ITEM_ROW_BYTES, type Storage } from '../core/storage';
 import { ShelfDot } from './shelf-dot';

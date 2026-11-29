@@ -7,6 +7,10 @@ export function escapedText(text: string) {
     .replace(/<(?=[A-Za-z/!?])/g, '&lt;');
 }
 
+export function escapedLinkText(text: string) {
+  return escapedText(text).replaceAll(']', '\\]');
+}
+
 export function codeSpan(text: string) {
   const longestRun = Math.max(
     0,

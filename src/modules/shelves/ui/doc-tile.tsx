@@ -6,10 +6,10 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useRef } from 'react';
 
+import { docPath } from '@/lib/doc-path';
 import { IconButton } from '@/ui/icon-button';
 import { FileTextIcon, GripVerticalIcon } from '@/ui/icons';
 
-import { docPath } from '../core/doc-path';
 import { type Item, ITEM_TITLE_MAX_LENGTH } from '../core/item';
 import type { DocCardCounts } from '../core/shelf';
 import { DOC } from '../hooks/sortable-kinds';

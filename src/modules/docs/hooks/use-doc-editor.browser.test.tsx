@@ -5,7 +5,7 @@ import {
 } from '@tiptap/core';
 import { Selection } from '@tiptap/pm/state';
 import { EditorContent } from '@tiptap/react';
-import { describe, expect, onTestFinished, test } from 'vitest';
+import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, type Locator, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -29,7 +29,7 @@ const ROOM_UNDER_THE_TEXT_PX = 240;
 const CLICK_SPACING_PX = 12;
 
 function Body({ content }: { content: Doc['content'] }) {
-  const editor = useDocEditor(content);
+  const editor = useDocEditor(content, vi.fn());
   return (
     <>
       <textarea aria-label="Doc title" />

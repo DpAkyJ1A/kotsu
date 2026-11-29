@@ -4,12 +4,12 @@ import type { ResolvedPos } from '@tiptap/pm/model';
 import type { Transaction } from '@tiptap/pm/state';
 import { canJoin, liftTarget } from '@tiptap/pm/transform';
 
-import type { SlashBlock } from './slash-blocks';
+import type { LineBlock } from './slash-blocks';
 
 const LIST_ITEMS = new Set(['listItem', 'taskItem']);
 
 const TURN_PLAIN_LINE_INTO: Record<
-  SlashBlock,
+  LineBlock,
   (commands: SingleCommands) => boolean
 > = {
   text: () => true,
@@ -26,7 +26,7 @@ const TURN_PLAIN_LINE_INTO: Record<
     commands.insertContent([{ type: 'horizontalRule' }, { type: 'paragraph' }]),
 };
 
-export function insertBlock(editor: Editor, range: Range, block: SlashBlock) {
+export function insertBlock(editor: Editor, range: Range, block: LineBlock) {
   const isAlreadyInThePickedListOrQuote =
     containerOf(editor.state.doc.resolve(range.from)) === block;
   const chain = editor

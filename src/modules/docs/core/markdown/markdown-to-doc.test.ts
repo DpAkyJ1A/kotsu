@@ -10,6 +10,7 @@ import {
   docOf,
   heading,
   ITALIC,
+  link,
   listOf,
   paragraph,
   stored,
@@ -92,12 +93,32 @@ describe('markdownToDoc', () => {
     );
   });
 
-  test('keeps the words of what a doc can’t hold: deep headings, links, pictures, tables, other HTML', () => {
+  test('reads a link to a web page, an email address or a doc as a link, with the marks of its words', () => {
+    readsAs(
+      'See [the **RAE**](https://www.rae.es), <https://kotsu.app>, [write](mailto:teacher@example.com) and [Verbs](/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f).',
+      docOf(
+        paragraph(
+          'See ',
+          text('the ', link('https://www.rae.es')),
+          text('RAE', link('https://www.rae.es'), BOLD),
+          ', ',
+          text('https://kotsu.app', link('https://kotsu.app')),
+          ', ',
+          text('write', link('mailto:teacher@example.com')),
+          ' and ',
+          text('Verbs', link('/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f')),
+          '.',
+        ),
+      ),
+    );
+  });
+
+  test('keeps the words of what a doc can’t hold: deep headings, links it can’t follow, pictures, tables, other HTML', () => {
     readsAs(
       [
         '#### Deep',
         '',
-        'See [the guide](https://example.com/guide), <https://kotsu.app> and ![a cat](cat.png).',
+        'See [the guide](guide.md), [a script](javascript:alert(1)), [a page](/shelves) and ![a cat](cat.png).',
         '',
         '| verb | yo |',
         '|---|---|',
@@ -109,7 +130,7 @@ describe('markdownToDoc', () => {
       docOf(
         heading(3, 'Deep'),
         paragraph(
-          'See the guide (https://example.com/guide), https://kotsu.app and a cat.',
+          'See the guide (guide.md), a script (javascript:alert(1)), a page (/shelves) and a cat.',
         ),
         paragraph('verb | yo'),
         paragraph('ser | soy'),

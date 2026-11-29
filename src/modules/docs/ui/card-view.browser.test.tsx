@@ -1,7 +1,7 @@
 import type { JSONContent, TiptapEditorHTMLElement } from '@tiptap/core';
 import { EditorContent } from '@tiptap/react';
 import type { Locale } from 'next-intl';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { type Locator, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -50,7 +50,7 @@ function docOf(...content: JSONContent[]): JSONContent {
 }
 
 function Body({ content }: { content: Doc['content'] }) {
-  const editor = useDocEditor(content);
+  const editor = useDocEditor(content, vi.fn());
   return (
     <TooltipProvider delayDuration={0}>
       <DocToolbar editor={editor} />
@@ -500,7 +500,7 @@ describe('what goes into a card', () => {
       .getByRole('button', { name, exact: true });
   }
 
-  test('“/” in the answer offers only text, lists and code', async () => {
+  test('“/” in the answer offers only text, lists, code and a link', async () => {
     const body = await renderDoc(
       docOf(card('Why?', [paragraph('To grow')], CARD_ID)),
     );
@@ -521,6 +521,7 @@ describe('what goes into a card', () => {
       'Numbered list A list in order',
       'Checklist Things to tick off',
       'Code A block of code',
+      'Link To a doc or a web page',
     ]);
   });
 

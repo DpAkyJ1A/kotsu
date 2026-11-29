@@ -69,16 +69,23 @@ export function CommandDialogContent({
         <DialogPrimitive.Title className="sr-only">
           {title}
         </DialogPrimitive.Title>
-        <CommandPrimitive
-          data-slot="command"
-          label={title}
-          vimBindings={false}
-          className="flex min-h-0 flex-col"
-        >
-          {children}
-        </CommandPrimitive>
+        <Command label={title}>{children}</Command>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
+  );
+}
+
+export function Command({
+  className,
+  ...props
+}: ComponentProps<typeof CommandPrimitive>) {
+  return (
+    <CommandPrimitive
+      data-slot="command"
+      vimBindings={false}
+      className={cn('flex min-h-0 flex-col', className)}
+      {...props}
+    />
   );
 }
 

@@ -6,7 +6,7 @@ A doc's body is ProseMirror JSON in `item.content`, edited with Tiptap. `DocKit`
 what a doc may hold, and the editor and the server build their schema from it alike (`getSchema([DocKit])` runs in Node
 without a DOM): paragraphs, headings 1 to 3, bulleted, numbered and checklist lists (checklist items nest like the
 others), quotes, code blocks, lines, line breaks and cards (below); bold, italic, strike, code and colour. Underline (Markdown has no way to
-write it) and the starter kit's link (Kotsu's own links come later) are left out. Every paragraph, heading, list and
+write it) is left out; the link is Kotsu's own (below). Every paragraph, heading, list and
 checklist item, quote, code block and card carries a `blockId`, a uuid set by Tiptap's UniqueID, so a link can point at a
 place in a doc and a card keeps its identity: Enter keeps the id with the text that stays, and no two blocks in a doc
 share an id. A paste keeps the ids the doc doesn't have yet and drops the others (`core/block-ids.ts`, which replaces
@@ -25,7 +25,7 @@ Docs go to and from Markdown through `core/markdown/`, for MCP, export and the a
 Reading uses the lexer of `marked` and the rest is Kotsu's own ([ADR 0005](../../../docs/adr/0005-own-markdown-converter.md)).
 The Markdown is CommonMark with GitHub's strikethrough and checklists, plain wherever Markdown can say it: `#` to
 `###`, `**bold**`, `_italic_`, `~~strike~~`, `` `code` ``, `-` and `1.` lists, `- [x]`, `>` quotes, fenced code and
-`---`. HTML only where it can't: a colour is `<span data-color="blue" data-bg="yellow">`, a card is `<details>` with
+`---`, `[words](href)`. HTML only where it can't: a colour is `<span data-color="blue" data-bg="yellow">`, a card is `<details>` with
 the question in `<summary>` and the answer as Markdown under it, a line break is `<br>`, the empty first line of a list
 item with more under it is `<!-- -->`, and a mark Markdown can't hold (a bold word that ends in a space, an italic one
 inside a word) is `<strong>`, `<em>` or `<s>`: the writer tries the delimiters, reads the line back, and writes tags when
@@ -35,8 +35,8 @@ stay two lists. One blank line parts two blocks and each blank line more is an e
 fold them away); empty lines at the start and end of a doc, a quote, a list item or an answer are left out. Not in the Markdown:
 block ids (reading gives every block a new one, so a card read from Markdown is a new card) and a numbered list's letter
 or roman style (Markdown has only numbers). Reading never refuses, and it keeps the words of what a doc can't hold:
-`####` and deeper become `###`, a link its text with the address in brackets (only the text when the text is the
-address), a picture its alt text, a table one line per row with `|` between the cells, `<b>`, `<i>` and `<del>` the
+`####` and deeper become `###`, a link a doc can't follow (below) its text with the address in brackets (only the
+text when the text is the address), a picture its alt text, a table one line per row with `|` between the cells, `<b>`, `<i>` and `<del>` the
 marks, a colour outside the palette and any other HTML its text as written, `- [ ]` with nothing after it a checklist
 item; in a card's answer a heading becomes a line, a quote its lines, a divider goes, and a card inside gives its
 question and answer as lines. An address in the text stays text (GitHub's bare-address links are off), so the `_` in
@@ -331,11 +331,45 @@ closes, with nothing typed after it, is left to the browser, which may cut it of
 was lost is sent again from the old version and meets a `CONFLICT` with itself; and a doc deleted in another tab
 says «Not saved» and tries again with every edit.
 
+A link (`core/doc-link.ts`) is Tiptap's link mark with one attribute, `href`: a web address (`http`, `https`, `mailto`)
+or a doc's path, `/docs/<id>` (`docPath` and `docIdIn` in `src/lib/doc-path.ts`). `isLinkHref` (`core/link-href.ts`)
+decides which hrefs count, for the editor, `DocBody` (a link to `javascript:` or `/shelves` is refused like a heading
+level 7) and the Markdown reader, and the mark draws nothing else (`renderHTML` gives an address `target="_blank"` and
+`rel="noopener noreferrer"`, a doc path neither). It is not inclusive, so typing after a link doesn't extend it, and
+there is no autolink: an address typed or pasted alone stays text. `linkHrefFrom` turns what is typed into the picker
+or pasted over a selection into an href: `rae.es` becomes `https://rae.es/`, this app's own `/docs/<id>` address its
+path, words nothing. Typing `[words](address)` makes a link as the `)` goes in (Tiptap's `markdownLinks`, the
+address as typed); `core/doc-link.ts` adds two more, both finding the syntax with `markdownLinkWithAddressAt`
+(`core/markdown-link-at.ts`): `[](address)` typed without words links the address, shown without its `https://`, and
+a paste that lands in the address of `[words](…)`, such as an address pasted between the brackets of `[words]()`,
+links it as if the `)` had come last, the address read by `linkHrefFrom`. A paste of a whole link is left to Tiptap's
+own paste rule, and an address typed by hand into brackets already closed stays text, since halfway through
+`https://e` is a valid address already. In Markdown a link is `[words](href)`, with `]` in its words escaped, a `!` just before it
+escaped (it would make a picture) and the address in `<…>` when it holds a space, a bracket or a backslash; reading
+keeps a link whose href counts and gives any other its words with the address in brackets, as before.
+
+The picker (`ui/link-picker.tsx`) opens from the Link button, `/link`, ⌘K with text selected or the caret inside a
+link (otherwise ⌘K is left to the palette), and Edit on the hover card. A caret inside a link, or words selected
+within it, edit that link; a caret right after one starts a new link there. Which text it links lives in a ProseMirror plugin
+(`core/link-picker.ts`: `openLinkPicker` / `closeLinkPicker`, the range mapped through edits and tinted while the
+focus is in the field). One `cmdk` field: words filter the docs by title (`core/docs-to-link.ts`: every word in the title, this
+doc left out, this shelf's docs first), and an address gives «Link to …», first when it starts with a scheme or no doc
+matches, so `notes.md` finds the doc before it means a site. On a link, the last row is «Remove link», the way to
+unlink from the keyboard. Picking links the
+selection, or with nothing selected puts the doc's title (or the address as typed) as a linked text
+(`core/link-commands.ts`); Escape gives the focus back to the text. A mouse hovering a link for 400 ms opens the card
+(`ui/link-card.tsx`, `hooks/use-hovered-link.ts`) without taking the focus: the doc's current title and shelf from
+`useDocPlaces` (shelves), the address, or «This doc was deleted», with Edit, Copy (the full address) and Remove.
+A click follows the link (`hooks/link-click.ts`, in the editor's `handleClick`): a doc through the router passed into
+`useDocEditor`, an address or a ⌘/Ctrl-click in a new tab; Shift- and Alt-clicks only place the caret. Links to docs
+that aren't in the navigation are struck through by decorations (`core/broken-links.ts`), fed the ids of the docs that
+exist by `useDocsThatExist`; a paste over code, which holds no link, stays a paste; a doc waiting out its Undo after a delete already counts as gone.
+
 `DocPreview` (`ui/doc-preview.tsx`, through `index.ts`) draws the start of a doc for a shelf tile: a Server Component
 that renders the blocks with `@tiptap/static-renderer` from `DocKit`'s own `renderHTML`, so text colours, checklists and
 code look as in the editor, with the editor's text classes (`ui/doc-text.ts`, shared with `DocEditor`) at twice the
 width and half the size. A card is a chip with its question; a checklist box is drawn, not an `<input>`, since the tile
-is a link; the whole preview is `aria-hidden`, so the tile's name stays its title and counts. `previewBlocks`
+is a link, and so a link in the text is an underlined `<span>`; the whole preview is `aria-hidden`, so the tile's name stays its title and counts. `previewBlocks`
 (`core/preview-blocks.ts`) cuts what it draws to `PREVIEW_LENGTH` (600) characters of text, each block and list item
 counting as one more, and keeps only a card's question, so a doc whose first block is a long list or a huge paragraph
 still sends the browser only a tile's worth (the server still reads the eight blocks whole, at most a doc's 500 KB

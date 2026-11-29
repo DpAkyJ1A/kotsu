@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import type { JSONContent } from '@tiptap/core';
-import { expect, fireEvent, screen, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, fn, screen, waitFor, within } from 'storybook/test';
 
 import { LARGEST_DOC_BYTES } from '../core/save-limits';
 import type { SaveStatus } from '../core/save-state';
@@ -34,7 +34,7 @@ type DocSaveStatusStoryArgs = {
 };
 
 function WithAnEditor(args: DocSaveStatusStoryArgs) {
-  const editor = useDocEditor(GUITAR);
+  const editor = useDocEditor(GUITAR, fn());
 
   return <DocSaveStatus {...args} editor={editor} storageHref={STORAGE_HREF} />;
 }

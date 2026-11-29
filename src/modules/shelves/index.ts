@@ -2,7 +2,7 @@ export {
   COLLAPSED_SHELVES_COOKIE,
   collapsedShelvesFrom,
 } from './core/collapsed-shelves';
-export { docPath } from './core/doc-path';
+export { useDocPlaces } from './hooks/use-doc-places';
 export { DocBreadcrumb } from './ui/doc-breadcrumb';
 export { DocTitle } from './ui/doc-title';
 export { ShelfDot } from './ui/shelf-dot';

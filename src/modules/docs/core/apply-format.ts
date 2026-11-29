@@ -1,8 +1,10 @@
 import { CommandManager, type Editor, type SingleCommands } from '@tiptap/core';
 
 import { blocksAt } from './blocks-at';
+import { canLink } from './doc-link';
 import { type Format, isToggle, type Toggle } from './formats';
 import { insertBlock } from './insert-block';
+import { openLinkPicker } from './link-picker';
 import { canMakeCard, makeCard } from './make-card';
 
 const TOGGLES: Record<Toggle, (commands: SingleCommands) => boolean> = {
@@ -31,6 +33,10 @@ export function applyFormat(editor: Editor, format: Format) {
     makeCard(editor);
     return;
   }
+  if (format === 'link') {
+    openLinkPicker(editor);
+    return;
+  }
   if (!isToggle(format)) {
     insertUnderTheLine(editor, format);
     return;
@@ -52,6 +58,7 @@ export function isFormatOn(editor: Editor, format: Format) {
 
 export function canApplyFormat(editor: Editor, format: Format) {
   if (format === 'card') return canMakeCard(editor.state);
+  if (format === 'link') return canLink(editor.state);
   if (!isToggle(format)) {
     return blocksAt(editor.state.selection.$from).includes(format);
   }
@@ -62,7 +69,10 @@ export function canApplyFormat(editor: Editor, format: Format) {
     .run();
 }
 
-function insertUnderTheLine(editor: Editor, block: Exclude<Format, Toggle>) {
+function insertUnderTheLine(
+  editor: Editor,
+  block: Exclude<Format, Toggle | 'link'>,
+) {
   const { from } = editor.state.selection;
   editor.commands.focus();
   insertBlock(editor, { from, to: from }, block);

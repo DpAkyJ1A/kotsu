@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 
 import { DocKit } from './doc-kit';
 import { insertBlock } from './insert-block';
-import type { SlashBlock } from './slash-blocks';
+import type { LineBlock } from './slash-blocks';
 
 const QUERY = /\/\w*/;
 
@@ -105,7 +105,7 @@ function withoutIds(node: JSONContent): JSONContent {
   };
 }
 
-function pickAndType(content: JSONContent[], block: SlashBlock) {
+function pickAndType(content: JSONContent[], block: LineBlock) {
   const editor = editorWith(content);
   const range = rangeOfQuery(editor);
   editor.commands.setTextSelection(range.to);
@@ -115,7 +115,7 @@ function pickAndType(content: JSONContent[], block: SlashBlock) {
 }
 
 describe('on a line that holds only the query, the line becomes the block', () => {
-  test.each<[SlashBlock, JSONContent[]]>([
+  test.each<[LineBlock, JSONContent[]]>([
     ['text', [paragraph('hablo')]],
     ['heading1', [heading(1, 'hablo')]],
     ['heading2', [heading(2, 'hablo')]],
@@ -145,7 +145,7 @@ describe('on a line that holds only the query, the line becomes the block', () =
 });
 
 describe('on a line with text, the block goes below it and takes the caret', () => {
-  test.each<[SlashBlock, JSONContent]>([
+  test.each<[LineBlock, JSONContent]>([
     ['text', paragraph('hablo')],
     ['heading1', heading(1, 'hablo')],
     ['heading2', heading(2, 'hablo')],

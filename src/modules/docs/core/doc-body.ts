@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { COLOURS } from './colours';
 import { HEADING_LEVELS } from './doc-kit';
 import { DOC_SCHEMA } from './doc-schema';
+import { isLinkHref } from './link-href';
 
 const ORDERED_LIST_STYLES = ['1', 'a', 'A', 'i', 'I'];
 
@@ -17,6 +18,7 @@ const ATTRIBUTE_VALUES: Record<string, z.ZodType> = {
   language: z.string().nullable(),
   color: z.enum(COLOURS).nullable(),
   backgroundColor: z.enum(COLOURS).nullable(),
+  href: z.string().refine(isLinkHref),
 };
 
 export const DocBody = z

@@ -17,6 +17,19 @@ function docOf(...content: unknown[]) {
   return { type: 'doc', content };
 }
 
+function linked(href: unknown) {
+  return docOf({
+    type: 'paragraph',
+    content: [
+      {
+        type: 'text',
+        text: 'hablo',
+        marks: [{ type: 'link', attrs: { href } }],
+      },
+    ],
+  });
+}
+
 function coloured(attrs: Record<string, unknown>) {
   return docOf({
     type: 'paragraph',
@@ -119,6 +132,36 @@ describe('DocBody', () => {
     expect(DocBody.safeParse(coloured({ color: 'blue' })).success).toBe(true);
   });
 
+  test.each([
+    ['a web page', 'https://www.rae.es/conjugar'],
+    ['an email address', 'mailto:teacher@example.com'],
+    ['a doc', `/docs/${BLOCK_ID}`],
+  ])('takes a link to %s', (_, href) => {
+    expect(DocBody.safeParse(linked(href)).success).toBe(true);
+  });
+
+  test('drops what a link brings from elsewhere besides its address, such as a target', () => {
+    const json = docOf({
+      type: 'paragraph',
+      content: [
+        {
+          type: 'text',
+          text: 'hablo',
+          marks: [
+            {
+              type: 'link',
+              attrs: { href: 'https://www.rae.es', target: '_self' },
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(DocBody.parse(json).content?.[0]?.content?.[0]?.marks).toEqual([
+      { type: 'link', attrs: { href: 'https://www.rae.es' } },
+    ]);
+  });
+
   test('drops an attribute of a mark the schema does not know, as it does for a block', () => {
     expect(DocBody.parse(coloured({ color: 'red', fontSize: '72px' }))).toEqual(
       docOf({
@@ -199,6 +242,9 @@ describe('DocBody', () => {
       'a palette colour in another case',
       coloured({ backgroundColor: 'Yellow' }),
     ],
+    ['a link that runs a script', linked('javascript:alert(1)')],
+    ['a link to another page of the app', linked('/shelves')],
+    ['a link without an address', linked(null)],
     [
       'an unknown node type named like a property of every object',
       docOf({ type: '__proto__' }),

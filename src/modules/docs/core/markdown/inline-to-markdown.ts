@@ -1,8 +1,14 @@
 import type { JSONContent } from '@tiptap/core';
 import type { Node } from '@tiptap/pm/model';
 
+import { LINK } from '../doc-link';
 import { DOC_SCHEMA } from '../doc-schema';
-import { codeSpan, escapedText, withSafeEdges } from './escape-markdown';
+import {
+  codeSpan,
+  escapedLinkText,
+  escapedText,
+  withSafeEdges,
+} from './escape-markdown';
 import { canClose, canOpen } from './flanking';
 import { inlineFromMarkdown } from './inline-from-markdown';
 import { lexInline } from './lexer';
@@ -13,7 +19,7 @@ type Piece =
   | { kind: 'content'; markdown: string }
   | { kind: 'open' | 'close'; mark: Mark };
 
-const WRAPPING_MARKS = ['textStyle', 'bold', 'italic', 'strike'];
+const WRAPPING_MARKS = [LINK, 'textStyle', 'bold', 'italic', 'strike'];
 
 const DELIMITERS: Record<string, string> = {
   bold: '**',
@@ -90,7 +96,8 @@ function isSameMark(a: Mark | undefined, b: Mark | undefined) {
   return (
     a?.type === b?.type &&
     a?.attrs?.color === b?.attrs?.color &&
-    a?.attrs?.backgroundColor === b?.attrs?.backgroundColor
+    a?.attrs?.backgroundColor === b?.attrs?.backgroundColor &&
+    a?.attrs?.href === b?.attrs?.href
   );
 }
 
@@ -105,8 +112,9 @@ function closing(mark: Mark): Piece {
 function contentOf(node: JSONContent) {
   if (node.type === 'hardBreak') return '<br>';
   const text = node.text ?? '';
-  const isCode = node.marks?.some((mark) => mark.type === 'code') ?? false;
-  return isCode ? codeSpan(text) : escapedText(text);
+  const has = (type: string) => node.marks?.some((mark) => mark.type === type);
+  if (has('code')) return codeSpan(text);
+  return has(LINK) ? escapedLinkText(text) : escapedText(text);
 }
 
 function pairsWrittenAsDelimiters(pieces: Piece[]) {
@@ -142,13 +150,25 @@ function charAfter(pieces: Piece[], index: number) {
 
 function written(pieces: Piece[], asDelimiters: Set<number>) {
   return pieces
-    .map((piece, index) => writtenPiece(piece, asDelimiters.has(index)))
+    .map((piece, index) => {
+      const markdown = writtenPiece(piece, asDelimiters.has(index));
+      return opensALink(pieces[index + 1])
+        ? markdown.replace(/!$/, '\\!')
+        : markdown;
+    })
     .join('');
+}
+
+function opensALink(piece: Piece | undefined) {
+  return piece?.kind === 'open' && piece.mark.type === LINK;
 }
 
 function writtenPiece(piece: Piece, asDelimiter: boolean) {
   if (piece.kind === 'content') return piece.markdown;
   const { mark, kind } = piece;
+  if (mark.type === LINK) {
+    return kind === 'open' ? '[' : `](${destinationOf(mark)})`;
+  }
   if (asDelimiter) return DELIMITERS[mark.type] ?? '';
   if (mark.type === 'textStyle') {
     return kind === 'open' ? colourTag(mark) : '</span>';
@@ -164,4 +184,11 @@ function colourTag({ attrs }: Mark) {
   const marker =
     typeof background === 'string' ? ` data-bg="${background}"` : '';
   return `<span${text}${marker}>`;
+}
+
+function destinationOf({ attrs }: Mark) {
+  const href = typeof attrs?.href === 'string' ? attrs.href : '';
+  return /[\s()<>\\]/.test(href)
+    ? `<${href.replace(/[<>\\]/g, '\\$&')}>`
+    : href;
 }

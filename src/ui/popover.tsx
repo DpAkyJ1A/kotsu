@@ -14,6 +14,12 @@ export function PopoverTrigger(
   return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />;
 }
 
+export function PopoverAnchor(
+  props: ComponentProps<typeof PopoverPrimitive.Anchor>,
+) {
+  return <PopoverPrimitive.Anchor data-slot="popover-anchor" {...props} />;
+}
+
 // Opening moves the focus to the first control inside. The page stays usable: a click outside closes the
 // popover, as Escape does, and Escape gives the focus back to the trigger. It needs an accessible name, an
 // `aria-label` or a heading pointed at by `aria-labelledby`

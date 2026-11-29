@@ -1,7 +1,7 @@
 import type { TiptapEditorHTMLElement } from '@tiptap/core';
 import { EditorContent } from '@tiptap/react';
 import type { Locale } from 'next-intl';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { type Locator, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
@@ -22,10 +22,11 @@ const EVERY_BLOCK = [
   'Quote',
   'Code',
   'Divider',
+  'Link',
 ];
 
 function Body({ content }: { content: Doc['content'] }) {
-  const editor = useDocEditor(content);
+  const editor = useDocEditor(content, vi.fn());
   return <EditorContent editor={editor} />;
 }
 
@@ -370,7 +371,7 @@ describe('the keyboard', () => {
 
     await userEvent.keyboard('{ArrowUp}{ArrowUp}');
     await expect
-      .element(option('Divider'))
+      .element(option('Link'))
       .toHaveAttribute('aria-selected', 'true');
 
     await userEvent.keyboard('{ArrowDown}');

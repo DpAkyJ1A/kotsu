@@ -23,8 +23,10 @@ The doors: `api.ts` gives other modules' domain code `createShelf` (onboarding m
 of each shelf and item command, `loaders.ts` gives pages `loadNavigation`, `loadShelf` and `loadStorage`, and
 `index.ts` gives the app layout `ShelvesProvider`, `ShelfNav` (the sidebar's tree) and the folded-shelves cookie
 (`COLLAPSED_SHELVES_COOKIE`, `collapsedShelvesFrom`) and `StorageUsage` (Settings → Storage), the pages `ShelvesScreen` (the
-Shelves tab), `ShelfHeading`, `ShelfScreen` (a shelf's docs), `DocBreadcrumb` (a doc page's header) and `docPath`, and other modules
-`ShelfDot`, `DocTitle` (the doc editor's title) and `useFormatSize` (the doc's size in its details).
+Shelves tab), `ShelfHeading`, `ShelfScreen` (a shelf's docs) and `DocBreadcrumb` (a doc page's header), and other modules
+`ShelfDot`, `DocTitle` (the doc editor's title), `useFormatSize` (the doc's size in its details) and `useDocPlaces`
+(every doc with its shelf, in the sidebar's order, for the docs' links). A doc's address, `docPath`, lives in
+`src/lib/doc-path.ts`, since a doc's links point at it too.
 `ShelvesProvider` holds the two lists every view shows, shelves and items, each with its own reducer from `core/`
 (`applyShelfChange`, `applyItemChange`): changes appear at once (`useOptimistic`) and the page is rendered again when
 the action answers; a refused one puts the list back and says why in a toast. Delete hides a shelf or a doc and waits

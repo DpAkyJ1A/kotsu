@@ -6,11 +6,11 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
 
+import { docPath } from '@/lib/doc-path';
 import { isCurrentSection } from '@/ui/current-section';
 import { IconButton } from '@/ui/icon-button';
 import { FileTextIcon, GripVerticalIcon } from '@/ui/icons';
 
-import { docPath } from '../core/doc-path';
 import { type Item, ITEM_TITLE_MAX_LENGTH } from '../core/item';
 import { DOC } from '../hooks/sortable-kinds';
 import { useItems } from '../hooks/use-items';

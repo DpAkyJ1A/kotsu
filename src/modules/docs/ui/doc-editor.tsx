@@ -3,6 +3,7 @@
 import { EditorContent } from '@tiptap/react';
 import { cn } from 'cn';
 import type { LinkProps } from 'next/link';
+import { useRouter } from 'next/navigation';
 import type { ComponentProps } from 'react';
 
 import { DocBreadcrumb, DocTitle } from '@/modules/shelves';
@@ -10,6 +11,7 @@ import { DocBreadcrumb, DocTitle } from '@/modules/shelves';
 import type { Doc } from '../core/doc';
 import { useDocEditor } from '../hooks/use-doc-editor';
 import { useDocSaving } from '../hooks/use-doc-saving';
+import { useDocsThatExist } from '../hooks/use-docs-that-exist';
 import { CardStatusesContext } from './card-statuses';
 import { ConflictDialog } from './conflict-dialog';
 import { DocBar } from './doc-bar';
@@ -18,6 +20,8 @@ import { DocOutline } from './doc-outline';
 import { DocSaveStatus } from './doc-save-status';
 import { DOC_TEXT_CLASS_NAME } from './doc-text';
 import { DocToolbar } from './doc-toolbar';
+import { LinkCard } from './link-card';
+import { LinkPicker } from './link-picker';
 import { StorageFullBanner } from './storage-full-banner';
 
 const BODY_CLASS_NAME = cn(
@@ -34,8 +38,12 @@ type DocEditorProps = {
 };
 
 export function DocEditor({ doc, title, place, storageHref }: DocEditorProps) {
-  const editor = useDocEditor(doc.content);
+  const router = useRouter();
+  const editor = useDocEditor(doc.content, (path) => {
+    router.push(path);
+  });
   const saving = useDocSaving(editor, doc);
+  useDocsThatExist(editor);
 
   return (
     <CardStatusesContext value={doc.cardStatuses}>
@@ -66,6 +74,11 @@ export function DocEditor({ doc, title, place, storageHref }: DocEditorProps) {
           <DocCardCounts editor={editor} />
           <EditorContent editor={editor} className={BODY_CLASS_NAME} />
         </article>
+        <LinkPicker
+          editor={editor}
+          here={{ docId: doc.id, shelfId: place.doc.shelfId }}
+        />
+        <LinkCard editor={editor} />
         <ConflictDialog
           isOpen={saving.isAskingAboutAConflict}
           onReload={saving.reload}
