@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
+import { DocPreview } from '@/modules/docs';
 import { ShelfHeading, ShelfScreen } from '@/modules/shelves';
 import { loadNavigation, loadShelf } from '@/modules/shelves/loaders';
 import { ChevronLeftIcon } from '@/ui/icons';
@@ -27,7 +28,7 @@ export default async function ShelfPage({
   params,
 }: PageProps<'/shelves/[shelfId]'>) {
   const { shelfId } = await params;
-  const [shelf, { cardCounts }, t] = await Promise.all([
+  const [shelf, { cardCounts, firstBlocks }, t] = await Promise.all([
     shelfOf(params),
     loadShelf(shelfId),
     getTranslations(),
@@ -45,7 +46,16 @@ export default async function ShelfPage({
         </Link>
         <ShelfHeading shelf={shelf} />
       </PageHeader>
-      <ShelfScreen shelfId={shelf.id} cardCounts={cardCounts} />
+      <ShelfScreen
+        shelfId={shelf.id}
+        cardCounts={cardCounts}
+        previews={Object.fromEntries(
+          Object.entries(firstBlocks).map(([id, blocks]) => [
+            id,
+            <DocPreview key={id} blocks={blocks} />,
+          ]),
+        )}
+      />
     </>
   );
 }

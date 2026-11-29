@@ -18,7 +18,7 @@ export function NewDocTile({ shelfId, ref }: NewDocTileProps) {
         <button
           ref={ref}
           type="button"
-          className="flex aspect-4/3 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-input text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="flex aspect-3/4 w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-input text-sm font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring @lg:aspect-square"
         >
           <PlusIcon className="size-6" />
           <span className="sr-only group-only/new:not-sr-only">

@@ -88,7 +88,7 @@ const meta = {
   parameters: { nextjs: { appDirectory: true } },
   globals: { viewport: { value: 'desktop' } },
   render: ({ cardCounts }) => (
-    <ShelfScreen shelfId={SPANISH.id} cardCounts={cardCounts} />
+    <ShelfScreen shelfId={SPANISH.id} cardCounts={cardCounts} previews={{}} />
   ),
   decorators: [
     (Story) => (

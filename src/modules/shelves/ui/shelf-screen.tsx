@@ -2,7 +2,7 @@
 
 import { DragDropProvider } from '@dnd-kit/react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 
 import { itemsOn } from '../core/item-change';
 import type { CardCountsByDoc } from '../core/shelf';
@@ -15,9 +15,14 @@ import { NewDocTile } from './new-doc-tile';
 type ShelfScreenProps = {
   shelfId: string;
   cardCounts: CardCountsByDoc;
+  previews: Record<string, ReactNode>;
 };
 
-export function ShelfScreen({ shelfId, cardCounts }: ShelfScreenProps) {
+export function ShelfScreen({
+  shelfId,
+  cardCounts,
+  previews,
+}: ShelfScreenProps) {
   const t = useTranslations('shelves');
   const { items } = useItems();
   const docs = itemsOn(items, shelfId);
@@ -49,6 +54,7 @@ export function ShelfScreen({ shelfId, cardCounts }: ShelfScreenProps) {
               key={doc.id}
               doc={doc}
               cardCounts={cardCounts[doc.id]}
+              preview={previews[doc.id]}
               index={index}
               onLeave={() => newDocButton.current?.focus()}
             />

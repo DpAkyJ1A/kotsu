@@ -1,6 +1,7 @@
 import 'server-only';
 
-import { and, count, desc, eq, sql } from 'drizzle-orm';
+import type { JSONContent } from '@tiptap/core';
+import { and, count, desc, eq, isNotNull, sql } from 'drizzle-orm';
 
 import { liveCards } from '@/modules/cards/api';
 import type { Ctx } from '@/server/ctx/load-ctx';
@@ -36,17 +37,21 @@ export async function getNavigation(
 export const getShelf = query(
   GetShelfInput,
   async (ctx, { id }): Promise<ShelfContents> => {
-    const [[found], counts] = await Promise.all([
+    const [[found], counts, starts] = await Promise.all([
       ctx.db
         .select({ id: shelf.id })
         .from(shelf)
         .where(and(eq(shelf.id, id), eq(shelf.userId, ctx.userId))),
       cardCountsOn(ctx, id),
+      firstBlocksOn(ctx, id),
     ]);
     if (!found) throw new AppError('NOT_FOUND');
     return {
       cardCounts: Object.fromEntries(
         counts.map(({ itemId, ...docCounts }) => [itemId, docCounts]),
+      ),
+      firstBlocks: Object.fromEntries(
+        starts.map(({ itemId, blocks }) => [itemId, blocks]),
       ),
     };
   },
@@ -66,6 +71,27 @@ function cardCountsOn(ctx: Ctx, shelfId: string) {
     .innerJoin(card, and(eq(card.itemId, item.id), liveCards(ctx)))
     .where(and(eq(item.userId, ctx.userId), eq(item.shelfId, shelfId)))
     .groupBy(item.id);
+}
+
+const FIRST_EIGHT_BLOCKS = '$.content[0 to 7]';
+
+function firstBlocksOn(ctx: Ctx, shelfId: string) {
+  return ctx.db
+    .select({
+      itemId: item.id,
+      blocks: sql<
+        JSONContent[]
+      >`jsonb_path_query_array(${item.content}, ${FIRST_EIGHT_BLOCKS}::jsonpath)`,
+    })
+    .from(item)
+    .where(
+      and(
+        eq(item.userId, ctx.userId),
+        eq(item.shelfId, shelfId),
+        eq(item.kind, 'doc'),
+        isNotNull(item.content),
+      ),
+    );
 }
 
 export async function getStorage(ctx: Ctx): Promise<Storage> {

@@ -4,7 +4,7 @@ import { useSortable } from '@dnd-kit/react/sortable';
 import { cn } from 'cn';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 
 import { IconButton } from '@/ui/icon-button';
 import { FileTextIcon, GripVerticalIcon } from '@/ui/icons';
@@ -20,16 +20,23 @@ import { DocMenu } from './doc-menu';
 import { NameInput } from './name-input';
 
 const TILE_CLASS_NAME =
-  'flex aspect-4/3 flex-col justify-between gap-3 rounded-xl border bg-card p-3';
+  'flex aspect-3/4 @lg:aspect-square flex-col gap-2.5 rounded-xl border bg-card p-2';
 
 type DocTileProps = {
   doc: Item;
   cardCounts: DocCardCounts | undefined;
+  preview: ReactNode;
   index: number;
   onLeave: () => void;
 };
 
-export function DocTile({ doc, cardCounts, index, onLeave }: DocTileProps) {
+export function DocTile({
+  doc,
+  cardCounts,
+  preview,
+  index,
+  onLeave,
+}: DocTileProps) {
   const t = useTranslations('shelves');
   const items = useItems();
   const linkRef = useRef<HTMLAnchorElement>(null);
@@ -57,18 +64,21 @@ export function DocTile({ doc, cardCounts, index, onLeave }: DocTileProps) {
     >
       {rename.editing ? (
         <div className={TILE_CLASS_NAME}>
-          <DocIcon />
-          <NameInput
-            label={t('docs.title')}
-            maxLength={ITEM_TITLE_MAX_LENGTH}
-            defaultValue={doc.title}
-            {...rename.editing}
-            onSave={(title, ending) => {
-              if (title !== doc.title) items.rename(doc.id, title);
-              rename.stop(ending);
-            }}
-            onCancel={rename.stop}
-          />
+          <Sheet>{preview}</Sheet>
+          <span className="flex items-center gap-2 px-1">
+            <DocIcon />
+            <NameInput
+              label={t('docs.title')}
+              maxLength={ITEM_TITLE_MAX_LENGTH}
+              defaultValue={doc.title}
+              {...rename.editing}
+              onSave={(title, ending) => {
+                if (title !== doc.title) items.rename(doc.id, title);
+                rename.stop(ending);
+              }}
+              onCancel={rename.stop}
+            />
+          </span>
         </div>
       ) : (
         <Link
@@ -81,19 +91,22 @@ export function DocTile({ doc, cardCounts, index, onLeave }: DocTileProps) {
           )}
           onClick={handleClick}
         >
-          <DocIcon />
-          <span className="grid gap-0.5">
-            <span
-              ref={titleRef}
-              className="line-clamp-2 text-sm font-semibold wrap-break-word"
-            >
-              {doc.title}
-            </span>
-            {cardCounts && (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                {t('docs.cardCounts', cardCounts)}
+          <Sheet>{preview}</Sheet>
+          <span className="flex items-start gap-2 px-1 pb-0.5">
+            <DocIcon />
+            <span className="grid min-w-0 gap-0.5">
+              <span
+                ref={titleRef}
+                className="line-clamp-2 text-sm font-semibold wrap-break-word"
+              >
+                {doc.title}
               </span>
-            )}
+              {cardCounts && (
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {t('docs.cardCounts', cardCounts)}
+                </span>
+              )}
+            </span>
           </span>
         </Link>
       )}
@@ -118,10 +131,18 @@ export function DocTile({ doc, cardCounts, index, onLeave }: DocTileProps) {
   );
 }
 
+function Sheet({ children }: { children: ReactNode }) {
+  return (
+    <div className="min-h-0 flex-1 overflow-hidden rounded-lg border bg-background mask-b-from-60%">
+      {children}
+    </div>
+  );
+}
+
 function DocIcon() {
   return (
-    <span className="grid size-8 place-items-center rounded-lg bg-blue text-blue-foreground">
-      <FileTextIcon className="size-4" />
+    <span className="grid size-5 shrink-0 place-items-center rounded-md bg-blue text-blue-foreground">
+      <FileTextIcon className="size-3" />
     </span>
   );
 }

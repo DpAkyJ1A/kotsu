@@ -61,6 +61,14 @@ here from the sidebar, has none until the page is loaded again. A
 missing shelf or another user's answers `NOT_FOUND`, an id that isn't a uuid `VALIDATION`, and the page turns both into
 a 404.
 
+Above the title a tile shows the start of its doc as a small page that fades out at the bottom (square tiles, a 3:4
+page on a phone, where two columns leave little height). `getShelf` also gives `firstBlocks`: the first eight blocks of
+each doc on the shelf that has a body, cut out by Postgres (`jsonb_path_query_array(content, '$.content[0 to 7]')`), so
+there is no stored preview to keep fresh. `shelves` can't draw a doc, since `docs` depends on `shelves`, so the page
+(the composition root) turns each doc's blocks into `DocPreview` from `docs` on the server and hands `ShelfScreen`
+`previews`, one element per doc id; a tile without one (a doc never written in, or one made a moment ago) shows an
+empty page.
+
 In the sidebar each shelf lists its docs under its row (`ShelfTree` → `ShelfBranch` → `DocRow`). Every shelf starts
 open, its docs one step in along a thin line that falls from the shelf's dot. On hover or keyboard focus the dot of a
 shelf with docs turns into an arrow that folds it away (on a touch screen the arrow stays), and the folded ones live in a cookie of shelf ids that the app layout reads, so the tree

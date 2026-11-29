@@ -234,6 +234,18 @@ function cardsIn(ctx: Ctx, itemId: string, fronts: string[]) {
   );
 }
 
+function paragraph(line: string) {
+  return { type: 'paragraph', content: [{ type: 'text', text: line }] };
+}
+
+function docOf(content: unknown[]) {
+  return { type: 'doc', content };
+}
+
+async function setContent(db: Db, id: string, content: unknown) {
+  await db.update(item).set({ content }).where(eq(item.id, id));
+}
+
 function blockIdOf(itemId: string, position: number) {
   return `${itemId.slice(0, -2)}${String(position).padStart(2, '0')}`;
 }
@@ -279,11 +291,9 @@ describe('getShelf', () => {
     await cardsIn(ada, numbers.id, ['uno', 'dos']);
     await cardsIn(ada, chords.id, ['C major']);
 
-    expect(await getShelf(ada, { id: spanish.id })).toEqual({
-      cardCounts: {
-        [kitchen.id]: { cards: 3, toReview: 2 },
-        [numbers.id]: { cards: 2, toReview: 0 },
-      },
+    expect((await getShelf(ada, { id: spanish.id })).cardCounts).toEqual({
+      [kitchen.id]: { cards: 3, toReview: 2 },
+      [numbers.id]: { cards: 2, toReview: 0 },
     });
   });
 
@@ -308,12 +318,53 @@ describe('getShelf', () => {
     await cardsIn(ada, numbers.id, ['uno']);
     await cardsIn(ada, numbers.id, []);
 
-    expect(await getShelf(ada, { id: spanish.id })).toEqual({
-      cardCounts: { [kitchen.id]: { cards: 1, toReview: 0 } },
+    expect((await getShelf(ada, { id: spanish.id })).cardCounts).toEqual({
+      [kitchen.id]: { cards: 1, toReview: 0 },
     });
     expect(
       await db.select().from(card).where(eq(card.itemId, numbers.id)),
     ).toHaveLength(1);
+  });
+
+  test('gives the first eight blocks of each doc on that shelf that has a body, and nothing for a sheet', async ({
+    db,
+  }) => {
+    const ada = await ctxOf(db, await createUser(db, 'ada@example.com'), NOW);
+    const spanish = await createShelf(ada, { name: 'Spanish' });
+    const guitar = await createShelf(ada, { name: 'Guitar' });
+    const kitchen = await createItem(ada, {
+      shelfId: spanish.id,
+      kind: 'doc',
+      title: 'Kitchen',
+    });
+    const greetings = await createItem(ada, {
+      shelfId: spanish.id,
+      kind: 'doc',
+      title: 'Greetings',
+    });
+    await createItem(ada, { shelfId: spanish.id, kind: 'doc', title: 'Notes' });
+    const words = await createItem(ada, {
+      shelfId: spanish.id,
+      kind: 'sheet',
+      title: 'Words',
+    });
+    const chords = await createItem(ada, {
+      shelfId: guitar.id,
+      kind: 'doc',
+      title: 'Chords',
+    });
+    const lines = Array.from({ length: 10 }, (_, index) =>
+      paragraph(`line ${String(index + 1)}`),
+    );
+    await setContent(db, kitchen.id, docOf(lines));
+    await setContent(db, greetings.id, docOf([paragraph('¡Hola!')]));
+    await setContent(db, words.id, docOf([paragraph('a cell')]));
+    await setContent(db, chords.id, docOf([paragraph('C major')]));
+
+    expect((await getShelf(ada, { id: spanish.id })).firstBlocks).toEqual({
+      [kitchen.id]: lines.slice(0, 8),
+      [greetings.id]: [paragraph('¡Hola!')],
+    });
   });
 
   test("answers NOT_FOUND for a missing shelf or another user's", async ({

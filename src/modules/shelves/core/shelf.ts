@@ -1,3 +1,4 @@
+import type { JSONContent } from '@tiptap/core';
 import { z } from 'zod';
 
 import { PALETTE_COLORS, type PaletteColor } from '@/lib/palette-colors';
@@ -43,4 +44,7 @@ export type DocCardCounts = { cards: number; toReview: number };
 
 export type CardCountsByDoc = Record<string, DocCardCounts>;
 
-export type ShelfContents = { cardCounts: CardCountsByDoc };
+export type ShelfContents = {
+  cardCounts: CardCountsByDoc;
+  firstBlocks: Record<string, JSONContent[]>;
+};
