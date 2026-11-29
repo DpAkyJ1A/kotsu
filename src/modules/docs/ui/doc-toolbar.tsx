@@ -24,7 +24,7 @@ import { TextColours } from './text-colours';
 
 const TEXT_GROUPS: Format[][] = [
   ['heading1', 'heading2', 'heading3'],
-  ['bold', 'italic', 'strike', 'code'],
+  ['bold', 'italic', 'strike', 'code', 'link'],
 ];
 
 const BLOCK_GROUPS: Format[][] = [
@@ -61,7 +61,10 @@ export function DocToolbar({ editor }: DocToolbarProps) {
     ));
 
   return (
-    <Toolbar aria-label={t('label')}>
+    <Toolbar
+      aria-label={t('label')}
+      className="@max-3xl:gap-0 @max-3xl:[&>[data-slot=toolbar-separator]]:mx-px"
+    >
       {TEXT_GROUPS.map((group, index) => (
         <Fragment key={group.join()}>
           {index > 0 && <ToolbarSeparator />}

@@ -12,6 +12,7 @@ const NODE_OF: Record<SlashBlock, string> = {
   orderedList: 'orderedList',
   taskList: 'taskList',
   card: CARD,
+  link: 'paragraph',
   blockquote: 'blockquote',
   codeBlock: 'codeBlock',
   horizontalRule: 'horizontalRule',

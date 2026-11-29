@@ -130,6 +130,10 @@
         "label": "Card",
         "description": "Question with a hidden answer"
       },
+      "link": {
+        "label": "Link",
+        "description": "To a doc or a web page"
+      },
       "blockquote": {
         "label": "Quote",
         "description": "Set a quote apart"
@@ -142,6 +146,20 @@
         "label": "Divider",
         "description": "A line between parts"
       }
+    },
+    "link": {
+      "picker": "Link",
+      "placeholder": "Paste a link or search docs",
+      "results": "Where the link goes",
+      "linkTo": "Link to {address}",
+      "docs": "Docs",
+      "noDocs": "No docs match",
+      "edit": "Edit link",
+      "copy": "Copy link",
+      "copyFailed": "Couldn't copy the link",
+      "copied": "Link copied",
+      "remove": "Remove link",
+      "deleted": "This doc was deleted"
     },
     "toolbar": {
       "label": "Formatting",

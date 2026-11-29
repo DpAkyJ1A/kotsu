@@ -8,6 +8,7 @@ import { GalleryVerticalEndIcon } from '@/ui/icons';
 
 import { CARD } from '../core/card-parts';
 import { DocKit } from '../core/doc-kit';
+import { LINK, LINK_CLASS_NAME } from '../core/doc-link';
 import { previewBlocks } from '../core/preview-blocks';
 import { DOC_TEXT_CLASS_NAME } from './doc-text';
 
@@ -27,6 +28,7 @@ export function DocPreview({ blocks }: DocPreviewProps) {
         content: { type: 'doc', content: previewBlocks(blocks) },
         options: {
           nodeMapping: { [CARD]: CardChip, taskItem: ChecklistItem },
+          markMapping: { [LINK]: LinkText },
         },
       })}
     </div>
@@ -34,6 +36,10 @@ export function DocPreview({ blocks }: DocPreviewProps) {
 }
 
 type NodeProps = { node: Node; children?: ReactNode };
+
+function LinkText({ children }: { children?: ReactNode }) {
+  return <span className={LINK_CLASS_NAME}>{children}</span>;
+}
 
 function CardChip({ node }: NodeProps) {
   return (

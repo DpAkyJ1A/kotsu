@@ -4,9 +4,9 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { docPath } from '@/lib/doc-path';
 import { isCurrentSection } from '@/ui/current-section';
 
-import { docPath } from '../core/doc-path';
 import type { Item } from '../core/item';
 import { itemsOn } from '../core/item-change';
 import type { Shelf } from '../core/shelf';

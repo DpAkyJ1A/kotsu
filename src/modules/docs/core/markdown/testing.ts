@@ -59,6 +59,10 @@ export const ITALIC: Mark = { type: 'italic' };
 export const STRIKE: Mark = { type: 'strike' };
 export const CODE: Mark = { type: 'code' };
 
+export function link(href: string): Mark {
+  return { type: 'link', attrs: { href } };
+}
+
 export function colour(color: string | null, backgroundColor: string | null) {
   return { type: 'textStyle', attrs: { color, backgroundColor } };
 }

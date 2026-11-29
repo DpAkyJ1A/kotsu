@@ -19,9 +19,12 @@ const SLASH_BLOCKS = [
     name: 'horizontalRule',
     keywords: ['hr', 'divider', 'line', 'horizontal rule'],
   },
+  { name: 'link', keywords: ['link', 'url', 'web page', 'doc'] },
 ] as const;
 
 export type SlashBlock = (typeof SLASH_BLOCKS)[number]['name'];
+
+export type LineBlock = Exclude<SlashBlock, 'link'>;
 
 type LabelOf = (block: SlashBlock) => string;
 

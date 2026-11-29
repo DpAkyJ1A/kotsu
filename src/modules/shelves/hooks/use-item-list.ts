@@ -2,6 +2,7 @@ import { useRouter } from 'next/navigation';
 import { startTransition, useOptimistic } from 'react';
 import { v7 as uuidv7 } from 'uuid';
 
+import { docPath } from '@/lib/doc-path';
 import { useActionMutation } from '@/ui/use-action-mutation';
 
 import {
@@ -10,7 +11,6 @@ import {
   moveItemAction,
   renameItemAction,
 } from '../actions';
-import { docPath } from '../core/doc-path';
 import type { Item } from '../core/item';
 import { applyItemChange, type ItemChange } from '../core/item-change';
 

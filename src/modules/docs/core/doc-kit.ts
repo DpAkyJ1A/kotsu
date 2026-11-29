@@ -7,6 +7,7 @@ import type { Colouring } from './apply-colour';
 import { BLOCK_ID, BlockIds } from './block-ids';
 import { Card } from './card';
 import { CARD } from './card-parts';
+import { DocLink } from './doc-link';
 import { FIRST_LAST_COLOUR } from './last-colour';
 import { TextColour } from './text-colour';
 
@@ -51,6 +52,7 @@ export const DocKit = Extension.create<DocKitOptions>({
         nested: true,
         a11y: { checkboxLabel: this.options.checklistItemLabel },
       }),
+      DocLink,
       TextColour.configure({ lastColour: this.options.lastColour }),
       Card.configure({ view: this.options.cardView }),
       BlockIds.configure({

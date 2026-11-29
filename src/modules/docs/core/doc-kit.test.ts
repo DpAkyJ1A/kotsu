@@ -88,6 +88,25 @@ const EVERY_BLOCK = docOf(
   { type: 'codeBlock', content: [text('yo hablo\ntú hablas')] },
   { type: 'horizontalRule' },
   paragraph(text('Line one'), { type: 'hardBreak' }, text('line two')),
+  paragraph(
+    text('See '),
+    {
+      type: 'text',
+      text: 'the RAE',
+      marks: [{ type: 'link', attrs: { href: 'https://www.rae.es' } }],
+    },
+    text(' and '),
+    {
+      type: 'text',
+      text: 'Irregular verbs',
+      marks: [
+        {
+          type: 'link',
+          attrs: { href: '/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f' },
+        },
+      ],
+    },
+  ),
   card(
     [text('¿Qué significa '), text('hablar', ['italic']), text('?')],
     paragraph(text('to speak')),
@@ -133,6 +152,7 @@ test('builds the schema in Node, without a DOM, with the blocks and marks of Mar
     'bold',
     'code',
     'italic',
+    'link',
     'strike',
     'textStyle',
   ]);
@@ -164,10 +184,6 @@ test.each<[string, JSONContent]>([
   [
     'underline, which Markdown has no way to write',
     docOf(paragraph(text('hola', ['underline']))),
-  ],
-  [
-    'a link from the starter kit, since Kotsu brings its own (task 1.9)',
-    docOf(paragraph(text('hola', ['link']))),
   ],
   [
     'a list item outside a list',

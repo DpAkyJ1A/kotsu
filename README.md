@@ -51,13 +51,17 @@ arrow beside the question (or ⌘⇧Enter) shows and hides the answer; a doc ope
 status (every card is New until practice arrives), and a line under the title counts the doc's cards by status as you
 type («3 cards · 1 got it · 1 to review · 1 new»). Every save keeps a row per card in the card index, with the answer as
 Markdown; a card cut and pasted back within seven days keeps its status, while a copy in another doc is a new card. On a wider screen a row of buttons above the title does the same with a click: three headings, bold,
-italic, strike and code, the three lists, a quote, a code block and a line, the card (last, in violet), and colour: «A» opens a row of nine text colours and a row of nine backgrounds (gray to red, as in Notion, each
+italic, strike, code and link, the three lists, a quote, a code block and a line, the card (last, in violet), and colour: «A» opens a row of nine text colours and a row of nine backgrounds (gray to red, as in Notion, each
 readable in the light and the dark theme), each with Default to take it off, and the button beside it paints the
 selection with the last colour picked (red text until the first pick; ⌘⇧H does the same). It lights up what the caret
 is in, and each button's tooltip shows its shortcut and its Markdown ("Bold ⌘B **text**"). It shares one bar with where the doc is ("Spanish › Verbs") and whether it is saved, and the bar stays at
 the top of the window as you scroll: one row when the page is wide, with the buttons right over the text, two rows when
 it is narrower or the sidebar takes the room. Under it, in the right margin, the doc's headings make an outline that
-marks the one you are reading; a click scrolls to a heading. On a wide page it is a list, on a narrower one a column of
+marks the one you are reading; a click scrolls to a heading. Words become a link with the Link button, ⌘K with them
+selected, a web address pasted over them, or typed as `[words](https://…)`; `/link` puts a doc's title as a link where
+you type. One field takes a web address or searches your docs by title, this shelf's first. A link to a doc opens it,
+any other link (or one clicked with ⌘) opens in a new tab; hovering a link shows the doc and its shelf, or the address,
+with Edit, Copy and Remove, and a link to a deleted doc is struck through. On a wide page it is a list, on a narrower one a column of
 dashes that opens the list on a hover. The text saves itself once you pause (a grey dot pulses in that bar,
 then a quiet check; a red "!" with "Offline", "Doc full", "Storage full" or "Not saved" when it can't), and once more
 as you close the tab, which asks before it closes only when the text can't be saved. A doc holds up to 500 KB of text

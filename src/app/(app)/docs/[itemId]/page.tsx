@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
+import { docPath } from '@/lib/doc-path';
 import { settingsDialogLink } from '@/modules/account';
 import { DocEditor } from '@/modules/docs';
 import { loadDoc } from '@/modules/docs/loaders';
-import { docPath } from '@/modules/shelves';
 import { loadNavigation } from '@/modules/shelves/loaders';
 
 async function placeOf(itemId: string) {

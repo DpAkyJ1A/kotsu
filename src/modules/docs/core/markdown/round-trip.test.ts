@@ -17,6 +17,7 @@ import {
   HARD_BREAK,
   heading,
   ITALIC,
+  link,
   listOf,
   paragraph,
   stored,
@@ -94,6 +95,25 @@ const SAMPLES: [string, JSONContent][] = [
       paragraph(' "Q&A" <3 it\'s '),
       paragraph('trailing  '),
       paragraph(' '),
+    ),
+  ],
+  [
+    'links to a web page, an email address and a doc, with marks inside and around',
+    docOf(
+      paragraph(
+        text('See ', BOLD),
+        text('the ', BOLD, link('https://www.rae.es/conjugar?v=ser')),
+        text('RAE', link('https://www.rae.es/conjugar?v=ser')),
+        text(', write', link('mailto:teacher@example.com'), ITALIC),
+        text('Verbs', link('/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f')),
+        text('Ser', link('https://en.wikipedia.org/wiki/Ser_(verb)')),
+        '!',
+      ),
+      heading(2, 'Links'),
+      card(
+        [text('¿Qué es ', link('https://www.rae.es')), text('ser?')],
+        paragraph(text('to be', link('https://www.rae.es'))),
+      ),
     ),
   ],
   [
@@ -264,14 +284,25 @@ const colourMark = fc
   .filter(([color, background]) => color !== null || background !== null)
   .map(([color, background]) => colour(color, background));
 
+const linkMark = fc
+  .constantFrom(
+    'https://www.rae.es',
+    'https://en.wikipedia.org/wiki/Ser_(verb)',
+    '/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f',
+  )
+  .map(link);
+
 const wrappingMarks = fc
   .tuple(
     fc.subarray([BOLD, ITALIC, STRIKE]),
     fc.option(colourMark, { nil: null }),
+    fc.option(linkMark, { nil: null }),
   )
-  .map(([marks, colourMarks]) =>
-    colourMarks ? [colourMarks, ...marks] : marks,
-  );
+  .map(([marks, colourMarks, linkMarks]) => [
+    ...(linkMarks ? [linkMarks] : []),
+    ...(colourMarks ? [colourMarks] : []),
+    ...marks,
+  ]);
 
 const styledText = fc.oneof(
   fc.tuple(word, wrappingMarks).map(([value, marks]) => text(value, ...marks)),

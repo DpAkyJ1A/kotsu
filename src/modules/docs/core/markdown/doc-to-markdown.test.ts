@@ -11,6 +11,7 @@ import {
   HARD_BREAK,
   heading,
   ITALIC,
+  link,
   listOf,
   paragraph,
   STRIKE,
@@ -132,6 +133,35 @@ describe('docToMarkdown', () => {
         '<s>gone </s><span data-color="red" data-bg="yellow">**red on yellow**</span>',
         '',
       ].join('\n'),
+    );
+  });
+
+  test('writes a link with its address, the marks of its words inside it', () => {
+    const doc = docOf(
+      paragraph(
+        'See ',
+        text('the ', link('https://www.rae.es')),
+        text('RAE', link('https://www.rae.es'), BOLD),
+        ' and ',
+        text('Verbs', link('/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f')),
+      ),
+    );
+
+    expect(docToMarkdown(doc)).toBe(
+      'See [the **RAE**](https://www.rae.es) and [Verbs](/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f)\n',
+    );
+  });
+
+  test('a link keeps a bracket in its words, an address with brackets and a ! just before it', () => {
+    const doc = docOf(
+      paragraph(
+        'Wow!',
+        text('[sic] or ]', link('https://en.wikipedia.org/wiki/Ser_(verb)')),
+      ),
+    );
+
+    expect(docToMarkdown(doc)).toBe(
+      'Wow\\![\\[sic\\] or \\]](<https://en.wikipedia.org/wiki/Ser_(verb)>)\n',
     );
   });
 

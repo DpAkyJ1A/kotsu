@@ -15,6 +15,7 @@ const ENGLISH: Record<SlashBlock, string> = {
   orderedList: 'Numbered list',
   taskList: 'Checklist',
   card: 'Card',
+  link: 'Link',
   blockquote: 'Quote',
   codeBlock: 'Code',
   horizontalRule: 'Divider',
@@ -29,6 +30,7 @@ const RUSSIAN: Record<SlashBlock, string> = {
   orderedList: 'Нумерованный список',
   taskList: 'Чеклист',
   card: 'Карточка',
+  link: 'Ссылка',
   blockquote: 'Цитата',
   codeBlock: 'Код',
   horizontalRule: 'Разделитель',
@@ -51,7 +53,7 @@ function isOpenInEnglish(query: string, { wasOpen }: { wasOpen: boolean }) {
 }
 
 describe('findSlashBlocks', () => {
-  test('lists every block, the card first, before anything is typed', () => {
+  test('lists every block, the card first and the link last, before anything is typed', () => {
     expect(inEnglish('')).toEqual([
       'card',
       'text',
@@ -64,6 +66,7 @@ describe('findSlashBlocks', () => {
       'blockquote',
       'codeBlock',
       'horizontalRule',
+      'link',
     ]);
   });
 
@@ -108,6 +111,12 @@ describe('findSlashBlocks', () => {
   test('takes a space at the end of a query as no space', () => {
     expect(inEnglish('list ')).toEqual(inEnglish('list'));
     expect(inEnglish('heading 2 ')).toEqual(['heading2']);
+  });
+
+  test('finds the link by what it leads to', () => {
+    expect(inEnglish('url')).toEqual(['link']);
+    expect(inEnglish('web')).toEqual(['link']);
+    expect(inRussian('ссыл')).toEqual(['link']);
   });
 
   test('ignores case', () => {

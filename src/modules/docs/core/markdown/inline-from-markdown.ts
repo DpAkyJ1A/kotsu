@@ -2,6 +2,8 @@ import type { JSONContent } from '@tiptap/core';
 import type { MarkedToken, Tokens } from 'marked';
 
 import { isColour } from '../colours';
+import { LINK } from '../doc-link';
+import { isLinkHref } from '../link-href';
 import { asMarkedTokens } from './lexer';
 
 type Mark = NonNullable<JSONContent['marks']>[number];
@@ -134,7 +136,14 @@ function nodesOfToken(token: MarkedToken, marks: Mark[]): JSONContent[] {
 }
 
 function linkNodes(link: Tokens.Link, marks: Mark[]) {
-  const words = nodesOf(asMarkedTokens(link.tokens), marks);
+  const tokens = asMarkedTokens(link.tokens);
+  if (isLinkHref(link.href)) {
+    return nodesOf(
+      tokens,
+      withMark(marks, { type: LINK, attrs: { href: link.href } }),
+    );
+  }
+  const words = nodesOf(tokens, marks);
   return isSpelledOut(link)
     ? words
     : [...words, ...text(` (${link.href})`, marks)];

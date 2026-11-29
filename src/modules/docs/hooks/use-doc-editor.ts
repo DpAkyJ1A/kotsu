@@ -9,10 +9,13 @@ import { useEffect, useState } from 'react';
 
 import { TOUCH_SCREEN, useMediaQuery, WIDE_SCREEN } from '@/ui/use-media-query';
 
+import { BrokenLinks } from '../core/broken-links';
 import type { Doc } from '../core/doc';
 import { DocKit } from '../core/doc-kit';
+import { LinkPickerPlugin } from '../core/link-picker';
 import { CardView } from '../ui/card-view';
 import { SlashMenu } from '../ui/slash-menu';
+import { followTheLinkClicked, type GoTo } from './link-click';
 import { readLastColour } from './use-last-colour';
 
 export const ROOM_UNDER_THE_DOC_BAR_PX = 112;
@@ -29,7 +32,7 @@ type Words = {
   emptyChecklistItem: string;
 };
 
-export function useDocEditor(content: Doc['content']) {
+export function useDocEditor(content: Doc['content'], goTo: GoTo) {
   const t = useTranslations('docs');
   const placeholder = t('placeholder');
   const emptyLineHint = t('emptyLineHint');
@@ -61,6 +64,8 @@ export function useDocEditor(content: Doc['content']) {
       SlashMenu.configure({
         labelOf: (block) => translations.get()(`slashMenu.${block}.label`),
       }),
+      LinkPickerPlugin,
+      BrokenLinks,
     ],
     content,
     immediatelyRender: false,
@@ -78,6 +83,7 @@ export function useDocEditor(content: Doc['content']) {
       scrollThreshold: roomAroundTheCaret,
       scrollMargin: roomAroundTheCaret,
       handleClick: (view, _position, event) => {
+        if (followTheLinkClicked(view, event, goTo)) return true;
         if (!isUnderTheText(view, event)) return false;
         view.dispatch(
           view.state.tr.setSelection(Selection.atEnd(view.state.doc)),

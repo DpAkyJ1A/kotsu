@@ -9,6 +9,7 @@ import {
   type SuggestionProps,
 } from '@tiptap/suggestion';
 
+import { applyFormat } from '../core/apply-format';
 import { blocksAt } from '../core/blocks-at';
 import { insertBlock } from '../core/insert-block';
 import { isSlashMenuOpen, type SlashBlock } from '../core/slash-blocks';
@@ -49,6 +50,11 @@ export const SlashMenu = Extension.create<SlashMenuOptions>({
             available: blocksAt(state.doc.resolve(range.from)),
           }),
         command: ({ editor, range, props }) => {
+          if (props === 'link') {
+            editor.chain().deleteRange(range).run();
+            applyFormat(editor, 'link');
+            return;
+          }
           insertBlock(editor, range, props);
         },
         offset: { mainAxis: GAP_TO_THE_CARET_PX },
