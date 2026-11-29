@@ -55,9 +55,9 @@ const DELETED_ID = '019a9c3e-0103-7000-8000-000000000103';
 
 const RAE = 'https://www.rae.es/';
 
-const MOD_CLICK = isApplePlatform(navigator.userAgent)
-  ? { metaKey: true }
-  : { ctrlKey: true };
+const IS_APPLE = isApplePlatform(navigator.userAgent);
+const MOD_K = IS_APPLE ? '{Meta>}k{/Meta}' : '{Control>}k{/Control}';
+const MOD_CLICK = IS_APPLE ? { metaKey: true } : { ctrlKey: true };
 
 const LINKS_BODY = docOf(
   paragraph(
@@ -225,7 +225,7 @@ export const ModKLinksTheSelectionToADocOnThisShelfFirst: Story = {
     await select(body, 'estar');
     const stop = keysTakenWhile();
 
-    await userEvent.keyboard('{Meta>}k{/Meta}');
+    await userEvent.keyboard(MOD_K);
     await expect(stop()).toEqual([true]);
     const dialog = await picker();
     await expect(
@@ -264,7 +264,7 @@ export const ModKWithNothingSelectedIsLeftToThePalette: Story = {
     await caretAtTheEnd(body);
     const stop = keysTakenWhile();
 
-    await userEvent.keyboard('{Meta>}k{/Meta}');
+    await userEvent.keyboard(MOD_K);
 
     await expect(stop()).toEqual([false]);
     await expect(screen.queryByRole('dialog', { name: 'Link' })).toBeNull();
@@ -295,7 +295,7 @@ export const EscapeClosesThePickerAndKeepsTheText: Story = {
     const body = await docBody(canvas);
     await select(body, 'Ser and estar');
 
-    await userEvent.keyboard('{Meta>}k{/Meta}');
+    await userEvent.keyboard(MOD_K);
     await picker();
     await userEvent.keyboard('{Escape}');
 
@@ -582,7 +582,7 @@ export const AWordThatLooksLikeAnAddressFindsTheDocFirst: Story = {
     const body = await docBody(canvas);
     await select(body, 'Ser and estar');
 
-    await userEvent.keyboard('{Meta>}k{/Meta}');
+    await userEvent.keyboard(MOD_K);
     const dialog = await picker();
     await userEvent.keyboard('notes.md');
 
@@ -607,7 +607,7 @@ export const ModKInALinkEditsItAndCanRemoveIt: Story = {
       editorOf(body).state.selection.from,
     );
 
-    await userEvent.keyboard('{Meta>}k{/Meta}');
+    await userEvent.keyboard(MOD_K);
     const dialog = await picker();
     await expect(within(dialog).getByRole('combobox')).toHaveValue(RAE);
     await userEvent.click(
