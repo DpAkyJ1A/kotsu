@@ -331,5 +331,15 @@ closes, with nothing typed after it, is left to the browser, which may cut it of
 was lost is sent again from the old version and meets a `CONFLICT` with itself; and a doc deleted in another tab
 says «Not saved» and tries again with every edit.
 
+`DocPreview` (`ui/doc-preview.tsx`, through `index.ts`) draws the start of a doc for a shelf tile: a Server Component
+that renders the blocks with `@tiptap/static-renderer` from `DocKit`'s own `renderHTML`, so text colours, checklists and
+code look as in the editor, with the editor's text classes (`ui/doc-text.ts`, shared with `DocEditor`) at twice the
+width and half the size. A card is a chip with its question; a checklist box is drawn, not an `<input>`, since the tile
+is a link; the whole preview is `aria-hidden`, so the tile's name stays its title and counts. `previewBlocks`
+(`core/preview-blocks.ts`) cuts what it draws to `PREVIEW_LENGTH` (600) characters of text, each block and list item
+counting as one more, and keeps only a card's question, so a doc whose first block is a long list or a huge paragraph
+still sends the browser only a tile's worth (the server still reads the eight blocks whole, at most a doc's 500 KB
+per tile).
+
 - **Writes:** the body of doc items: `item.content`, `item.plain_text`, `item.version`, `item.size_bytes`.
 - **Depends on:** `shelves`, `cards`.
