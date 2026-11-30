@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 
 import { DocPreview } from '@/modules/docs';
+import { PracticeShelfButton } from '@/modules/practice';
+import { loadSetup } from '@/modules/practice/loaders';
 import { ShelfHeading, ShelfScreen } from '@/modules/shelves';
 import { loadNavigation, loadShelf } from '@/modules/shelves/loaders';
 import { ChevronLeftIcon } from '@/ui/icons';
@@ -28,11 +30,14 @@ export default async function ShelfPage({
   params,
 }: PageProps<'/shelves/[shelfId]'>) {
   const { shelfId } = await params;
-  const [shelf, { cardCounts, firstBlocks }, t] = await Promise.all([
-    shelfOf(params),
-    loadShelf(shelfId),
-    getTranslations(),
-  ]);
+  const [shelf, { cardCounts, firstBlocks }, { shelves }, t] =
+    await Promise.all([
+      shelfOf(params),
+      loadShelf(shelfId),
+      loadSetup(),
+      getTranslations(),
+    ]);
+  const practiceCounts = shelves.find(({ id }) => id === shelfId)?.counts;
 
   return (
     <>
@@ -49,6 +54,15 @@ export default async function ShelfPage({
       <ShelfScreen
         shelfId={shelf.id}
         cardCounts={cardCounts}
+        practice={
+          practiceCounts && (
+            <PracticeShelfButton
+              shelfId={shelf.id}
+              color={shelf.color}
+              counts={practiceCounts}
+            />
+          )
+        }
         previews={Object.fromEntries(
           Object.entries(firstBlocks).map(([id, blocks]) => [
             id,

@@ -16,12 +16,14 @@ type ShelfScreenProps = {
   shelfId: string;
   cardCounts: CardCountsByDoc;
   previews: Record<string, ReactNode>;
+  practice?: ReactNode;
 };
 
 export function ShelfScreen({
   shelfId,
   cardCounts,
   previews,
+  practice,
 }: ShelfScreenProps) {
   const t = useTranslations('shelves');
   const { items } = useItems();
@@ -32,6 +34,7 @@ export function ShelfScreen({
 
   return (
     <div className="@container grid gap-4 px-6 pt-2 pb-8">
+      {practice}
       {docs.length === 0 && (
         <div className="grid gap-1">
           <p className="font-semibold">{t('emptyShelf')}</p>

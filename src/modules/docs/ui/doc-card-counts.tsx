@@ -1,13 +1,9 @@
-import type { Editor } from '@tiptap/core';
 import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
-import { use } from 'react';
 
 import type { CardStatus } from '@/lib/card-statuses';
 
-import { cardCountsOf } from '../core/card-counts';
-import { useEditorDoc } from '../hooks/use-editor-doc';
-import { CardStatusesContext } from './card-statuses';
+import { useDocCardCounts } from '../hooks/use-doc-card-counts';
 
 const SHOWN_IN_ORDER = ['got_it', 'review', 'new'] as const;
 
@@ -17,13 +13,9 @@ const STATUS_DOTS = {
   new: 'bg-muted-foreground',
 } as const satisfies Record<CardStatus, string>;
 
-type DocCardCountsProps = { editor: Editor | null };
-
-export function DocCardCounts({ editor }: DocCardCountsProps) {
+export function DocCardCounts() {
   const t = useTranslations('docs.card.counts');
-  const statuses = use(CardStatusesContext);
-  const doc = useEditorDoc(editor);
-  const counts = doc && cardCountsOf(doc, statuses);
+  const counts = useDocCardCounts();
   if (!counts?.total) return null;
 
   return (

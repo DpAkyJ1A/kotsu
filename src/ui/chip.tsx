@@ -2,6 +2,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
 import type { ComponentProps } from 'react';
 
+import { PALETTE_TINT } from './palette-tint';
+
 // A short status or tag, such as a card's "Review". The colours are `palette_color` from the database
 const chipVariants = cva(
   'inline-flex w-fit shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap',
@@ -9,15 +11,7 @@ const chipVariants = cva(
     variants: {
       color: {
         neutral: 'bg-muted text-muted-foreground',
-        violet: 'bg-violet text-violet-foreground',
-        blue: 'bg-blue text-blue-foreground',
-        amber: 'bg-amber text-amber-foreground',
-        green: 'bg-green text-green-foreground',
-        pink: 'bg-pink text-pink-foreground',
-        orange: 'bg-orange text-orange-foreground',
-        red: 'bg-red text-red-foreground',
-        teal: 'bg-teal text-teal-foreground',
-        slate: 'bg-slate text-slate-foreground',
+        ...PALETTE_TINT,
       },
     },
     defaultVariants: { color: 'neutral' },
