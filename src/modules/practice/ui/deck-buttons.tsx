@@ -6,8 +6,12 @@ import type { ReviewResult } from '@/lib/review-results';
 import { Button } from '@/ui/button';
 import { CheckIcon, RotateCwIcon } from '@/ui/icons';
 
+import { buttonScaleOf } from '../core/leaning';
+import type { Leaning } from '../core/swipe';
+
 type DeckButtonsProps = {
   tally: { review: number; gotIt: number };
+  leaning: Leaning | null;
   isRevealed: boolean;
   onAnswer: (result: ReviewResult) => void;
   onToggleAnswer: () => void;
@@ -15,8 +19,11 @@ type DeckButtonsProps = {
 
 const ROUND_ON_PHONES = 'max-md:size-11 max-md:rounded-full max-md:px-0';
 
+const GROWS = 'transition-[color,background-color,scale]';
+
 export function DeckButtons({
   tally,
+  leaning,
   isRevealed,
   onAnswer,
   onToggleAnswer,
@@ -32,7 +39,9 @@ export function DeckButtons({
           className={cn(
             'w-full bg-amber text-amber-foreground hover:bg-amber/70',
             ROUND_ON_PHONES,
+            GROWS,
           )}
+          style={{ scale: buttonScaleOf(leaning, 'review') }}
           onClick={() => {
             onAnswer('review');
           }}
@@ -60,7 +69,9 @@ export function DeckButtons({
           className={cn(
             'w-full bg-green text-green-foreground hover:bg-green/70',
             ROUND_ON_PHONES,
+            GROWS,
           )}
+          style={{ scale: buttonScaleOf(leaning, 'got_it') }}
           onClick={() => {
             onAnswer('got_it');
           }}

@@ -215,6 +215,10 @@
     display: none;
   }
 
+  :root:has([data-no-swipe-back]) {
+    overscroll-behavior-x: none;
+  }
+
   [data-theme='light'] {
     color-scheme: light;
   }

@@ -62,8 +62,31 @@ moves nothing. The question sits in its middle, sized by its length (`core/text-
 the card (`useTapToFlip`: a single click that isn't on a link or a button and doesn't select text) turns it over in
 3D; the side turned up takes the focus, the one turned away is `aria-hidden` and `inert`, and with reduced motion it
 turns at once. The back shows the question small
-and the answer: a short one big in the middle, a longer one as doc text that scrolls inside. Up to two cards peek from
-behind (`CardStack`, `cardsBehind`), and the answers so far are counted (`tallyOf`): a row under the deck on a phone,
-numbers in the buttons on a computer. Undo turns the card back to its question.
+and the answer: a short one big in the middle, a longer one as doc text that scrolls inside. The real next card and a
+blank sheet lie behind, muted (`CardStack`, `deckSlotsOf`), and the answers so far are counted (`tallyOf`): a row under
+the deck on a phone, numbers in the buttons on a computer. Undo turns the card back to its question.
+
+A finger or the mouse drags the top card (`usePointerSwipe`: pointer events on the whole screen, so a stack that comes
+back after the last card still listens; a drag after 8 px, then pointer capture on the stack, so the click that ends a
+drag lands on the stack and never turns the card). Two fingers on a trackpad slide it sideways (`useTrackpadSwipe`:
+wheel events on the whole screen, read by `core/trackpad.ts`: the first event picks the axis, a sideways gesture is
+ours and kept from scrolling, and the swing left after a decision is swallowed). `core/swipe.ts` turns a drag into a
+direction, a strength and a tilt, and decides on release: past 30% of the card's width (at most 140 px) sideways or
+20% of its height (at most 120 px) up, or a quick flick after 24 px; anything else springs back. While a card is
+dragged it shows an outline and a stamp (`SwipeMark`), the button of that answer grows (`core/leaning.ts`), the next
+card rises into place and the stack leans a quarter as much. On a side whose text scrolls, up and down stay a scroll
+(`useScrollsInside` sets `touch-action`), and Skip is the button or ↑.
+
+Every answer, swiped or not, sends the card off (`useFlights`, whose updates read the state they change, so the
+toast's Undo, made with an older render, still finds the card in the air): `deckSlotsOf` keeps it in the stack as a
+flying slot until it lands 300 ms later (`useLanding`, whose `FLIGHT_MS` is also the transition's duration), and keeps
+the slots in deck order, keyed by position, so one DOM node goes next → top → flying and React never moves it (a moved
+node loses its transition). `core/pose.ts` gives each slot its pose (translate, rotate, scale, opacity, shade) and CSS
+transitions move it; there is no WAAPI, because Chrome starts no transition on a property while an animation runs on
+it. Undo of a card still in the air flies it back from where it is; one that landed is drawn where it flew to, its
+style is read once, and it slides back (`useSlideBack`). With reduced motion nothing tilts or rises, and a flight is a
+fade. The screen carries `data-no-swipe-back`, which turns off the browser's back swipe (`theme.css`:
+`overscroll-behavior-x: none`).
+
 Each decision replaces one toast with Undo (`useDecisionToast`). After the last card, Done calls `finishSession` and
 goes back to the Practice tab; the screen carries `data-hides-tab-bar`, which hides the phone's tab bar (`theme.css`).
