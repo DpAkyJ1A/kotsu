@@ -19,3 +19,4 @@ So a card cut and pasted back (or brought back with ⌘Z) within seven days keep
 new row, and one back after more than seven days is new again. Readers see only live cards, through
 `domain/live-cards.ts`, and other modules through `api.ts` (`getShelf` in `shelves` counts a shelf's cards with it);
 `cardStatusesIn(ctx, itemId)` gives the statuses of a doc's live cards by block id.
+`setCardStatus(ctx, id, status)` is how practice records an answer.
