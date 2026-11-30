@@ -275,6 +275,26 @@
       "copyLink": "Скопировать ссылку на карточку"
     }
   },
+  "practice": {
+    "pickSets": "Выбери наборы и сколько карточек взять из каждого.",
+    "empty": "Карточек для тренировки пока нет",
+    "emptyHint": "Набери /card в доке, чтобы добавить карточку, и док появится здесь.",
+    "goToShelves": "К полкам",
+    "sets": "Наборы на полке {name}",
+    "counts": "{cards, plural, one {# карточка} few {# карточки} many {# карточек} other {# карточки}}{toReview, plural, =0 {} other { · # повторить}}{new, plural, =0 {} one { · # новая} few { · # новые} other { · # новых}}",
+    "add": "Добавить",
+    "addSet": "Добавить {name}",
+    "fewer": "Меньше карточек из {name}",
+    "more": "Больше карточек из {name}",
+    "count": "Карточек из {name}",
+    "total": "{cards, plural, one {# карточка} few {# карточки} many {# карточек} other {# карточки}}",
+    "time": "около {minutes, number} мин",
+    "totalAndTime": "{total} · {time}",
+    "mix": "Перемешать наборы",
+    "favourWeak": "Чаще слабые карточки",
+    "start": "Начать",
+    "exit": "Выйти"
+  },
   "onboarding": {
     "title": "С чего начнём?",
     "templates": {

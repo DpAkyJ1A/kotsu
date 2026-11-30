@@ -1,6 +1,6 @@
 import type { PaletteColor } from '@/lib/palette-colors';
 
-type CardCounts = { cards: number; review: number; new: number };
+export type CardCounts = { cards: number; review: number; new: number };
 
 type DocSet = { id: string; title: string; counts: CardCounts };
 

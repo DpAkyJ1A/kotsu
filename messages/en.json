@@ -275,6 +275,26 @@
       "copyLink": "Copy link to card"
     }
   },
+  "practice": {
+    "pickSets": "Pick sets and how many cards from each.",
+    "empty": "No cards to practise yet",
+    "emptyHint": "Type /card in a doc to add one, and its doc shows up here.",
+    "goToShelves": "Go to Shelves",
+    "sets": "Sets on {name}",
+    "counts": "{cards, plural, one {# card} other {# cards}}{toReview, plural, =0 {} other { · # to review}}{new, plural, =0 {} other { · # new}}",
+    "add": "Add",
+    "addSet": "Add {name}",
+    "fewer": "Fewer cards from {name}",
+    "more": "More cards from {name}",
+    "count": "Cards from {name}",
+    "total": "{cards, plural, one {# card} other {# cards}}",
+    "time": "about {minutes, number} min",
+    "totalAndTime": "{total} · {time}",
+    "mix": "Mix sets together",
+    "favourWeak": "Favour weak cards",
+    "start": "Start",
+    "exit": "Exit"
+  },
   "onboarding": {
     "title": "Pick a starting point",
     "templates": {

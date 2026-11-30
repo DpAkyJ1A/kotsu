@@ -20,7 +20,7 @@ import { seenRecently } from './seen-recently';
 
 export const startSession = command.tx(
   StartSessionInput,
-  async (ctx, { sources, mix, favourWeak, presetId }) => {
+  async (ctx, { id, sources, mix, favourWeak, presetId }) => {
     if (sources.some(({ count }) => count > MAX_CARDS_PER_SET)) {
       throw new AppError('LIMIT');
     }
@@ -36,7 +36,7 @@ export const startSession = command.tx(
 
     const [session] = await ctx.db
       .insert(practiceSession)
-      .values({ userId: ctx.userId, presetId })
+      .values({ id, userId: ctx.userId, presetId })
       .returning({ id: practiceSession.id });
     if (!session) throw new Error('The insert returned no session');
     await ctx.db.insert(practiceSessionCard).values(

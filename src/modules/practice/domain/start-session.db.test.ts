@@ -1,4 +1,5 @@
 import { eq } from 'drizzle-orm';
+import { v7 as uuidv7 } from 'uuid';
 import { describe, expect } from 'vitest';
 
 import type { Ctx } from '@/server/ctx/load-ctx';
@@ -53,6 +54,23 @@ describe('startSession', () => {
     expect(deck).toHaveLength(2);
     expect(new Set(deck).size).toBe(2);
     expect(kitchenCards).toEqual(expect.arrayContaining(deck));
+  });
+
+  test('keeps the id the browser made, so it can open the session at once', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const { kitchen } = await spanishKitchen(ada);
+    const id = uuidv7();
+
+    const started = await startSession(ada, {
+      id,
+      sources: [{ itemId: kitchen, count: 2 }],
+      ...PLAIN,
+    });
+
+    expect(started.id).toBe(id);
+    expect(await deckOf(ada, id)).toHaveLength(2);
   });
 
   test("takes all of a doc's cards when it has fewer than asked", async ({
