@@ -136,6 +136,8 @@ describe('DocBody', () => {
     ['a web page', 'https://www.rae.es/conjugar'],
     ['an email address', 'mailto:teacher@example.com'],
     ['a doc', `/docs/${BLOCK_ID}`],
+    ['a block in a doc', `/docs/${BLOCK_ID}#${BLOCK_ID}`],
+    ['a phrase in a doc', `/docs/${BLOCK_ID}#${BLOCK_ID}~ser%20o%20estar`],
   ])('takes a link to %s', (_, href) => {
     expect(DocBody.safeParse(linked(href)).success).toBe(true);
   });
@@ -244,6 +246,10 @@ describe('DocBody', () => {
     ],
     ['a link that runs a script', linked('javascript:alert(1)')],
     ['a link to another page of the app', linked('/shelves')],
+    [
+      'a link to a place in a doc that is not a block',
+      linked(`/docs/${BLOCK_ID}#intro`),
+    ],
     ['a link without an address', linked(null)],
     [
       'an unknown node type named like a property of every object',

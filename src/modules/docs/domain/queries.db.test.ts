@@ -9,7 +9,7 @@ import type { Db } from '@/server/db/client';
 import { item } from '@/server/db/schema/shelves';
 import { dbTest as test } from '@/server/db/testing';
 
-import { getDoc } from './queries';
+import { getDoc, getDocAnchor, getDocAnchors } from './queries';
 
 const NOW = new Date('2026-11-21T09:00:00Z');
 const MISSING_ID = '019a9c3e-0000-7000-8000-000000000000';
@@ -104,5 +104,67 @@ describe('getDoc', () => {
     await expect(getDoc(ada, { id: 'verbs' })).rejects.toMatchObject({
       code: 'VALIDATION',
     });
+  });
+});
+
+describe('getDocAnchors and getDocAnchor', () => {
+  const HEADING = '0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f02';
+  const LINE = '0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01';
+  const BODY = {
+    type: 'doc',
+    content: [
+      {
+        type: 'heading',
+        attrs: { level: 2, blockId: HEADING },
+        content: [{ type: 'text', text: 'Presente' }],
+      },
+      ...SAVED_BODY.content,
+    ],
+  };
+
+  test('give the headings and cards of a saved doc, and any block of it by id', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const id = await insertItem(ada);
+    await db.update(item).set({ content: BODY }).where(eq(item.id, id));
+
+    expect(await getDocAnchors(ada, { id })).toEqual([
+      { blockId: HEADING, kind: 'heading', level: 2, text: 'Presente' },
+    ]);
+    expect(await getDocAnchor(ada, { id, blockId: LINE })).toEqual({
+      blockId: LINE,
+      kind: 'text',
+      level: null,
+      text: 'Hablo, hablas, habla',
+    });
+  });
+
+  test('give nothing for a doc never saved or a block it no longer has', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const id = await insertItem(ada);
+
+    expect(await getDocAnchors(ada, { id })).toEqual([]);
+    expect(await getDocAnchor(ada, { id, blockId: LINE })).toBeNull();
+  });
+
+  test("answer NOT_FOUND for another user's doc and VALIDATION for a block id that is not a uuid", async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const bea = await signIn(db, 'bea@example.com');
+    const id = await insertItem(ada);
+
+    await expect(getDocAnchors(bea, { id })).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    await expect(
+      getDocAnchor(bea, { id, blockId: LINE }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      getDocAnchor(ada, { id, blockId: 'presente' }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
   });
 });

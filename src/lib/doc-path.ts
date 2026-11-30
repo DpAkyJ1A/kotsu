@@ -1,12 +1,46 @@
 import { z } from 'zod';
 
-const DOC_PATH = /^\/docs\/([^/?#]+)$/;
+const DOC_PATH = /^\/docs\/([^/?#]+)(?:(#.*))?$/;
+const ANCHOR = /^#([^~]+)(?:~(.+))?$/;
 
-export function docPath(id: string) {
-  return `/docs/${id}` as const;
+export type Anchor = { blockId: string; quote?: string };
+
+export function docPath(id: string, anchor?: Anchor | null) {
+  return `/docs/${id}${anchor ? hashOf(anchor) : ''}` as const;
+}
+
+export function docLinkIn(path: string) {
+  const [, docId, hash] = DOC_PATH.exec(path) ?? [];
+  if (!isId(docId)) return null;
+  if (hash === undefined) return { docId, anchor: null };
+  const anchor = anchorIn(hash);
+  return anchor && { docId, anchor };
 }
 
 export function docIdIn(path: string) {
-  const id = DOC_PATH.exec(path)?.[1];
-  return id !== undefined && z.uuid().safeParse(id).success ? id : null;
+  return docLinkIn(path)?.docId ?? null;
+}
+
+export function anchorIn(hash: string): Anchor | null {
+  const [, blockId, quote] = ANCHOR.exec(hash) ?? [];
+  if (!isId(blockId)) return null;
+  if (quote === undefined) return { blockId };
+  const words = decoded(quote);
+  return words ? { blockId, quote: words } : null;
+}
+
+function hashOf({ blockId, quote }: Anchor) {
+  return quote ? `#${blockId}~${encodeURIComponent(quote)}` : `#${blockId}`;
+}
+
+function isId(text: string | undefined): text is string {
+  return text !== undefined && z.uuid().safeParse(text).success;
+}
+
+function decoded(quote: string) {
+  try {
+    return decodeURIComponent(quote);
+  } catch {
+    return null;
+  }
 }

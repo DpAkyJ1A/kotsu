@@ -35,6 +35,7 @@ export {
   ItalicIcon,
   KeyIcon,
   LibraryIcon,
+  Link2Icon,
   Link2OffIcon,
   LinkIcon,
   ListIcon,

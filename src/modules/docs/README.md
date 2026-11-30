@@ -58,7 +58,7 @@ otherwise `STORAGE_FULL`.
 
 The doors: `loaders.ts` gives the doc page `loadDoc`, which turns `NOT_FOUND` and `VALIDATION` into the not-found page;
 `actions.ts` gives the editor `saveDocAction`; `routes.ts` gives `src/app/api/docs/save` the save a closing tab sends
-(below); and `index.ts` gives Settings → Storage `DocCeiling` (below) and the page `DocEditor`: the doc bar (below: `DocBreadcrumb` from `shelves`, drawn from the
+(below) and `src/app/api/docs/[itemId]/anchors` a doc's headings and cards and one of its blocks (below); and `index.ts` gives Settings → Storage `DocCeiling` (below) and the page `DocEditor`: the doc bar (below: `DocBreadcrumb` from `shelves`, drawn from the
 doc and shelf the page passes in, the formatting toolbar, the save status and the outline), then the title from `shelves`
 (`DocTitle`) above the body in a column; `DocEditor` draws both, since only it holds the editor that Enter in the title
 moves to. The page passes data, not a ready breadcrumb element: on a large doc React streams such an element in lazily,
@@ -364,6 +364,44 @@ A click follows the link (`hooks/link-click.ts`, in the editor's `handleClick`):
 `useDocEditor`, an address or a ⌘/Ctrl-click in a new tab; Shift- and Alt-clicks only place the caret. Links to docs
 that aren't in the navigation are struck through by decorations (`core/broken-links.ts`), fed the ids of the docs that
 exist by `useDocsThatExist`; a paste over code, which holds no link, stays a paste; a doc waiting out its Undo after a delete already counts as gone.
+
+A link can lead to a place in a doc (`docPath(id, anchor)` and `docLinkIn` in `src/lib/doc-path.ts`): a block,
+`/docs/<id>#<blockId>`, or a phrase in it, `/docs/<id>#<blockId>~<words>` with the words `encodeURIComponent`-ed, all in
+the hash, so a link within the same doc never asks the server for the page. A heading is its section, and a card is a
+block too. `isLinkHref` takes these and `DocBody` with it; a hash that isn't a block id is refused like any other page,
+and in Markdown a place is part of the address as written (block ids aren't in the Markdown, so a doc read back from
+it answers its old places with the toast below). This app's own full address, pasted over words or read from pasted
+HTML, becomes its path, the place kept (`linkHrefFrom`; the link mark reads `href` through it).
+
+To make one: in the picker, → or Tab on a doc (or a click on its chevron) lists its headings and cards, filtered by
+the words typed, with «Whole doc» first while nothing is typed; ← or Backspace in the empty field and Escape go back to
+the docs, and the doc's name over the field too. The current doc is a row of its own («This doc», only when it has a
+heading or a card), and Enter on it opens its places rather than linking to itself. Another doc's places come from
+`GET /api/docs/<id>/anchors` (`useDocAnchors`, a fetch checked with Zod; `getDocAnchors` in `domain/queries.ts` reads
+them from the stored body with `anchorsIn`, `core/doc-anchors.ts`), this doc's from the editor's own body. Picked with
+nothing selected, the place's text goes in as the link's words. Or copy one: Copy link (`core/anchor-at-the-caret.ts`)
+takes the caret's block (anywhere in a card, the card; else the innermost block with an id) or, with words selected in
+one block, those words, trimmed and at most 200 characters (a selection over two blocks gives the block it starts in).
+It is in the toolbar after Link, ⌘⇧L (`core/copy-link-keys.ts`), the palette while a doc is open (`usePageCommands`),
+a link button by a heading on a mouse hover (`ui/heading-link-button.tsx`, placed in the article's left margin and kept
+while the pointer is on the button or beside the heading) and one on every card. It puts the full address on the
+clipboard as text and as `<a href>` with the place's words (`hooks/use-copy-link.ts`), so pasting it into a doc gives a
+ready link and anywhere else the address; then «Link copied».
+
+The hover card of a link to a place adds a line under the doc: «› » and the heading, the card's question or the
+block's start (`GET /api/docs/<id>/anchors/<blockId>`, `getDocAnchor` with `anchorAt`; this doc's from the editor), the
+phrase in quotes as the address holds it, or «This place is no longer in the doc».
+
+Following one (`hooks/use-reveal-anchor.ts`): another doc opens through the router with the hash, and the new page reads
+it once its editor is created (`create`, so the view exists to scroll and to mark); the same doc only pushes the address
+into the history and reveals the place at once; a hash changed by hand or by Back reveals it too. The place is found by
+its block id (`core/find-anchor.ts`), and the phrase by its words in that block's lines (in a card, its question and
+answer); words since rewritten lead to their block, and a block that's gone leaves the doc where it is and says «This
+place is no longer in the doc». The place scrolls into view (a heading or block to the top, under the bar, a phrase to
+the middle; at once with reduced motion), and `core/anchor-flash.ts` marks it, the block as a node decoration or the
+phrase as an inline one, with `animate-anchor-flash` (`theme.css`: the marker yellow, held and faded over 2 s, colour
+only, so it needs no reduced-motion variant). The plugin ends its own mark after `FLASH_MS`, and a new mark starts its
+own 2 s; the caret and the focus stay where they were.
 
 `DocPreview` (`ui/doc-preview.tsx`, through `index.ts`) draws the start of a doc for a shelf tile: a Server Component
 that renders the blocks with `@tiptap/static-renderer` from `DocKit`'s own `renderHTML`, so text colours, checklists and

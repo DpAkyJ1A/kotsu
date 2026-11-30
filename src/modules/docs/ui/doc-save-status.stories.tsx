@@ -34,7 +34,7 @@ type DocSaveStatusStoryArgs = {
 };
 
 function WithAnEditor(args: DocSaveStatusStoryArgs) {
-  const editor = useDocEditor(GUITAR, fn());
+  const editor = useDocEditor(GUITAR, { goTo: fn(), copyLink: fn() });
 
   return <DocSaveStatus {...args} editor={editor} storageHref={STORAGE_HREF} />;
 }

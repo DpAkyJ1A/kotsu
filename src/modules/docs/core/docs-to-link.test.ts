@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 
-import { docsToLinkTo } from './docs-to-link';
+import { docsToLinkTo, isAMatch } from './docs-to-link';
 
 const SPANISH = 'shelf-spanish';
 const GUITAR = 'shelf-guitar';
@@ -40,4 +40,10 @@ test('keeps the docs whose title holds every word typed, in any case and order',
 
 test('gives nothing when no title holds the words', () => {
   expect(docsToLinkTo(PLACES, 'https://www.rae.es', HERE)).toEqual([]);
+});
+
+test('says whether a text holds every word typed, in any case and order; anything holds nothing typed', () => {
+  expect(isAMatch('Irregular verbs', 'verbs irr')).toBe(true);
+  expect(isAMatch('Irregular verbs', 'chords')).toBe(false);
+  expect(isAMatch('Irregular verbs', '  ')).toBe(true);
 });

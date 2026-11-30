@@ -12,14 +12,20 @@ import { type MouseEvent, use } from 'react';
 import type { CardStatus } from '@/lib/card-statuses';
 import { Chip } from '@/ui/chip';
 import { IconButton } from '@/ui/icon-button';
-import { ChevronRightIcon, GalleryVerticalEndIcon } from '@/ui/icons';
+import {
+  ChevronRightIcon,
+  GalleryVerticalEndIcon,
+  Link2Icon,
+} from '@/ui/icons';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/ui/tooltip';
 
+import { anchorOfTheBlockAt } from '../core/anchor-at-the-caret';
 import { toggleTheCard } from '../core/card-commands';
 import { statusOf } from '../core/card-status';
 import { SHORTCUTS } from '../core/formats';
 import { isOpenIn } from '../core/open-cards';
 import { CardStatusesContext } from './card-statuses';
+import { CopyLinkContext } from './copy-link-context';
 import { PlatformKeys } from './platform-keys';
 
 const CARD_CLASS_NAME =
@@ -44,6 +50,7 @@ export function CardView({
   decorations,
 }: ReactNodeViewProps) {
   const t = useTranslations('docs.card');
+  const copyLink = use(CopyLinkContext);
   const status = statusOf(use(CardStatusesContext), node.attrs.blockId);
   const isOpen = isOpenIn(decorations);
   const label = isOpen ? t('hide') : t('show');
@@ -53,10 +60,20 @@ export function CardView({
     if (position !== undefined) toggleTheCard(editor, position);
   };
 
+  const copyTheLink = () => {
+    const position = getPos();
+    const anchor =
+      position === undefined
+        ? null
+        : anchorOfTheBlockAt(editor.state.doc, position + 1);
+    if (anchor) copyLink?.(anchor);
+  };
+
   return (
     <NodeViewWrapper
       className={cn(
         CARD_CLASS_NAME,
+        'group/card',
         isOpen ? 'bg-background shadow-xs' : 'bg-sidebar',
       )}
     >
@@ -100,13 +117,30 @@ export function CardView({
         </span>
       )}
       <NodeViewContent className={QUESTION_AND_ANSWER_CLASS_NAME} />
-      <Chip
+      <span
         contentEditable={false}
-        color={STATUS_COLOURS[status]}
-        className="col-start-4 row-start-1 mt-1.5 mr-1"
+        className="col-start-4 row-start-1 mr-1 flex items-center gap-1"
       >
-        {t(`status.${status}`)}
-      </Chip>
+        {copyLink && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <IconButton
+                size="sm"
+                label={t('copyLink')}
+                className="size-7 text-muted-foreground opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100"
+                onMouseDown={keepTheFocusInTheEditor}
+                onClick={copyTheLink}
+              >
+                <Link2Icon />
+              </IconButton>
+            </TooltipTrigger>
+            <TooltipContent>{t('copyLink')}</TooltipContent>
+          </Tooltip>
+        )}
+        <Chip color={STATUS_COLOURS[status]} className="mt-0.5">
+          {t(`status.${status}`)}
+        </Chip>
+      </span>
     </NodeViewWrapper>
   );
 }

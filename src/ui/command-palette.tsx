@@ -22,6 +22,7 @@ import {
 } from './command';
 import { SearchIcon } from './icons';
 import { Kbd } from './kbd';
+import { usePageCommandsShown } from './page-commands';
 import { useShortcut } from './use-shortcut';
 
 const ClosePaletteContext = createContext<(() => void) | null>(null);
@@ -40,6 +41,7 @@ type CommandPaletteProps = {
 export function CommandPalette({ isApple, children }: CommandPaletteProps) {
   const t = useTranslations('ui');
   const [open, setOpen] = useState(false);
+  const pageCommands = usePageCommandsShown();
 
   useShortcut('KeyK', (event) => {
     event.preventDefault();
@@ -68,6 +70,7 @@ export function CommandPalette({ isApple, children }: CommandPaletteProps) {
               setOpen(false);
             }}
           >
+            {pageCommands}
             {children}
           </ClosePaletteContext>
         </CommandList>

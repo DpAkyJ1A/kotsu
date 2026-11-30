@@ -29,6 +29,8 @@
   --animate-slide-in-right: slide-in-right 300ms cubic-bezier(0.32, 0.72, 0, 1);
   --animate-slide-out-right: slide-out-right 200ms ease-in;
   --animate-just-done: just-done 1200ms ease-out;
+  /* A place a link leads to: marked, then fading, over the 2 s the doc keeps the mark */
+  --animate-anchor-flash: anchor-flash 2000ms ease-in;
 
   @keyframes fade-in {
     from {
@@ -63,6 +65,12 @@
   @keyframes just-done {
     from {
       color: var(--green-foreground);
+    }
+  }
+  @keyframes anchor-flash {
+    from,
+    40% {
+      background-color: var(--marker-yellow);
     }
   }
 }

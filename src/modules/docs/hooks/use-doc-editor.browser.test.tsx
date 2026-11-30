@@ -29,7 +29,7 @@ const ROOM_UNDER_THE_TEXT_PX = 240;
 const CLICK_SPACING_PX = 12;
 
 function Body({ content }: { content: Doc['content'] }) {
-  const editor = useDocEditor(content, vi.fn());
+  const editor = useDocEditor(content, { goTo: vi.fn(), copyLink: vi.fn() });
   return (
     <>
       <textarea aria-label="Doc title" />

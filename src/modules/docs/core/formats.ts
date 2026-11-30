@@ -16,6 +16,7 @@ type Shortcut = { keys?: string; markdown?: string };
 
 export const SHORTCUTS: Record<Format, Shortcut> & {
   lastColour: { keys: string };
+  copyLink: { keys: string };
   card: { keys: string; markdown: string };
   link: { keys: string; markdown: string };
 } = {
@@ -35,6 +36,7 @@ export const SHORTCUTS: Record<Format, Shortcut> & {
   card: { keys: 'Mod-Shift-Enter', markdown: '??' },
   link: { keys: 'Mod-k', markdown: '[…](url)' },
   lastColour: { keys: 'Mod-Shift-h' },
+  copyLink: { keys: 'Mod-Shift-l' },
 };
 
 export function isMark(format: Format): format is Mark {

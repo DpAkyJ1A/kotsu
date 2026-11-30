@@ -26,7 +26,7 @@ const EVERY_BLOCK = [
 ];
 
 function Body({ content }: { content: Doc['content'] }) {
-  const editor = useDocEditor(content, vi.fn());
+  const editor = useDocEditor(content, { goTo: vi.fn(), copyLink: vi.fn() });
   return <EditorContent editor={editor} />;
 }
 

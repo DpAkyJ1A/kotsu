@@ -93,10 +93,10 @@ function docOf(...content: JSONContent[]): JSONContent {
 }
 
 function Body({ content }: { content: Doc['content'] }) {
-  const editor = useDocEditor(content, vi.fn());
+  const editor = useDocEditor(content, { goTo: vi.fn(), copyLink: vi.fn() });
   return (
     <TooltipProvider delayDuration={0}>
-      <DocToolbar editor={editor} />
+      <DocToolbar editor={editor} onCopyLink={vi.fn()} />
       <input aria-label="Doc title" />
       <EditorContent editor={editor} />
     </TooltipProvider>
@@ -339,7 +339,9 @@ describe('a button', () => {
 
     button('heading3').element().focus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect.element(button('bulletList')).toHaveFocus();
+    await expect
+      .element(toolbar().getByRole('button', { name: 'Copy link to block' }))
+      .toHaveFocus();
   });
 
   test('of a heading stays enabled in a list item, where the quote is off, and makes a heading out of the list', async () => {
@@ -354,7 +356,7 @@ describe('a button', () => {
   });
 });
 
-test('the toolbar has a button for every format: headings, marks and the link, colours, lists, then the other blocks', async () => {
+test('the toolbar has a button for every format: headings, marks, the link and copying a link here, colours, lists, then the other blocks', async () => {
   await renderDoc(null);
 
   const names = toolbar()
@@ -364,6 +366,7 @@ test('the toolbar has a button for every format: headings, marks and the link, c
 
   expect(names).toEqual([
     ...FORMATS.slice(0, 8).map((format) => LABELS[format]),
+    'Copy link to block',
     'Colour',
     'Last colour: red text',
     ...FORMATS.slice(8).map((format) => LABELS[format]),

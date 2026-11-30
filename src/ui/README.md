@@ -19,7 +19,8 @@ doc's page counts as Shelves, where the doc lives (`current-tab.ts`). Toasts ris
 the first pixel), and takes its pixel from the start, so the bar's height never changes; a browser without scroll
 timelines runs the animation in no time and shows the edge all along. The ⌘K palette (`command-palette.tsx`) is part of
 the frame too: its search field sits in the sidebar, ⌘K / Ctrl+K toggles it from anywhere, and the layout fills it with
-items that close it as they run (`CommandPaletteLink` goes to a page). `apply-theme.ts` shows a picked theme on the page
+items that close it as they run (`CommandPaletteLink` goes to a page). A page adds its own while it is open with
+`usePageCommands` (the doc page's Copy link), through `PageCommandsProvider` around the layout (`page-commands.tsx`). `apply-theme.ts` shows a picked theme on the page
 at once, without the colours drifting through their transitions, and tells which theme is on the page (`useAppliedTheme`
 follows `data-theme` on `<html>`). What counts as a shortcut press and whether to show ⌘ or Ctrl lives in `shortcut.ts`,
 and `shortcutKeys` writes a binding for the platform (`Mod-Alt-2` is ⌘⌥2 on Apple devices, Ctrl Alt 2 elsewhere);
