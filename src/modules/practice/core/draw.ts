@@ -53,7 +53,10 @@ function sample(
     .map(({ id }) => id);
 }
 
-function shuffle<Value>(values: readonly Value[], random: Random): Value[] {
+export function shuffle<Value>(
+  values: readonly Value[],
+  random: Random,
+): Value[] {
   return values
     .map((value) => ({ value, key: random() }))
     .sort((a, b) => a.key - b.key)

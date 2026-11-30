@@ -310,6 +310,16 @@
     },
     "sessionDone": "Сессия закончена",
     "finish": "Готово",
+    "summary": {
+      "took": "{cards, plural, one {# карточка} few {# карточки} many {# карточек} other {# карточки}} за {minutes, plural, =0 {меньше минуты} other {# мин}}",
+      "results": "Итоги",
+      "gotIt": "Знаю",
+      "review": "На повтор",
+      "skipped": "Пропущено",
+      "sets": "По наборам",
+      "setGotIt": "знаю {gotIt, number} из {cards, number}",
+      "repeat": "Повторить {review, plural, one {# карточку} few {# карточки} many {# карточек} other {# карточки}}"
+    },
     "setLabel": "{shelf} · {doc}",
     "spaceKey": "Пробел",
     "presets": "Пресеты",

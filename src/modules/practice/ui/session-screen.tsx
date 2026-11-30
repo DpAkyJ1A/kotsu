@@ -9,6 +9,7 @@ import { REDUCED_MOTION, useMediaQuery } from '@/ui/use-media-query';
 import { type Decision, progressOf, tallyOf } from '../core/deck';
 import { deckSlotsOf } from '../core/deck-slots';
 import type { Session } from '../core/session';
+import { summaryOf } from '../core/summary';
 import {
   AT_REST,
   type Drag,
@@ -44,7 +45,7 @@ export function SessionScreen({
   const { session, current, lastDecision, ...deck } = useDeck(saved);
   const decisionToast = useDecisionToast();
   const { flights, returning, ...flight } = useFlights();
-  const { isFinishing, finish } = useFinishSession(session.id);
+  const { isFinishing, finish, repeat } = useFinishSession(session.id);
   const [revealedAt, setRevealedAt] = useState<number | null>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
@@ -153,9 +154,10 @@ export function SessionScreen({
         </div>
       ) : (
         <SessionDone
-          cards={progress.total}
+          summary={summaryOf(session)}
           isFinishing={isFinishing}
           onFinish={finish}
+          onRepeat={repeat}
         />
       )}
     </div>

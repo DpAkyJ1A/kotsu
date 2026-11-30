@@ -33,7 +33,10 @@ export const UndoAnswerInput = z.strictObject({
 
 export const FinishSessionInput = z.strictObject({ id: SessionId });
 
-export const GetSummaryInput = z.strictObject({ id: SessionId });
+export const RepeatSessionInput = z.strictObject({
+  sessionId: SessionId,
+  id: z.uuidv7().optional(),
+});
 
 export type SessionCard = {
   position: number;
@@ -42,6 +45,8 @@ export type SessionCard = {
   back: string;
   status: CardStatus;
   result: ReviewResult | null;
+  answeredAt: Date | null;
+  itemId: string;
   shelf: string;
   color: PaletteColor;
   doc: string;
@@ -51,5 +56,6 @@ export type Session = {
   id: string;
   presetName: string | null;
   finished: boolean;
+  startedAt: Date;
   cards: SessionCard[];
 };

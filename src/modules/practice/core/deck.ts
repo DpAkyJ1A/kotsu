@@ -13,6 +13,7 @@ export type Decision = {
 export type ResultChange = {
   position: number;
   result: ReviewResult | null;
+  answeredAt: Date | null;
 };
 
 export function currentCardOf({ finished, cards }: Session) {
@@ -30,12 +31,12 @@ export function decisionOn(card: SessionCard, result: ReviewResult): Decision {
 
 export function withResult(
   session: Session,
-  { position, result }: ResultChange,
+  { position, result, answeredAt }: ResultChange,
 ): Session {
   return {
     ...session,
     cards: session.cards.map((card) =>
-      card.position === position ? { ...card, result } : card,
+      card.position === position ? { ...card, result, answeredAt } : card,
     ),
   };
 }

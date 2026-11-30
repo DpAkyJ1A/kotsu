@@ -5,17 +5,14 @@ import { and, eq, inArray, or } from 'drizzle-orm';
 import { liveCards } from '@/modules/cards/api';
 import type { Ctx } from '@/server/ctx/load-ctx';
 import { card } from '@/server/db/schema/cards';
-import {
-  practicePreset,
-  practiceSession,
-  practiceSessionCard,
-} from '@/server/db/schema/practice';
+import { practicePreset } from '@/server/db/schema/practice';
 import { item } from '@/server/db/schema/shelves';
 import { AppError, command } from '@/server/domain';
 
 import { draw } from '../core/draw';
 import { StartSessionInput } from '../core/session';
 import { MAX_CARDS_PER_SET, setsToDraw, type Source } from '../core/source';
+import { insertSession } from './insert-session';
 import { seenRecently } from './seen-recently';
 
 export const startSession = command.tx(
@@ -34,20 +31,7 @@ export const startSession = command.tx(
     );
     if (deck.length === 0) throw new AppError('NOT_FOUND');
 
-    const [session] = await ctx.db
-      .insert(practiceSession)
-      .values({ id, userId: ctx.userId, presetId })
-      .returning({ id: practiceSession.id });
-    if (!session) throw new Error('The insert returned no session');
-    await ctx.db.insert(practiceSessionCard).values(
-      deck.map((cardId, position) => ({
-        sessionId: session.id,
-        position,
-        userId: ctx.userId,
-        cardId,
-      })),
-    );
-    return session;
+    return insertSession(ctx, { id, presetId, deck });
   },
 );
 

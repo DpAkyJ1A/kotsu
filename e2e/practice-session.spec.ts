@@ -282,6 +282,50 @@ test('answers with the buttons, undoes from the toast, even mid-flight, and fini
   expect(finished?.finishedAt).not.toBeNull();
 });
 
+test('a full session: the summary counts the answers, Repeat the 1 practises the card to review, and Done goes back to Practice', async ({
+  page,
+  db,
+  visitor,
+}) => {
+  const sessionId = await seedSession(db, visitor.email);
+  await page.goto(`/practice/${sessionId}`);
+  await expect(questionOf(page)).toHaveText('la cocina');
+
+  await page.keyboard.press('ArrowRight');
+  await expect(questionOf(page)).toHaveText('el horno');
+  await page.keyboard.press('ArrowLeft');
+  await expect(questionOf(page)).toHaveText('la nevera');
+  await page.keyboard.press('ArrowUp');
+
+  await expect(
+    page.getByRole('heading', { name: 'Session done' }),
+  ).toBeFocused();
+  await expect(page.getByText(/^3 cards in /u)).toBeVisible();
+  await expect(page.getByLabel('Results')).toHaveText('Got it1Review1Skipped1');
+  await expect(page.getByLabel('By set')).toHaveCount(0);
+  await expect
+    .poll(() => answerOf(db, sessionId, 2))
+    .toEqual({ result: 'skip', status: 'new' });
+
+  await page.getByRole('button', { name: 'Repeat the 1' }).click();
+  await expect(page).not.toHaveURL(`/practice/${sessionId}`);
+  await expect(page).toHaveURL(/\/practice\/[\da-f-]{36}$/u);
+  await expect(page.getByText('1 of 1')).toBeVisible();
+  await expect(questionOf(page)).toHaveText('el horno');
+  const [finished] = await db
+    .select({ finishedAt: practiceSession.finishedAt })
+    .from(practiceSession)
+    .where(eq(practiceSession.id, sessionId));
+  expect(finished?.finishedAt).not.toBeNull();
+
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByText(/^1 card in /u)).toBeVisible();
+  await expect(page.getByLabel('Results')).toHaveText('Got it1Review0Skipped0');
+  await expect(page.getByRole('button', { name: /^Repeat/u })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page).toHaveURL('/practice');
+});
+
 test('a short mouse drag springs back unturned, a long one drags the card off, two fingers on a trackpad swipe the next, and the mouse still drags after the last card is taken back', async ({
   page,
   db,
