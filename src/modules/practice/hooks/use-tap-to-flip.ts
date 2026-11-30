@@ -1,11 +1,11 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 
-const ITS_OWN_CLICK = 'a, button, input, textarea, select, summary';
+import { hasItsOwnPress } from './its-own-press';
 
 export function useTapToFlip<Target extends HTMLElement>(onTap: () => void) {
   const ref = useRef<Target>(null);
   const handleClick = useEffectEvent((event: MouseEvent) => {
-    if (isRepeatedClick(event) || hasItsOwnClick(event.target)) return;
+    if (isRepeatedClick(event) || hasItsOwnPress(event.target)) return;
     if (isSelectingText()) return;
     onTap();
   });
@@ -27,10 +27,6 @@ export function useTapToFlip<Target extends HTMLElement>(onTap: () => void) {
 
 function isRepeatedClick(event: MouseEvent) {
   return event.detail > 1;
-}
-
-function hasItsOwnClick(target: EventTarget | null) {
-  return target instanceof Element && target.closest(ITS_OWN_CLICK) !== null;
 }
 
 function isSelectingText() {

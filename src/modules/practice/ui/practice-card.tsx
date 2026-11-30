@@ -10,12 +10,14 @@ import {
   type QuestionSize,
   questionSizeOf,
 } from '../core/text-size';
+import { useScrollsInside } from '../hooks/use-scrolls-inside';
 import { useTapToFlip } from '../hooks/use-tap-to-flip';
 
 type PracticeCardProps = {
   card: SessionCard;
   question: ReactNode;
   answer: ReactNode;
+  isActive: boolean;
   isRevealed: boolean;
   onFlip: () => void;
 };
@@ -30,6 +32,7 @@ export function PracticeCard({
   card,
   question,
   answer,
+  isActive,
   isRevealed,
   onFlip,
 }: PracticeCardProps) {
@@ -41,7 +44,7 @@ export function PracticeCard({
   return (
     <div
       ref={tapRef}
-      className="relative min-w-0 flex-1 cursor-pointer touch-manipulation perspective-[1600px]"
+      className="absolute inset-0 cursor-pointer perspective-[1600px]"
     >
       <div
         className={cn(
@@ -49,7 +52,11 @@ export function PracticeCard({
           isRevealed && 'rotate-y-180',
         )}
       >
-        <CardFace isShown={!isRevealed} labelledBy={questionId}>
+        <CardFace
+          isShown={!isRevealed}
+          isActive={isActive}
+          labelledBy={questionId}
+        >
           <Chip color={card.color}>{setLabel}</Chip>
           <div className="flex flex-1 items-center justify-center py-6 text-center">
             <h2
@@ -67,7 +74,7 @@ export function PracticeCard({
             click={t('flipHint.clickFront')}
           />
         </CardFace>
-        <CardFace isShown={isRevealed} isBack>
+        <CardFace isShown={isRevealed} isActive={isActive} isBack>
           <Chip color={card.color}>{setLabel}</Chip>
           <p className="mt-3 text-center text-sm font-semibold wrap-break-word text-muted-foreground">
             {question}
@@ -93,6 +100,7 @@ export function PracticeCard({
 
 type CardFaceProps = {
   isShown: boolean;
+  isActive: boolean;
   isBack?: boolean;
   labelledBy?: string;
   children: ReactNode;
@@ -100,15 +108,17 @@ type CardFaceProps = {
 
 function CardFace({
   isShown,
+  isActive,
   isBack = false,
   labelledBy,
   children,
 }: CardFaceProps) {
   const ref = useRef<HTMLElement>(null);
+  const scrolls = useScrollsInside(ref);
 
   useEffect(() => {
-    if (isShown) ref.current?.focus({ preventScroll: true });
-  }, [isShown]);
+    if (isShown && isActive) ref.current?.focus({ preventScroll: true });
+  }, [isShown, isActive]);
 
   return (
     <section
@@ -120,6 +130,7 @@ function CardFace({
       data-side={isBack ? 'back' : 'front'}
       className={cn(
         'absolute inset-0 flex flex-col overflow-y-auto rounded-2xl border bg-card px-5 py-5 text-card-foreground shadow-md outline-none backface-hidden md:px-8 md:py-6',
+        scrolls ? 'touch-pan-y' : 'touch-none',
         isBack && 'rotate-y-180',
         !isShown && 'motion-reduce:invisible',
       )}

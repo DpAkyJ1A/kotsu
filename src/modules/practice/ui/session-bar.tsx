@@ -4,10 +4,14 @@ import { useTranslations } from 'next-intl';
 import { Button } from '@/ui/button';
 import { XIcon } from '@/ui/icons';
 
+import { buttonScaleOf } from '../core/leaning';
+import type { Leaning } from '../core/swipe';
+
 type SessionBarProps = {
   title: string;
   progress: { answered: number; total: number; current: number };
   undoKeys: string;
+  leaning: Leaning | null;
   canSkip: boolean;
   canUndo: boolean;
   onSkip: () => void;
@@ -21,6 +25,7 @@ export function SessionBar({
   title,
   progress,
   undoKeys,
+  leaning,
   canSkip,
   canUndo,
   onSkip,
@@ -55,6 +60,8 @@ export function SessionBar({
             size="sm"
             aria-keyshortcuts="ArrowUp"
             disabled={!canSkip}
+            className="transition-[color,background-color,scale]"
+            style={{ scale: buttonScaleOf(leaning, 'skip') }}
             onClick={onSkip}
           >
             {t('skip')}

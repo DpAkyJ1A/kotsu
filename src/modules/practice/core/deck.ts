@@ -52,8 +52,3 @@ export function tallyOf({ cards }: Session) {
     gotIt: cards.filter(({ result }) => result === 'got_it').length,
   };
 }
-
-export function cardsBehind(session: Session) {
-  const { answered, total } = progressOf(session);
-  return Math.max(0, total - answered - 1);
-}
