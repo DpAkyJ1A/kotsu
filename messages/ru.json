@@ -159,7 +159,20 @@
       "copyFailed": "Не удалось скопировать ссылку",
       "copied": "Ссылка скопирована",
       "remove": "Убрать ссылку",
-      "deleted": "Этот док удалён"
+      "deleted": "Этот док удалён",
+      "searchTheDoc": "Искать заголовки и карточки",
+      "thisDoc": "Этот док",
+      "wholeDoc": "Весь док",
+      "anchors": "Заголовки и карточки",
+      "loading": "Загружаю…",
+      "loadFailed": "Не получилось загрузить заголовки",
+      "noAnchors": "Нет подходящих заголовков и карточек",
+      "copyLinkToBlock": "Скопировать ссылку на блок",
+      "copyLinkToSelection": "Скопировать ссылку на выделенное",
+      "copyLinkToHeading": "Скопировать ссылку на заголовок",
+      "placeGone": "Этого места в доке больше нет",
+      "inTheDoc": "› {text}",
+      "quote": "«{quote}»"
     },
     "toolbar": {
       "label": "Форматирование",
@@ -258,7 +271,8 @@
         "got_it": "{count, plural, other {# знаю}}",
         "review": "{count, plural, other {# повторить}}",
         "new": "{count, plural, one {# новая} few {# новые} other {# новых}}"
-      }
+      },
+      "copyLink": "Скопировать ссылку на карточку"
     }
   },
   "onboarding": {

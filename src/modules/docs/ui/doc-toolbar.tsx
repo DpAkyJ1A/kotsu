@@ -6,9 +6,14 @@ import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
 import { Fragment, type MouseEvent } from 'react';
 
+import { Link2Icon } from '@/ui/icons';
 import { Toolbar, ToolbarButton, ToolbarSeparator } from '@/ui/toolbar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/ui/tooltip';
 
+import {
+  anchorAtTheCaret,
+  type AnchorToCopy,
+} from '../core/anchor-at-the-caret';
 import { canColour, coloursAt } from '../core/apply-colour';
 import { applyFormat, canApplyFormat, isFormatOn } from '../core/apply-format';
 import {
@@ -18,6 +23,7 @@ import {
   markdownOf,
   SHORTCUTS,
 } from '../core/formats';
+import { copyLinkLabelOf } from './copy-link-label';
 import { ICONS } from './format-icons';
 import { PlatformKeys } from './platform-keys';
 import { TextColours } from './text-colours';
@@ -37,9 +43,12 @@ const FORMATS = [...TEXT_GROUPS, ...BLOCK_GROUPS].flat();
 
 const NO_COLOURS = { text: null, background: null };
 
-type DocToolbarProps = { editor: Editor | null };
+type DocToolbarProps = {
+  editor: Editor | null;
+  onCopyLink: (anchor: AnchorToCopy) => void;
+};
 
-export function DocToolbar({ editor }: DocToolbarProps) {
+export function DocToolbar({ editor, onCopyLink }: DocToolbarProps) {
   const t = useTranslations('docs.toolbar');
   const caret = useEditorState({
     editor,
@@ -69,6 +78,12 @@ export function DocToolbar({ editor }: DocToolbarProps) {
         <Fragment key={group.join()}>
           {index > 0 && <ToolbarSeparator />}
           {buttonsOf(group)}
+          {group.includes('link') && (
+            <CopyLinkButton
+              anchor={caret?.anchor ?? null}
+              onCopy={onCopyLink}
+            />
+          )}
         </Fragment>
       ))}
       <ToolbarSeparator />
@@ -93,7 +108,39 @@ function formatsAtTheCaret(editor: Editor) {
     unavailable: FORMATS.filter((format) => !canApplyFormat(editor, format)),
     colours: coloursAt(editor),
     canColour: canColour(editor),
+    anchor: anchorAtTheCaret(editor.state),
   };
+}
+
+type CopyLinkButtonProps = {
+  anchor: AnchorToCopy | null;
+  onCopy: (anchor: AnchorToCopy) => void;
+};
+
+function CopyLinkButton({ anchor, onCopy }: CopyLinkButtonProps) {
+  const t = useTranslations('docs.link');
+  const label = t(anchor ? copyLinkLabelOf(anchor) : 'copyLinkToBlock');
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <ToolbarButton
+          label={label}
+          disabled={!anchor}
+          className="@max-3xl:hidden"
+          onMouseDown={keepTheFocusInTheEditor}
+          onClick={() => {
+            if (anchor) onCopy(anchor);
+          }}
+        >
+          <Link2Icon className="size-4" />
+        </ToolbarButton>
+      </TooltipTrigger>
+      <TooltipContent>
+        {label} <PlatformKeys binding={SHORTCUTS.copyLink.keys} />
+      </TooltipContent>
+    </Tooltip>
+  );
 }
 
 type FormatButtonProps = {

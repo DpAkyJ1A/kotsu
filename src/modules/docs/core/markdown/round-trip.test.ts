@@ -98,7 +98,7 @@ const SAMPLES: [string, JSONContent][] = [
     ),
   ],
   [
-    'links to a web page, an email address and a doc, with marks inside and around',
+    'links to a web page, an email address, a doc and a place in it, with marks inside and around',
     docOf(
       paragraph(
         text('See ', BOLD),
@@ -107,6 +107,18 @@ const SAMPLES: [string, JSONContent][] = [
         text(', write', link('mailto:teacher@example.com'), ITALIC),
         text('Verbs', link('/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f')),
         text('Ser', link('https://en.wikipedia.org/wiki/Ser_(verb)')),
+        text(
+          'a section',
+          link(
+            '/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f#0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01',
+          ),
+        ),
+        text(
+          'a phrase',
+          link(
+            '/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f#0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01~el%20verbo%20(ser)%3F',
+          ),
+        ),
         '!',
       ),
       heading(2, 'Links'),

@@ -4,7 +4,8 @@ Small helpers with no product rules that run on both client and server, such as 
 Better Auth client with the browser's WebAuthn checks from `@simplewebauthn/browser` (`auth-client.ts`; Storybook
 swaps in `__mocks__/auth-client.ts`), and the way to the sign-in page and back (`sign-in-path.ts`: the home page,
 `/sign-in?next=`, and the header in which `src/proxy.ts` tells server code the path that was asked for). The address
-of a doc, `/docs/<id>`, and the id read back from one (`doc-path.ts`), for the shelves' links and the docs' links.
+of a doc, `/docs/<id>`, with a place in it if any (`#<blockId>`, or `#<blockId>~<words>` for a phrase), and the id and
+place read back from one (`doc-path.ts`), for the shelves' links and the docs' links.
 
 The palette's colours (`palette-colors.ts`), shared by the database enum and the shelves, and the kinds of item on a
 shelf (`item-kinds.ts`: doc, sheet), shared by the database enum and the items' schemas. The card statuses (`card-statuses.ts`: new,

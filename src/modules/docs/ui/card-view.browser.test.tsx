@@ -50,10 +50,10 @@ function docOf(...content: JSONContent[]): JSONContent {
 }
 
 function Body({ content }: { content: Doc['content'] }) {
-  const editor = useDocEditor(content, vi.fn());
+  const editor = useDocEditor(content, { goTo: vi.fn(), copyLink: vi.fn() });
   return (
     <TooltipProvider delayDuration={0}>
-      <DocToolbar editor={editor} />
+      <DocToolbar editor={editor} onCopyLink={vi.fn()} />
       <EditorContent editor={editor} />
     </TooltipProvider>
   );

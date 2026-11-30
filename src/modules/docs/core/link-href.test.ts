@@ -4,10 +4,13 @@ import { isLinkHref, linkHrefFrom, shownAddress } from './link-href';
 
 const ORIGIN = 'https://kotsu.app';
 const ID = '0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f';
+const BLOCK = '0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01';
 
 describe('isLinkHref', () => {
   test.each([
     ['a doc', `/docs/${ID}`],
+    ['a block in a doc', `/docs/${ID}#${BLOCK}`],
+    ['a phrase in a doc', `/docs/${ID}#${BLOCK}~los%20verbos`],
     ['a web page', 'https://www.rae.es/conjugar'],
     ['a plain http page', 'http://example.com'],
     ['an email address', 'mailto:teacher@example.com'],
@@ -22,6 +25,7 @@ describe('isLinkHref', () => {
     ['a file on the computer', 'file:///etc/hosts'],
     ['another page of the app', '/shelves'],
     ['a path that only looks like a doc', '/docs/spanish'],
+    ['a doc with a place that is not a block', `/docs/${ID}#intro`],
     ['an address without a host', 'https://'],
     ['words', 'spanish verbs'],
   ])('refuses %s', (_, href) => {
@@ -50,6 +54,21 @@ describe('linkHrefFrom', () => {
     ['the spaces around it trimmed', '  rae.es  ', 'https://rae.es/'],
     ['a doc of this app, as its path', `${ORIGIN}/docs/${ID}`, `/docs/${ID}`],
     ['the path of a doc', `/docs/${ID}`, `/docs/${ID}`],
+    [
+      'a block in a doc of this app, as its path',
+      `${ORIGIN}/docs/${ID}#${BLOCK}`,
+      `/docs/${ID}#${BLOCK}`,
+    ],
+    [
+      'a phrase in a doc of this app, as its path, the phrase encoded once',
+      `${ORIGIN}/docs/${ID}#${BLOCK}~los%20verbos`,
+      `/docs/${ID}#${BLOCK}~los%20verbos`,
+    ],
+    [
+      'a doc of this app with another kind of hash, as an address',
+      `${ORIGIN}/docs/${ID}#intro`,
+      `${ORIGIN}/docs/${ID}#intro`,
+    ],
     [
       'another page of this app, as an address',
       `${ORIGIN}/shelves`,

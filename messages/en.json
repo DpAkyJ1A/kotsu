@@ -159,7 +159,20 @@
       "copyFailed": "Couldn't copy the link",
       "copied": "Link copied",
       "remove": "Remove link",
-      "deleted": "This doc was deleted"
+      "deleted": "This doc was deleted",
+      "searchTheDoc": "Search headings and cards",
+      "thisDoc": "This doc",
+      "wholeDoc": "Whole doc",
+      "anchors": "Headings and cards",
+      "loading": "Loading…",
+      "loadFailed": "Couldn't load the headings",
+      "noAnchors": "No headings or cards match",
+      "copyLinkToBlock": "Copy link to block",
+      "copyLinkToSelection": "Copy link to selection",
+      "copyLinkToHeading": "Copy link to heading",
+      "placeGone": "This place is no longer in the doc",
+      "inTheDoc": "› {text}",
+      "quote": "“{quote}”"
     },
     "toolbar": {
       "label": "Formatting",
@@ -258,7 +271,8 @@
         "got_it": "{count, plural, other {# got it}}",
         "review": "{count, plural, other {# to review}}",
         "new": "{count, plural, other {# new}}"
-      }
+      },
+      "copyLink": "Copy link to card"
     }
   },
   "onboarding": {

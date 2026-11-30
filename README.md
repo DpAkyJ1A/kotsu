@@ -61,8 +61,11 @@ marks the one you are reading; a click scrolls to a heading. Words become a link
 selected, a web address pasted over them, or typed as `[words](https://…)`; `/link` puts a doc's title as a link where
 you type. One field takes a web address or searches your docs by title, this shelf's first. A link to a doc opens it,
 any other link (or one clicked with ⌘) opens in a new tab; hovering a link shows the doc and its shelf, or the address,
-with Edit, Copy and Remove, and a link to a deleted doc is struck through. On a wide page it is a list, on a narrower one a column of
-dashes that opens the list on a hover. The text saves itself once you pause (a grey dot pulses in that bar,
+with Edit, Copy and Remove, and a link to a deleted doc is struck through. A link can also lead to a place in a doc: in
+that field, → on a doc lists its headings and cards, and Copy link (in the toolbar, ⌘⇧L, the palette, or the link button
+by a heading or on a card) copies a link to the block you are in, or to the words selected. Following one scrolls there
+and marks the heading, block or words for a moment; words since rewritten lead to their block, and a place deleted says
+so. On a wide page the outline is a list, on a narrower one a column of dashes that opens the list on a hover. The text saves itself once you pause (a grey dot pulses in that bar,
 then a quiet check; a red "!" with "Offline", "Doc full", "Storage full" or "Not saved" when it can't), and once more
 as you close the tab, which asks before it closes only when the text can't be saved. A doc holds up to 500 KB of text
 and blocks, about 100–350 thousand characters; from 80 % a thin bar beside the check shows how full it is, and from

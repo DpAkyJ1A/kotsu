@@ -4,7 +4,7 @@ import type { Editor } from '@tiptap/core';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { docIdIn } from '@/lib/doc-path';
+import { type Anchor, docLinkIn } from '@/lib/doc-path';
 import { ShelfDot, useDocPlaces } from '@/modules/shelves';
 import { IconButton } from '@/ui/icon-button';
 import {
@@ -18,14 +18,16 @@ import {
 import { Popover, PopoverAnchor, PopoverContent } from '@/ui/popover';
 import { toast } from '@/ui/toast';
 
+import { anchorAt, type DocAnchor } from '../core/doc-anchors';
 import { linkRangeAt, unlink } from '../core/link-commands';
 import { shownAddress } from '../core/link-href';
 import { openLinkPicker } from '../core/link-picker';
+import { useDocAnchor } from '../hooks/use-doc-anchors';
 import { useHoveredLink } from '../hooks/use-hovered-link';
 
-type LinkCardProps = { editor: Editor | null };
+type LinkCardProps = { editor: Editor | null; docId: string };
 
-export function LinkCard({ editor }: LinkCardProps) {
+export function LinkCard({ editor, docId }: LinkCardProps) {
   const t = useTranslations('docs.link');
   const hovered = useHoveredLink(editor);
   const { link } = hovered;
@@ -60,7 +62,7 @@ export function LinkCard({ editor }: LinkCardProps) {
         onPointerEnter={hovered.stay}
         onPointerLeave={hovered.leave}
       >
-        <LinkPlace href={href} />
+        <LinkPlace key={href} editor={editor} href={href} hereId={docId} />
         <IconButton
           size="sm"
           label={t('edit')}
@@ -100,18 +102,20 @@ export function LinkCard({ editor }: LinkCardProps) {
   );
 }
 
-function LinkPlace({ href }: { href: string }) {
+type LinkPlaceProps = { editor: Editor; href: string; hereId: string };
+
+function LinkPlace({ editor, href, hereId }: LinkPlaceProps) {
   const t = useTranslations('docs.link');
   const places = useDocPlaces();
-  const docId = docIdIn(href);
-  if (docId === null) {
+  const docLink = docLinkIn(href);
+  if (docLink === null) {
     return (
       <Place icon={<GlobeIcon />}>
         <span className="truncate">{shownAddress(href)}</span>
       </Place>
     );
   }
-  const place = places.find(({ doc }) => doc.id === docId);
+  const place = places.find(({ doc }) => doc.id === docLink.docId);
   if (!place) {
     return (
       <Place icon={<CircleAlertIcon />}>
@@ -126,7 +130,57 @@ function LinkPlace({ href }: { href: string }) {
         <ShelfDot color={place.shelf.color} />
         <span className="truncate">{place.shelf.name}</span>
       </span>
+      {docLink.anchor && (
+        <AnchorPlace
+          editor={editor}
+          docId={docLink.docId}
+          anchor={docLink.anchor}
+          isHere={docLink.docId === hereId}
+        />
+      )}
     </Place>
+  );
+}
+
+type AnchorPlaceProps = {
+  editor: Editor;
+  docId: string;
+  anchor: Anchor;
+  isHere: boolean;
+};
+
+function AnchorPlace({ editor, docId, anchor, isHere }: AnchorPlaceProps) {
+  const t = useTranslations('docs.link');
+  const loaded = useDocAnchor(
+    isHere || anchor.quote ? null : docId,
+    anchor.blockId,
+  );
+  if (anchor.quote) {
+    return (
+      <span className="truncate text-xs">
+        {t('quote', { quote: anchor.quote })}
+      </span>
+    );
+  }
+  if (isHere)
+    return <AnchorLine found={anchorAt(editor.getJSON(), anchor.blockId)} />;
+  if (loaded.status !== 'ready') return null;
+  return <AnchorLine found={loaded.value} />;
+}
+
+function AnchorLine({ found }: { found: DocAnchor | null }) {
+  const t = useTranslations('docs.link');
+  if (!found) {
+    return (
+      <span className="truncate text-xs text-muted-foreground">
+        {t('placeGone')}
+      </span>
+    );
+  }
+  return (
+    <span className="truncate text-xs">
+      {t('inTheDoc', { text: found.text })}
+    </span>
   );
 }
 

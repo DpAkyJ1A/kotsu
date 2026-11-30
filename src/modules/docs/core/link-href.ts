@@ -1,4 +1,4 @@
-import { docIdIn, docPath } from '@/lib/doc-path';
+import { docIdIn, docLinkIn, docPath } from '@/lib/doc-path';
 
 const WEB_SCHEMES = ['http:', 'https:', 'mailto:'];
 const SCHEME = /^[a-z][a-z\d+.-]*:/i;
@@ -14,11 +14,11 @@ export function linkHrefFrom(typed: string, origin: string) {
   const address = addressIn(text);
   const url = address === null ? null : URL.parse(address, origin);
   if (url === null) return null;
-  const docId =
-    url.origin === origin && url.search === '' && url.hash === ''
-      ? docIdIn(url.pathname)
+  const docLink =
+    url.origin === origin && url.search === ''
+      ? docLinkIn(url.pathname + url.hash)
       : null;
-  if (docId !== null) return docPath(docId);
+  if (docLink !== null) return docPath(docLink.docId, docLink.anchor);
   return isWebAddress(url.href) ? url.href : null;
 }
 

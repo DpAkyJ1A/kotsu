@@ -4,22 +4,29 @@ import { EditorContent } from '@tiptap/react';
 import { cn } from 'cn';
 import type { LinkProps } from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { ComponentProps } from 'react';
+import { type ComponentProps, useRef } from 'react';
 
+import { docLinkIn, type docPath } from '@/lib/doc-path';
 import { DocBreadcrumb, DocTitle } from '@/modules/shelves';
+import { usePageCommands } from '@/ui/page-commands';
 
 import type { Doc } from '../core/doc';
+import { useCopyLink } from '../hooks/use-copy-link';
 import { useDocEditor } from '../hooks/use-doc-editor';
 import { useDocSaving } from '../hooks/use-doc-saving';
 import { useDocsThatExist } from '../hooks/use-docs-that-exist';
+import { useRevealAnchor } from '../hooks/use-reveal-anchor';
 import { CardStatusesContext } from './card-statuses';
 import { ConflictDialog } from './conflict-dialog';
+import { CopyLinkCommand } from './copy-link-command';
+import { CopyLinkContext } from './copy-link-context';
 import { DocBar } from './doc-bar';
 import { DocCardCounts } from './doc-card-counts';
 import { DocOutline } from './doc-outline';
 import { DocSaveStatus } from './doc-save-status';
 import { DOC_TEXT_CLASS_NAME } from './doc-text';
 import { DocToolbar } from './doc-toolbar';
+import { HeadingLinkButton } from './heading-link-button';
 import { LinkCard } from './link-card';
 import { LinkPicker } from './link-picker';
 import { StorageFullBanner } from './storage-full-banner';
@@ -39,53 +46,79 @@ type DocEditorProps = {
 
 export function DocEditor({ doc, title, place, storageHref }: DocEditorProps) {
   const router = useRouter();
-  const editor = useDocEditor(doc.content, (path) => {
-    router.push(path);
-  });
+  const article = useRef<HTMLElement>(null);
+  const copyLink = useCopyLink(doc.id);
+  const editor = useDocEditor(doc.content, { goTo, copyLink });
+  const reveal = useRevealAnchor(editor);
   const saving = useDocSaving(editor, doc);
   useDocsThatExist(editor);
+  usePageCommands(
+    editor && <CopyLinkCommand editor={editor} onCopy={copyLink} />,
+  );
+
+  function goTo(path: ReturnType<typeof docPath>) {
+    const docLink = docLinkIn(path);
+    if (docLink?.docId === doc.id && docLink.anchor) {
+      if (window.location.pathname + window.location.hash !== path) {
+        window.history.pushState(null, '', path);
+      }
+      reveal(docLink.anchor);
+    } else {
+      router.push(path);
+    }
+  }
 
   return (
     <CardStatusesContext value={doc.cardStatuses}>
-      <div className="@container flex flex-1 flex-col">
-        <DocBar
-          place={<DocBreadcrumb {...place} />}
-          status={
-            <DocSaveStatus
-              status={saving.status}
-              sizeBytes={saving.sizeBytes}
-              savedAt={saving.savedAt}
-              editor={editor}
-              storageHref={storageHref}
-            />
-          }
-          toolbar={<DocToolbar editor={editor} />}
-          outline={<DocOutline editor={editor} />}
-        />
-        <article className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 px-6 pt-6 md:**:scroll-mt-[112px]">
-          {saving.status === 'storageFull' && (
-            <StorageFullBanner storageHref={storageHref} />
-          )}
-          <DocTitle
-            id={doc.id}
-            title={title}
-            onGoToBody={() => editor?.commands.focus('start')}
+      <CopyLinkContext value={copyLink}>
+        <div className="@container flex flex-1 flex-col">
+          <DocBar
+            place={<DocBreadcrumb {...place} />}
+            status={
+              <DocSaveStatus
+                status={saving.status}
+                sizeBytes={saving.sizeBytes}
+                savedAt={saving.savedAt}
+                editor={editor}
+                storageHref={storageHref}
+              />
+            }
+            toolbar={<DocToolbar editor={editor} onCopyLink={copyLink} />}
+            outline={<DocOutline editor={editor} />}
           />
-          <DocCardCounts editor={editor} />
-          <EditorContent editor={editor} className={BODY_CLASS_NAME} />
-        </article>
-        <LinkPicker
-          editor={editor}
-          here={{ docId: doc.id, shelfId: place.doc.shelfId }}
-        />
-        <LinkCard editor={editor} />
-        <ConflictDialog
-          isOpen={saving.isAskingAboutAConflict}
-          onReload={saving.reload}
-          onKeepMine={saving.keepMine}
-          onDecideLater={saving.decideLater}
-        />
-      </div>
+          <article
+            ref={article}
+            className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 px-6 pt-6 md:**:scroll-mt-[112px]"
+          >
+            {saving.status === 'storageFull' && (
+              <StorageFullBanner storageHref={storageHref} />
+            )}
+            <DocTitle
+              id={doc.id}
+              title={title}
+              onGoToBody={() => editor?.commands.focus('start')}
+            />
+            <DocCardCounts editor={editor} />
+            <EditorContent editor={editor} className={BODY_CLASS_NAME} />
+            <HeadingLinkButton
+              editor={editor}
+              frameRef={article}
+              onCopy={copyLink}
+            />
+          </article>
+          <LinkPicker
+            editor={editor}
+            here={{ docId: doc.id, shelfId: place.doc.shelfId }}
+          />
+          <LinkCard editor={editor} docId={doc.id} />
+          <ConflictDialog
+            isOpen={saving.isAskingAboutAConflict}
+            onReload={saving.reload}
+            onKeepMine={saving.keepMine}
+            onDecideLater={saving.decideLater}
+          />
+        </div>
+      </CopyLinkContext>
     </CardStatusesContext>
   );
 }

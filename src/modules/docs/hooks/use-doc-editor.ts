@@ -9,7 +9,10 @@ import { useEffect, useState } from 'react';
 
 import { TOUCH_SCREEN, useMediaQuery, WIDE_SCREEN } from '@/ui/use-media-query';
 
+import type { AnchorToCopy } from '../core/anchor-at-the-caret';
+import { AnchorFlash } from '../core/anchor-flash';
 import { BrokenLinks } from '../core/broken-links';
+import { CopyLinkKeys } from '../core/copy-link-keys';
 import type { Doc } from '../core/doc';
 import { DocKit } from '../core/doc-kit';
 import { LinkPickerPlugin } from '../core/link-picker';
@@ -26,13 +29,21 @@ const ROOM_AROUND_THE_CARET_UNDER_THE_DOC_BAR_PX = {
 };
 const SHOWS_HINT = 'shows-hint';
 
+type Ways = {
+  goTo: GoTo;
+  copyLink: (anchor: AnchorToCopy) => void;
+};
+
 type Words = {
   placeholder: string;
   emptyLineHint: string;
   emptyChecklistItem: string;
 };
 
-export function useDocEditor(content: Doc['content'], goTo: GoTo) {
+export function useDocEditor(
+  content: Doc['content'],
+  { goTo, copyLink }: Ways,
+) {
   const t = useTranslations('docs');
   const placeholder = t('placeholder');
   const emptyLineHint = t('emptyLineHint');
@@ -41,6 +52,7 @@ export function useDocEditor(content: Doc['content'], goTo: GoTo) {
     cellOf({ placeholder, emptyLineHint, emptyChecklistItem }),
   );
   const [translations] = useState(() => cellOf(t));
+  const [copyLinkTo] = useState(() => cellOf(copyLink));
   const roomAroundTheCaret = useMediaQuery(WIDE_SCREEN)
     ? ROOM_AROUND_THE_CARET_UNDER_THE_DOC_BAR_PX
     : ROOM_AROUND_THE_CARET_PX;
@@ -66,6 +78,12 @@ export function useDocEditor(content: Doc['content'], goTo: GoTo) {
       }),
       LinkPickerPlugin,
       BrokenLinks,
+      CopyLinkKeys.configure({
+        copy: (anchor) => {
+          copyLinkTo.get()(anchor);
+        },
+      }),
+      AnchorFlash,
     ],
     content,
     immediatelyRender: false,
@@ -104,6 +122,10 @@ export function useDocEditor(content: Doc['content'], goTo: GoTo) {
   useEffect(() => {
     translations.set(t);
   }, [translations, t]);
+
+  useEffect(() => {
+    copyLinkTo.set(copyLink);
+  }, [copyLinkTo, copyLink]);
 
   return editor;
 }

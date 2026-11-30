@@ -152,6 +152,30 @@ describe('docToMarkdown', () => {
     );
   });
 
+  test('writes a link to a block or a phrase with the place after the #', () => {
+    const doc = docOf(
+      paragraph(
+        text(
+          'ser',
+          link(
+            '/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f#0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01',
+          ),
+        ),
+        ' or ',
+        text(
+          'estar',
+          link(
+            '/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f#0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01~ser%20o%20estar',
+          ),
+        ),
+      ),
+    );
+
+    expect(docToMarkdown(doc)).toBe(
+      '[ser](/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f#0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01) or [estar](/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f#0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01~ser%20o%20estar)\n',
+    );
+  });
+
   test('a link keeps a bracket in its words, an address with brackets and a ! just before it', () => {
     const doc = docOf(
       paragraph(

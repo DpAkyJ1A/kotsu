@@ -24,7 +24,7 @@ export const DocLink = Link.extend({
     return {
       href: {
         default: null,
-        parseHTML: (element) => element.getAttribute('href'),
+        parseHTML: (element) => hrefOfThisApp(element.getAttribute('href')),
       },
     };
   },
@@ -68,6 +68,11 @@ export function canLink(state: EditorState) {
       $position.parent.inlineContent &&
       $position.parent.type.allowsMarkType(type),
   );
+}
+
+function hrefOfThisApp(href: string | null) {
+  if (href === null || typeof location === 'undefined') return href;
+  return linkHrefFrom(href, location.origin) ?? href;
 }
 
 function attributesOf(href: string) {
