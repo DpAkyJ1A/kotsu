@@ -16,11 +16,12 @@ export function isShortAnswer(back: string) {
   const markdown = back.trim();
   return (
     !markdown.includes('\n') &&
-    textOf(markdown).length <= SHORT_ANSWER_UP_TO &&
+    visibleLengthOf(markdown) <= SHORT_ANSWER_UP_TO &&
     !BLOCK_START.test(markdown)
   );
 }
 
-function textOf(markdown: string) {
-  return markdown.replace(/<[^>]*>/g, '');
+function visibleLengthOf(markdown: string) {
+  const tags = markdown.match(/<[^>]*>/g) ?? [];
+  return tags.reduce((length, tag) => length - tag.length, markdown.length);
 }
