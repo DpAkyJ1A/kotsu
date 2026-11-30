@@ -23,5 +23,6 @@ export function useSelection(shelves: readonly ShelfSet[]) {
     changeCount: (set: SetRef, count: number) => {
       setSelection((current) => withCount(current, { set, count }));
     },
+    replace: setSelection,
   };
 }

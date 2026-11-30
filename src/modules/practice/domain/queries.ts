@@ -6,12 +6,15 @@ import { liveCards } from '@/modules/cards/api';
 import type { Ctx } from '@/server/ctx/load-ctx';
 import { card } from '@/server/db/schema/cards';
 import {
+  practicePreset,
+  practicePresetSource,
   practiceSession,
   practiceSessionCard,
 } from '@/server/db/schema/practice';
 import { item, shelf } from '@/server/db/schema/shelves';
 import { AppError, query } from '@/server/domain';
 
+import { presetsFrom } from '../core/preset';
 import {
   GetSessionInput,
   GetSummaryInput,
@@ -22,7 +25,12 @@ import { type Summary, summaryOf } from '../core/summary';
 import { ownDeck, ownSession } from './own';
 
 export async function getSetup(ctx: Ctx): Promise<Setup> {
-  const docs = await ctx.db
+  const [docs, presets] = await Promise.all([docSets(ctx), presetRows(ctx)]);
+  return { shelves: setsByShelf(docs), presets: presetsFrom(presets) };
+}
+
+function docSets(ctx: Ctx) {
+  return ctx.db
     .select({
       shelfId: shelf.id,
       shelfName: shelf.name,
@@ -41,7 +49,32 @@ export async function getSetup(ctx: Ctx): Promise<Setup> {
     .where(liveCards(ctx))
     .groupBy(shelf.id, item.id)
     .orderBy(shelf.position, shelf.id, item.position, item.id);
-  return { shelves: setsByShelf(docs) };
+}
+
+function presetRows(ctx: Ctx) {
+  return ctx.db
+    .select({
+      id: practicePreset.id,
+      name: practicePreset.name,
+      mix: practicePreset.mix,
+      favourWeak: practicePreset.favourWeak,
+      source: {
+        itemId: practicePresetSource.itemId,
+        shelfId: practicePresetSource.shelfId,
+        count: practicePresetSource.count,
+      },
+    })
+    .from(practicePreset)
+    .leftJoin(
+      practicePresetSource,
+      eq(practicePresetSource.presetId, practicePreset.id),
+    )
+    .where(eq(practicePreset.userId, ctx.userId))
+    .orderBy(
+      practicePreset.position,
+      practicePreset.id,
+      practicePresetSource.position,
+    );
 }
 
 export const getSession = query(

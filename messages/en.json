@@ -293,7 +293,29 @@
     "mix": "Mix sets together",
     "favourWeak": "Favour weak cards",
     "start": "Start",
-    "exit": "Exit"
+    "exit": "Exit",
+    "presets": "Presets",
+    "presetName": "Preset name",
+    "presetEmpty": "· empty",
+    "presetOptions": "Options for {name}",
+    "rename": "Rename",
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "delete": "Delete",
+    "updatePreset": "Update “{name}”",
+    "savePreset": {
+      "open": "Save as preset",
+      "title": "Save as preset",
+      "name": "Name",
+      "placeholder": "Daily mix",
+      "save": "Save"
+    },
+    "deletePreset": {
+      "title": "Delete “{name}”?",
+      "description": "Your docs, cards and past sessions stay.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    }
   },
   "onboarding": {
     "title": "Pick a starting point",

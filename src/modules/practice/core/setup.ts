@@ -1,5 +1,7 @@
 import type { PaletteColor } from '@/lib/palette-colors';
 
+import type { Preset } from './preset';
+
 export type CardCounts = { cards: number; review: number; new: number };
 
 type DocSet = { id: string; title: string; counts: CardCounts };
@@ -12,7 +14,7 @@ export type ShelfSet = {
   docs: DocSet[];
 };
 
-export type Setup = { shelves: ShelfSet[] };
+export type Setup = { shelves: ShelfSet[]; presets: Preset[] };
 
 export type DocSetRow = {
   shelfId: string;

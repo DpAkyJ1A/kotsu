@@ -5,7 +5,10 @@ Better Auth client with the browser's WebAuthn checks from `@simplewebauthn/brow
 swaps in `__mocks__/auth-client.ts`), and the way to the sign-in page and back (`sign-in-path.ts`: the home page,
 `/sign-in?next=`, and the header in which `src/proxy.ts` tells server code the path that was asked for). The address
 of a doc, `/docs/<id>`, with a place in it if any (`#<blockId>`, or `#<blockId>~<words>` for a phrase), and the id and
-place read back from one (`doc-path.ts`), for the shelves' links and the docs' links.
+place read back from one (`doc-path.ts`), for the shelves' links and the docs' links. Moving a row in a user-sorted list
+(`order-key.ts`): `keyToMove` gives the fractional key between the row it goes after and the next one, skipping the row
+itself and any that share the first key, and `movedAfter` moves it in a list on screen; shelves, items and practice
+presets share them.
 
 The palette's colours (`palette-colors.ts`), shared by the database enum and the shelves, and the kinds of item on a
 shelf (`item-kinds.ts`: doc, sheet), shared by the database enum and the items' schemas. The card statuses (`card-statuses.ts`: new,

@@ -58,6 +58,7 @@ describe('getSetup', () => {
           ],
         },
       ],
+      presets: [],
     });
   });
 });
@@ -172,7 +173,7 @@ describe("another user's", () => {
       favourWeak: false,
     });
 
-    expect(await getSetup(bob)).toEqual({ shelves: [] });
+    expect(await getSetup(bob)).toEqual({ shelves: [], presets: [] });
     await expect(getSession(bob, { id })).rejects.toMatchObject({
       code: 'NOT_FOUND',
     });

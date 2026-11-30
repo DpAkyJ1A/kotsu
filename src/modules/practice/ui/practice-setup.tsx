@@ -8,10 +8,15 @@ import { Button } from '@/ui/button';
 import { FileTextIcon } from '@/ui/icons';
 import { PageHeader } from '@/ui/page-header';
 
+import type { Preset } from '../core/preset';
+import { selectionOf } from '../core/selection';
 import type { Setup, ShelfSet } from '../core/setup';
+import { useLoadedPreset } from '../hooks/use-loaded-preset';
 import { usePracticeOptions } from '../hooks/use-practice-options';
+import { usePresetList } from '../hooks/use-preset-list';
 import { useSelection } from '../hooks/use-selection';
 import { useStartSession } from '../hooks/use-start-session';
+import { PresetBar } from './preset-bar';
 import { SetRow } from './set-row';
 import { SetupFooter } from './setup-footer';
 
@@ -20,8 +25,21 @@ type PracticeSetupProps = { setup: Setup };
 export function PracticeSetup({ setup }: PracticeSetupProps) {
   const t = useTranslations();
   const selection = useSelection(setup.shelves);
-  const { options, change } = usePracticeOptions();
+  const { options, change, load } = usePracticeOptions();
+  const presetList = usePresetList(setup.presets);
+  const preset = useLoadedPreset({
+    presets: presetList.presets,
+    shelves: setup.shelves,
+    selection: selection.sources,
+    options,
+  });
   const { isStarting, start } = useStartSession();
+
+  function loadPreset({ id, sources, mix, favourWeak }: Preset) {
+    selection.replace(selectionOf(sources, setup.shelves));
+    load({ mix, favourWeak });
+    preset.remember(id);
+  }
 
   return (
     <div className="flex flex-1 flex-col">
@@ -35,6 +53,14 @@ export function PracticeSetup({ setup }: PracticeSetupProps) {
       ) : (
         <>
           <div className="w-full max-w-2xl px-6 pb-6">
+            <PresetBar
+              list={presetList}
+              draft={{ sources: [...selection.sources], ...options }}
+              active={preset.active}
+              changed={preset.changed}
+              onLoad={loadPreset}
+              onSaved={preset.remember}
+            />
             <p className="mb-4 text-sm text-muted-foreground">
               {t('practice.pickSets')}
             </p>
@@ -48,7 +74,7 @@ export function PracticeSetup({ setup }: PracticeSetupProps) {
             isStarting={isStarting}
             onOptions={change}
             onStart={() => {
-              start(selection.sources, options);
+              start(selection.sources, options, preset.active?.id);
             }}
           />
         </>

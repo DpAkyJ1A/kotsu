@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import { optionsOf, type PracticeOptions } from '../core/options';
 
@@ -7,15 +7,17 @@ const STORAGE_KEY = 'kotsu.practice.options';
 const subscribers = new Set<() => void>();
 
 export function usePracticeOptions() {
-  const options = optionsOf(
+  const stored = optionsOf(
     useSyncExternalStore(subscribe, readStored, () => null),
   );
+  const [loaded, setLoaded] = useState<PracticeOptions | null>(null);
 
   function change(patch: Partial<PracticeOptions>) {
-    store({ ...optionsOf(readStored()), ...patch });
+    if (loaded) setLoaded({ ...loaded, ...patch });
+    else store({ ...optionsOf(readStored()), ...patch });
   }
 
-  return { options, change };
+  return { options: loaded ?? stored, change, load: setLoaded };
 }
 
 function store(options: PracticeOptions) {

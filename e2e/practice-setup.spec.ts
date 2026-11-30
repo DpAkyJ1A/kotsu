@@ -5,10 +5,14 @@ import { eq } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import { card } from '@/server/db/schema/cards';
-import { practiceSessionCard } from '@/server/db/schema/practice';
+import {
+  practicePreset,
+  practiceSession,
+  practiceSessionCard,
+} from '@/server/db/schema/practice';
 import { item, shelf } from '@/server/db/schema/shelves';
 
-import { signInWithCode, test, userIdOf } from './fixtures';
+import { actionAnswered, signInWithCode, test, userIdOf } from './fixtures';
 
 const SESSION_URL = /\/practice\/([\da-f-]{36})$/;
 
@@ -136,6 +140,149 @@ test('a set of few cards takes them all, and taking the last one off puts back i
 
   await expect(page.getByRole('button', { name: 'Add Travel' })).toBeFocused();
   await expect(startButtonOf(page)).toBeDisabled();
+});
+
+function chipOf(page: Page, name: string) {
+  return page.getByRole('button', { name, exact: true });
+}
+
+async function saveAsPreset(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Save as preset' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill(name);
+  const saved = actionAnswered(page);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await saved;
+}
+
+test('saves the set-up as a preset, loads it back and starts a session from it', async ({
+  page,
+  db,
+  visitor,
+}) => {
+  await seedSpanish(db, visitor.email);
+  await page.goto('/practice');
+  await expect(
+    page.getByRole('button', { name: 'Save as preset' }),
+  ).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Add Kitchen' }).click();
+  await page.getByRole('switch', { name: 'Mix sets together' }).click();
+  await saveAsPreset(page, 'Daily mix');
+  await expect(chipOf(page, 'Daily mix')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+
+  await page.reload();
+  await page.getByRole('switch', { name: 'Mix sets together' }).click();
+  await expect(chipOf(page, 'Daily mix')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await chipOf(page, 'Daily mix').click();
+  await expect(chipOf(page, 'Daily mix')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    page.getByRole('group', { name: 'Cards from Kitchen' }).getByRole('status'),
+  ).toHaveText('10');
+  await expect(
+    page.getByRole('switch', { name: 'Mix sets together' }),
+  ).not.toBeChecked();
+  await startButtonOf(page).click();
+
+  await expect(page).toHaveURL(SESSION_URL);
+  const sessionId = SESSION_URL.exec(page.url())?.[1] ?? '';
+  const [preset] = await db
+    .select({ id: practicePreset.id })
+    .from(practicePreset)
+    .where(eq(practicePreset.userId, await userIdOf(db, visitor.email)));
+  expect(
+    await db
+      .select({ presetId: practiceSession.presetId })
+      .from(practiceSession)
+      .where(eq(practiceSession.id, sessionId)),
+  ).toEqual([{ presetId: preset?.id }]);
+});
+
+test('a loaded preset that was changed offers Update, and keeps the change', async ({
+  page,
+  db,
+  visitor,
+}) => {
+  await seedSpanish(db, visitor.email);
+  await page.goto('/practice');
+  await page.getByRole('button', { name: 'Add Kitchen' }).click();
+  await saveAsPreset(page, 'Daily mix');
+
+  await page.getByRole('button', { name: 'More cards from Kitchen' }).click();
+  await expect(chipOf(page, 'Daily mix')).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  const updated = actionAnswered(page);
+  await page.getByRole('button', { name: 'Update “Daily mix”' }).click();
+  await updated;
+  await expect(chipOf(page, 'Daily mix')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Update “Daily mix”' }),
+  ).toBeHidden();
+
+  await page.reload();
+  await chipOf(page, 'Daily mix').click();
+  await expect(
+    page.getByRole('group', { name: 'Cards from Kitchen' }).getByRole('status'),
+  ).toHaveText('11');
+});
+
+test('renames, moves and deletes a preset from its menu', async ({
+  page,
+  db,
+  visitor,
+}) => {
+  await seedSpanish(db, visitor.email);
+  await page.goto('/practice');
+  await page.getByRole('button', { name: 'Add Kitchen' }).click();
+  await saveAsPreset(page, 'Daily mix');
+  await saveAsPreset(page, 'Interview');
+  const presets = page.getByRole('list', { name: 'Presets' });
+
+  await page.getByRole('button', { name: 'Options for Daily mix' }).click();
+  await page.getByRole('menuitem', { name: 'Rename' }).click();
+  await page.getByRole('textbox', { name: 'Preset name' }).fill('Morning');
+  const renamed = actionAnswered(page);
+  await page.keyboard.press('Enter');
+  await renamed;
+  await expect(chipOf(page, 'Morning')).toBeFocused();
+
+  await page.getByRole('button', { name: 'Options for Morning' }).click();
+  await expect(
+    page.getByRole('menuitem', { name: 'Move left' }),
+  ).toBeDisabled();
+  const moved = actionAnswered(page);
+  await page.getByRole('menuitem', { name: 'Move right' }).click();
+  await moved;
+  await expect(presets.locator('button[aria-pressed]')).toHaveText([
+    'Interview',
+    'Morning',
+  ]);
+
+  await page.getByRole('button', { name: 'Options for Interview' }).click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  const deleted = actionAnswered(page);
+  await page
+    .getByRole('dialog', { name: 'Delete “Interview”?' })
+    .getByRole('button', { name: 'Delete' })
+    .click();
+  await deleted;
+  await expect(chipOf(page, 'Morning')).toBeFocused();
+
+  await page.reload();
+  await expect(presets.locator('button[aria-pressed]')).toHaveText(['Morning']);
 });
 
 test('without cards, points to the shelves', async ({ page }) => {

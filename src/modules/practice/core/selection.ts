@@ -1,3 +1,5 @@
+import type { PracticeOptions } from './options';
+import type { Preset } from './preset';
 import type { ShelfSet } from './setup';
 import { MAX_CARDS_PER_SET, type Source } from './source';
 
@@ -47,6 +49,29 @@ export function cardsToDraw(
   );
 }
 
+export function selectionOf(
+  sources: readonly Source[],
+  shelves: readonly ShelfSet[],
+): Selection {
+  return sources.flatMap((source) => {
+    const cards = cardsIn(source, shelves);
+    if (cards === undefined) return [];
+    return [{ ...source, count: Math.min(source.count, mostCardsFrom(cards)) }];
+  });
+}
+
+export function matchesPreset(
+  preset: Preset,
+  { selection, options }: { selection: Selection; options: PracticeOptions },
+  shelves: readonly ShelfSet[],
+) {
+  return (
+    preset.mix === options.mix &&
+    preset.favourWeak === options.favourWeak &&
+    isSameSelection(selection, selectionOf(preset.sources, shelves))
+  );
+}
+
 export function minutesFor(cards: number) {
   return Math.max(1, Math.round((cards * SECONDS_PER_CARD) / 60));
 }
@@ -64,6 +89,31 @@ function cardsToDrawFrom(selection: Selection, shelf: ShelfSet) {
       ? chosenDocs.reduce((sum, { cards }) => sum + cards, 0)
       : shelf.counts.cards;
   return Math.min(asked, held);
+}
+
+function cardsIn(set: SetRef, shelves: readonly ShelfSet[]) {
+  for (const shelf of shelves) {
+    if ('shelfId' in set && shelf.id === set.shelfId) return shelf.counts.cards;
+    const doc = shelf.docs.find(
+      ({ id }) => 'itemId' in set && id === set.itemId,
+    );
+    if (doc) return doc.counts.cards;
+  }
+  return undefined;
+}
+
+function isSameSelection(a: Selection, b: Selection) {
+  return (
+    a.length === b.length &&
+    a.every((source, index) => {
+      const other = b[index];
+      return (
+        other !== undefined &&
+        isSet(source, other) &&
+        source.count === other.count
+      );
+    })
+  );
 }
 
 function isSet(source: Source, set: SetRef) {

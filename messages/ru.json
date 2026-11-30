@@ -293,7 +293,29 @@
     "mix": "Перемешать наборы",
     "favourWeak": "Чаще слабые карточки",
     "start": "Начать",
-    "exit": "Выйти"
+    "exit": "Выйти",
+    "presets": "Пресеты",
+    "presetName": "Название пресета",
+    "presetEmpty": "· пусто",
+    "presetOptions": "Действия с «{name}»",
+    "rename": "Переименовать",
+    "moveLeft": "Сдвинуть влево",
+    "moveRight": "Сдвинуть вправо",
+    "delete": "Удалить",
+    "updatePreset": "Обновить «{name}»",
+    "savePreset": {
+      "open": "Сохранить как пресет",
+      "title": "Сохранить как пресет",
+      "name": "Название",
+      "placeholder": "Ежедневный микс",
+      "save": "Сохранить"
+    },
+    "deletePreset": {
+      "title": "Удалить «{name}»?",
+      "description": "Доки, карточки и прошлые тренировки останутся.",
+      "cancel": "Отмена",
+      "confirm": "Удалить"
+    }
   },
   "onboarding": {
     "title": "С чего начнём?",
