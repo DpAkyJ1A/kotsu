@@ -64,6 +64,7 @@ async function seedSpanish(db: NodePgDatabase, email: string) {
         blockId: randomUUID(),
         position,
         front: `${title} question ${String(position)}`,
+        frontMarkdown: `${title} question ${String(position)}`,
         back: `${title} answer ${String(position)}\n`,
       })),
     ),
@@ -105,7 +106,7 @@ test('starts a session from a doc and its shelf, with the options picked', async
   await startButtonOf(page).click();
 
   await expect(page).toHaveURL(SESSION_URL);
-  await expect(page.getByText('15 cards')).toBeVisible();
+  await expect(page.getByText('1 of 15')).toBeVisible();
   const sessionId = SESSION_URL.exec(page.url())?.[1] ?? '';
   expect(await deckSizeOf(db, sessionId)).toBe(15);
 

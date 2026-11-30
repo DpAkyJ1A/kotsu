@@ -82,17 +82,26 @@ export const getSession = query(
   async (ctx, { id }): Promise<Session> => {
     const [[session], cards] = await Promise.all([
       ctx.db
-        .select({ finishedAt: practiceSession.finishedAt })
+        .select({
+          finishedAt: practiceSession.finishedAt,
+          presetName: practicePreset.name,
+        })
         .from(practiceSession)
+        .leftJoin(
+          practicePreset,
+          eq(practicePreset.id, practiceSession.presetId),
+        )
         .where(ownSession(ctx, id)),
       ctx.db
         .select({
           position: practiceSessionCard.position,
           front: card.front,
+          frontMarkdown: card.frontMarkdown,
           back: card.back,
           status: card.status,
           result: practiceSessionCard.result,
           shelf: shelf.name,
+          color: shelf.color,
           doc: item.title,
         })
         .from(practiceSessionCard)
@@ -103,7 +112,12 @@ export const getSession = query(
         .orderBy(practiceSessionCard.position),
     ]);
     if (!session) throw new AppError('NOT_FOUND');
-    return { id, finished: session.finishedAt !== null, cards };
+    return {
+      id,
+      presetName: session.presetName,
+      finished: session.finishedAt !== null,
+      cards,
+    };
   },
 );
 

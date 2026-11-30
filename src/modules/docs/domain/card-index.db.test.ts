@@ -85,6 +85,7 @@ function cardsOf(db: Db, itemId: string) {
       blockId: card.blockId,
       position: card.position,
       front: card.front,
+      frontMarkdown: card.frontMarkdown,
       back: card.back,
       status: card.status,
       removedAt: card.removedAt,
@@ -119,6 +120,7 @@ describe('saveDoc and the card index', () => {
         blockId: KITCHEN,
         position: 0,
         front: 'la cocina',
+        frontMarkdown: 'la cocina',
         back: 'the kitchen\n',
         status: 'new',
         removedAt: null,
@@ -127,6 +129,7 @@ describe('saveDoc and the card index', () => {
         blockId: FRIDGE,
         position: 1,
         front: 'la nevera',
+        frontMarkdown: 'la nevera',
         back: 'the fridge\n',
         status: 'new',
         removedAt: null,
@@ -156,6 +159,38 @@ describe('saveDoc and the card index', () => {
         front: 'la cocina grande',
         back: 'big\n',
         status: 'got_it',
+      },
+    ]);
+  });
+
+  test('keeps the question as Markdown too, so a colour alone changes it, while the text stays plain', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const id = await insertDoc(ada);
+    await save(ada, id, COCINA);
+    const green = {
+      type: 'textStyle',
+      attrs: { color: 'green', backgroundColor: null },
+    };
+    const coloured: JSONContent = {
+      type: 'details',
+      attrs: { blockId: KITCHEN },
+      content: [
+        {
+          type: 'detailsSummary',
+          content: [{ type: 'text', text: 'la cocina', marks: [green] }],
+        },
+        { type: 'detailsContent', content: [paragraph('the kitchen')] },
+      ],
+    };
+
+    await save(ada, id, coloured);
+
+    expect(await cardsOf(db, id)).toMatchObject([
+      {
+        front: 'la cocina',
+        frontMarkdown: '<span data-color="green">la cocina</span>',
       },
     ]);
   });

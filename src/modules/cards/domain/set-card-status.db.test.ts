@@ -47,6 +47,7 @@ async function insertCard(ctx: Ctx) {
       blockId: crypto.randomUUID(),
       position: 0,
       front: 'la cocina',
+      frontMarkdown: 'la cocina',
       back: 'the kitchen\n',
     })
     .returning({ id: card.id });

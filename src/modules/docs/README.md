@@ -413,5 +413,10 @@ counting as one more, and keeps only a card's question, so a doc whose first blo
 still sends the browser only a tile's worth (the server still reads the eight blocks whole, at most a doc's 500 KB
 per tile).
 
+`MarkdownText` (`ui/markdown-text.tsx`, through `index.ts`) draws Markdown, a card's answer in practice, with the same
+`DocKit` and text classes, and `MarkdownLine` draws one line of it inside its parent, a card's question: `markdownToDoc`
+keeps from HTML only the spans with palette colours and turns the rest into text, so neither can load or run anything.
+`cardsInDoc` gives each card's question twice, as plain text and as a line of Markdown (`inlineToMarkdown`).
+
 - **Writes:** the body of doc items: `item.content`, `item.plain_text`, `item.version`, `item.size_bytes`.
 - **Depends on:** `shelves`, `cards`.

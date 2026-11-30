@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { CARD_STATUSES, type CardStatus } from '@/lib/card-statuses';
+import type { PaletteColor } from '@/lib/palette-colors';
 import { REVIEW_RESULTS, type ReviewResult } from '@/lib/review-results';
 
 import { Source } from './source';
@@ -34,18 +35,21 @@ export const FinishSessionInput = z.strictObject({ id: SessionId });
 
 export const GetSummaryInput = z.strictObject({ id: SessionId });
 
-type SessionCard = {
+export type SessionCard = {
   position: number;
   front: string;
+  frontMarkdown: string;
   back: string;
   status: CardStatus;
   result: ReviewResult | null;
   shelf: string;
+  color: PaletteColor;
   doc: string;
 };
 
 export type Session = {
   id: string;
+  presetName: string | null;
   finished: boolean;
   cards: SessionCard[];
 };

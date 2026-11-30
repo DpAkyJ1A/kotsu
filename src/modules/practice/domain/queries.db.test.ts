@@ -3,6 +3,7 @@ import { describe, expect } from 'vitest';
 import { dbTest as test } from '@/server/db/testing';
 
 import { answerCard } from './commands';
+import { deletePreset, savePreset } from './presets';
 import { getSession, getSetup, getSummary } from './queries';
 import { startSession } from './start-session';
 import { insertCards, insertDoc, insertShelf, signIn } from './testing';
@@ -85,27 +86,65 @@ describe('getSession', () => {
 
     expect(await getSession(ada, { id })).toEqual({
       id,
+      presetName: null,
       finished: false,
       cards: [
         {
           position: 0,
           front: 'question 0',
+          frontMarkdown: 'question 0',
           back: 'answer 0\n',
           status: 'review',
           result: null,
           shelf: 'Spanish',
+          color: 'violet',
           doc: 'Kitchen',
         },
         {
           position: 1,
           front: 'question 0',
+          frontMarkdown: 'question 0',
           back: 'answer 0\n',
           status: 'new',
           result: 'skip',
           shelf: 'Spanish',
+          color: 'violet',
           doc: 'Travel',
         },
       ],
+    });
+  });
+  test('is named after the preset it was started from, and stays when the preset is deleted', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const kitchen = await insertDoc(
+      ada,
+      await insertShelf(ada, 'Spanish'),
+      'Kitchen',
+    );
+    await insertCards(ada, kitchen, ['new']);
+    const options = { mix: false, favourWeak: false };
+    const sources = [{ itemId: kitchen, count: 1 }];
+    const preset = await savePreset(ada, {
+      name: 'Daily mix',
+      sources,
+      ...options,
+    });
+    const { id } = await startSession(ada, {
+      sources,
+      ...options,
+      presetId: preset.id,
+    });
+
+    expect(await getSession(ada, { id })).toMatchObject({
+      presetName: 'Daily mix',
+    });
+
+    await deletePreset(ada, { id: preset.id });
+    expect(await getSession(ada, { id })).toMatchObject({
+      presetName: null,
+      cards: [{ front: 'question 0' }],
     });
   });
 });

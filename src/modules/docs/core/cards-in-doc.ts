@@ -3,6 +3,7 @@ import type { JSONContent } from '@tiptap/core';
 import { BLOCK_ID } from './block-ids';
 import { CARD } from './card-parts';
 import { docToMarkdown } from './markdown/doc-to-markdown';
+import { inlineToMarkdown } from './markdown/inline-to-markdown';
 import { plainTextOf } from './plain-text';
 
 export function cardsInDoc(doc: JSONContent) {
@@ -26,6 +27,7 @@ function sidesOf(card: JSONContent) {
   const [question, answer] = card.content ?? [];
   return {
     front: question ? plainTextOf(question) : '',
+    frontMarkdown: inlineToMarkdown(question?.content ?? []),
     back: docToMarkdown({ type: 'doc', content: answer?.content ?? [] }),
   };
 }
