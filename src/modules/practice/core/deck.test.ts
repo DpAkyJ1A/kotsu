@@ -4,10 +4,11 @@ import {
   currentCardOf,
   decisionOn,
   progressOf,
+  type ResultChange,
   tallyOf,
   withResult,
 } from './deck';
-import { deckCard, sessionOf } from './testing';
+import { deckCard, sessionOf, STARTED_AT } from './testing';
 
 describe('currentCardOf', () => {
   test('is the first card without an answer, so a skipped one stays behind', () => {
@@ -30,8 +31,13 @@ describe('currentCardOf', () => {
 describe('withResult', () => {
   test('answers one card and leaves the others', () => {
     const deck = sessionOf([deckCard(0), deckCard(1)]);
+    const change: ResultChange = {
+      position: 1,
+      result: 'got_it',
+      answeredAt: STARTED_AT,
+    };
 
-    expect(withResult(deck, { position: 1, result: 'got_it' }).cards).toEqual([
+    expect(withResult(deck, change).cards).toEqual([
       deckCard(0),
       deckCard(1, 'got_it'),
     ]);
@@ -44,7 +50,11 @@ describe('withResult', () => {
       deckCard(2),
     ]);
 
-    const undone = withResult(deck, { position: 1, result: null });
+    const undone = withResult(deck, {
+      position: 1,
+      result: null,
+      answeredAt: null,
+    });
 
     expect(currentCardOf(undone)?.position).toBe(1);
   });

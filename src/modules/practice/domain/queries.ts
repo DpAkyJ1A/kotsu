@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { count, eq, min, type SQL, sql } from 'drizzle-orm';
+import { count, eq, type SQL, sql } from 'drizzle-orm';
 
 import { liveCards } from '@/modules/cards/api';
 import type { Ctx } from '@/server/ctx/load-ctx';
@@ -15,13 +15,8 @@ import { item, shelf } from '@/server/db/schema/shelves';
 import { AppError, query } from '@/server/domain';
 
 import { presetsFrom } from '../core/preset';
-import {
-  GetSessionInput,
-  GetSummaryInput,
-  type Session,
-} from '../core/session';
+import { GetSessionInput, type Session } from '../core/session';
 import { setsByShelf, type Setup } from '../core/setup';
-import { type Summary, summaryOf } from '../core/summary';
 import { ownDeck, ownSession } from './own';
 
 export async function getSetup(ctx: Ctx): Promise<Setup> {
@@ -84,6 +79,7 @@ export const getSession = query(
       ctx.db
         .select({
           finishedAt: practiceSession.finishedAt,
+          startedAt: practiceSession.createdAt,
           presetName: practicePreset.name,
         })
         .from(practiceSession)
@@ -100,6 +96,8 @@ export const getSession = query(
           back: card.back,
           status: card.status,
           result: practiceSessionCard.result,
+          answeredAt: practiceSessionCard.answeredAt,
+          itemId: item.id,
           shelf: shelf.name,
           color: shelf.color,
           doc: item.title,
@@ -116,40 +114,9 @@ export const getSession = query(
       id,
       presetName: session.presetName,
       finished: session.finishedAt !== null,
+      startedAt: session.startedAt,
       cards,
     };
-  },
-);
-
-export const getSummary = query(
-  GetSummaryInput,
-  async (ctx, { id }): Promise<Summary> => {
-    const [[session], sets] = await Promise.all([
-      ctx.db
-        .select({ id: practiceSession.id })
-        .from(practiceSession)
-        .where(ownSession(ctx, id)),
-      ctx.db
-        .select({
-          itemId: item.id,
-          shelf: shelf.name,
-          doc: item.title,
-          counts: {
-            gotIt: countWhere(eq(practiceSessionCard.result, 'got_it')),
-            review: countWhere(eq(practiceSessionCard.result, 'review')),
-            skipped: countWhere(eq(practiceSessionCard.result, 'skip')),
-          },
-        })
-        .from(practiceSessionCard)
-        .innerJoin(card, eq(card.id, practiceSessionCard.cardId))
-        .innerJoin(item, eq(item.id, card.itemId))
-        .innerJoin(shelf, eq(shelf.id, item.shelfId))
-        .where(ownDeck(ctx, id))
-        .groupBy(item.id, shelf.id)
-        .orderBy(min(practiceSessionCard.position)),
-    ]);
-    if (!session) throw new AppError('NOT_FOUND');
-    return summaryOf(sets);
   },
 );
 

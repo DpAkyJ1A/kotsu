@@ -70,7 +70,8 @@ export const finishSession = command(
         finishedAt: sql`coalesce(${practiceSession.finishedAt}, ${ctx.now})`,
       })
       .where(ownSession(ctx, id))
-      .returning({ id: practiceSession.id });
+      .returning({ presetId: practiceSession.presetId });
     if (!finished) throw new AppError('NOT_FOUND');
+    return finished;
   },
 );

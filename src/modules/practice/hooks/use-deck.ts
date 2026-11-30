@@ -24,8 +24,8 @@ export function useDeck(saved: Session) {
     const decision = decisionOn(current, result);
     setDecisions((all) => [...all, decision]);
     startTransition(async () => {
-      showResult(decision);
       const { position } = decision;
+      showResult({ position, result, answeredAt: new Date() });
       if (!(await answerCard({ sessionId: session.id, position, result }))) {
         setDecisions((all) => all.filter((each) => each !== decision));
         onRefused();
@@ -38,7 +38,7 @@ export function useDeck(saved: Session) {
     setDecisions((all) => all.filter((each) => each !== decision));
     startTransition(async () => {
       const { position, previousStatus } = decision;
-      showResult({ position, result: null });
+      showResult({ position, result: null, answeredAt: null });
       await undoAnswer({ sessionId: session.id, position, previousStatus });
     });
   }

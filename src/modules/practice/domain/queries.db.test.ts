@@ -4,9 +4,9 @@ import { dbTest as test } from '@/server/db/testing';
 
 import { answerCard } from './commands';
 import { deletePreset, savePreset } from './presets';
-import { getSession, getSetup, getSummary } from './queries';
+import { getSession, getSetup } from './queries';
 import { startSession } from './start-session';
-import { insertCards, insertDoc, insertShelf, signIn } from './testing';
+import { insertCards, insertDoc, insertShelf, NOW, signIn } from './testing';
 
 describe('getSetup', () => {
   test("lists docs with live cards under their shelves, in the sidebar's order, with counts", async ({
@@ -84,7 +84,10 @@ describe('getSession', () => {
     });
     await answerCard(ada, { sessionId: id, position: 1, result: 'skip' });
 
-    expect(await getSession(ada, { id })).toEqual({
+    const { startedAt, ...session } = await getSession(ada, { id });
+
+    expect(startedAt).toBeInstanceOf(Date);
+    expect(session).toEqual({
       id,
       presetName: null,
       finished: false,
@@ -96,6 +99,8 @@ describe('getSession', () => {
           back: 'answer 0\n',
           status: 'review',
           result: null,
+          answeredAt: null,
+          itemId: kitchen,
           shelf: 'Spanish',
           color: 'violet',
           doc: 'Kitchen',
@@ -107,6 +112,8 @@ describe('getSession', () => {
           back: 'answer 0\n',
           status: 'new',
           result: 'skip',
+          answeredAt: NOW,
+          itemId: travel,
           shelf: 'Spanish',
           color: 'violet',
           doc: 'Travel',
@@ -149,51 +156,6 @@ describe('getSession', () => {
   });
 });
 
-describe('getSummary', () => {
-  test('counts the answers per doc and in all', async ({ db }) => {
-    const ada = await signIn(db, 'ada@example.com');
-    const spanish = await insertShelf(ada, 'Spanish');
-    const kitchen = await insertDoc(ada, spanish, 'Kitchen', 'a0');
-    const travel = await insertDoc(ada, spanish, 'Travel', 'a1');
-    await insertCards(ada, kitchen, ['new', 'new', 'new']);
-    await insertCards(ada, travel, ['new', 'new']);
-    const { id } = await startSession(ada, {
-      sources: [
-        { itemId: kitchen, count: 3 },
-        { itemId: travel, count: 2 },
-      ],
-      mix: false,
-      favourWeak: false,
-    });
-    for (const [position, result] of [
-      [0, 'got_it'],
-      [1, 'got_it'],
-      [2, 'review'],
-      [3, 'skip'],
-    ] as const) {
-      await answerCard(ada, { sessionId: id, position, result });
-    }
-
-    expect(await getSummary(ada, { id })).toEqual({
-      counts: { gotIt: 2, review: 1, skipped: 1 },
-      sets: [
-        {
-          itemId: kitchen,
-          shelf: 'Spanish',
-          doc: 'Kitchen',
-          counts: { gotIt: 2, review: 1, skipped: 0 },
-        },
-        {
-          itemId: travel,
-          shelf: 'Spanish',
-          doc: 'Travel',
-          counts: { gotIt: 0, review: 0, skipped: 1 },
-        },
-      ],
-    });
-  });
-});
-
 describe("another user's", () => {
   test("cards stay out of the set-up, and sessions can't be read: NOT_FOUND", async ({
     db,
@@ -214,9 +176,6 @@ describe("another user's", () => {
 
     expect(await getSetup(bob)).toEqual({ shelves: [], presets: [] });
     await expect(getSession(bob, { id })).rejects.toMatchObject({
-      code: 'NOT_FOUND',
-    });
-    await expect(getSummary(bob, { id })).rejects.toMatchObject({
       code: 'NOT_FOUND',
     });
   });

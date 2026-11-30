@@ -20,8 +20,10 @@ number generator as a parameter:
 
 `answerCard` stores the result and sets the card's status through `cards` (`got_it`, `review`; `skip` leaves it);
 `undoAnswer` clears the result and puts back the status the client had. Both work only on cards of an open session.
-`finishSession` stores when it finished, once. `getSession` gives the deck with each card's place, `getSummary` the
-counts by result per doc and in all.
+`finishSession` stores when it finished, once, and gives back the session's preset. `repeatSession` finishes a session and
+starts a new one, under the same preset, on its live cards answered `review`, shuffled; with none it answers
+`NOT_FOUND` and leaves the session open. `getSession` gives the deck with each card's place, doc, answer and its time,
+and when the session started.
 
 A preset is a saved set-up: its name, Mix, Favour weak and the sets in order. `savePreset` creates one at the end of
 the chips, under the id the browser made if it sent one, or, given the id of an existing one, rewrites its name,
@@ -34,7 +36,7 @@ stay. Deleting a doc or a shelf takes it out of the presets by cascade; a preset
 `startSession` keeps the id the browser made for the session if it sent one (a uuid v7), so the set-up screen opens
 `/practice/<id>` once it answers.
 
-The doors: `actions.ts` makes Server Actions of `startSession` and the four preset commands, `loaders.ts` gives pages `loadSetup` and `loadSession`,
+The doors: `actions.ts` makes Server Actions of `startSession`, the session commands and the four preset commands, `loaders.ts` gives pages `loadSetup` and `loadSession`,
 `index.ts` gives them `PracticeSetup` (the Practice tab) and `SessionScreen` (a session). On the set-up screen `useSelection` keeps the chosen sets in the order they were added, with `core/selection.ts`
 for the rules: Add takes `FIRST_COUNT` cards or all of a smaller set, a count stops at the set's cards (and
 `MAX_CARDS_PER_SET`), a count under one drops the set, and the total counts no card twice when a doc and its shelf are
@@ -88,5 +90,8 @@ style is read once, and it slides back (`useSlideBack`). With reduced motion not
 fade. The screen carries `data-no-swipe-back`, which turns off the browser's back swipe (`theme.css`:
 `overscroll-behavior-x: none`).
 
-Each decision replaces one toast with Undo (`useDecisionToast`). After the last card, Done calls `finishSession` and
-goes back to the Practice tab; the screen carries `data-hides-tab-bar`, which hides the phone's tab bar (`theme.css`).
+Each decision replaces one toast with Undo (`useDecisionToast`). After the last card the screen shows the summary
+(`SessionDone`), counted from the deck itself (`core/summary.ts`), so Undo still works on it: Got it, Review and Skipped,
+the minutes from the start to the last answer, and each doc's got-it share when the deck came from more than one.
+Done calls `finishSession` and goes back to the Practice tab; Repeat the N (only with cards to review) calls
+`repeatSession` and opens the new session; the screen carries `data-hides-tab-bar`, which hides the phone's tab bar (`theme.css`).

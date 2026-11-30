@@ -310,6 +310,16 @@
     },
     "sessionDone": "Session done",
     "finish": "Done",
+    "summary": {
+      "took": "{cards, plural, one {# card} other {# cards}} in {minutes, plural, =0 {under a minute} other {# min}}",
+      "results": "Results",
+      "gotIt": "Got it",
+      "review": "Review",
+      "skipped": "Skipped",
+      "sets": "By set",
+      "setGotIt": "{gotIt, number} of {cards, number} got it",
+      "repeat": "Repeat the {review, number}"
+    },
     "setLabel": "{shelf} · {doc}",
     "spaceKey": "Space",
     "presets": "Presets",
