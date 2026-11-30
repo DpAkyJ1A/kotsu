@@ -52,6 +52,7 @@ export async function insertCards(
         blockId: crypto.randomUUID(),
         position,
         front: `question ${String(position)}`,
+        frontMarkdown: `question ${String(position)}`,
         back: `answer ${String(position)}\n`,
         status,
         removedAt,

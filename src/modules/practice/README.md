@@ -35,8 +35,7 @@ stay. Deleting a doc or a shelf takes it out of the presets by cascade; a preset
 `/practice/<id>` once it answers.
 
 The doors: `actions.ts` makes Server Actions of `startSession` and the four preset commands, `loaders.ts` gives pages `loadSetup` and `loadSession`,
-`index.ts` gives them `PracticeSetup` (the Practice tab) and `SessionScreen` (a session, for now its card count and
-Exit). On the set-up screen `useSelection` keeps the chosen sets in the order they were added, with `core/selection.ts`
+`index.ts` gives them `PracticeSetup` (the Practice tab) and `SessionScreen` (a session). On the set-up screen `useSelection` keeps the chosen sets in the order they were added, with `core/selection.ts`
 for the rules: Add takes `FIRST_COUNT` cards or all of a smaller set, a count stops at the set's cards (and
 `MAX_CARDS_PER_SET`), a count under one drops the set, and the total counts no card twice when a doc and its shelf are
 both chosen. Mix and Favour weak live in `localStorage` (`usePracticeOptions`, both on until changed).
@@ -48,3 +47,23 @@ is lit while `matchesPreset` holds (the same sets in the same order, the same co
 Start send its id. Once changed, Update “name” saves the screen into it. Save as preset asks for a name in a popover.
 A chip's menu renames it in place (`NameInput` from `shelves`), moves it left or right (`afterOnMove`), or deletes it
 after a dialog.
+
+`SessionScreen` shows the first card without an answer (`currentCardOf` in `core/deck.ts`), so a session opened again
+goes on where it stopped; a finished one shows the end. `getSession` gives each card with its shelf's colour and the
+session's preset name, if it still has one. The page renders each card's question (`front_markdown`, with its colours) and
+answer on the server with `MarkdownLine` and `MarkdownText` from `docs` and hands the elements to the screen, so `practice` doesn't depend on `docs` and Tiptap stays off the client.
+`useDeck` shows each answer and undo at once (`useOptimistic`) and sends it; it keeps the decisions of this visit, with
+the status each card had, so ⌘Z steps back one at a time (after a reload, the earlier ones are past undoing). An answer
+the server refuses leaves the stack and takes its toast away. `useDeckKeys` maps → ← ↑ to Got it, Review and Skip, Space to the answer and
+⌘Z / Ctrl+Z to undo (`core/deck-keys.ts`; no other modifier, no key held down), except while typing or in a dialog or
+menu, and Space leaves a focused button to press itself. A new card takes the focus, so Space after a click opens its answer.
+The card keeps one height (the space between the bars on a phone, a fixed one on a computer), so showing the answer
+moves nothing. The question sits in its middle, sized by its length (`core/text-size.ts`). Show answer, Space or a tap on
+the card (`useTapToFlip`: a single click that isn't on a link or a button and doesn't select text) turns it over in
+3D; the side turned up takes the focus, the one turned away is `aria-hidden` and `inert`, and with reduced motion it
+turns at once. The back shows the question small
+and the answer: a short one big in the middle, a longer one as doc text that scrolls inside. Up to two cards peek from
+behind (`CardStack`, `cardsBehind`), and the answers so far are counted (`tallyOf`): a row under the deck on a phone,
+numbers in the buttons on a computer. Undo turns the card back to its question.
+Each decision replaces one toast with Undo (`useDecisionToast`). After the last card, Done calls `finishSession` and
+goes back to the Practice tab; the screen carries `data-hides-tab-bar`, which hides the phone's tab bar (`theme.css`).

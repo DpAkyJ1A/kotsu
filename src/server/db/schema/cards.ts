@@ -36,6 +36,7 @@ export const card = pgTable(
     blockId: uuid('block_id').notNull(),
     position: integer('position').notNull(),
     front: text('front').notNull(),
+    frontMarkdown: text('front_markdown').notNull(),
     back: text('back').notNull(),
     status: cardStatus('status').notNull().default('new'),
     removedAt: timestamp('removed_at', { withTimezone: true }),

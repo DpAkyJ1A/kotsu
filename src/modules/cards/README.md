@@ -10,7 +10,9 @@ its text, and the row holds what the doc can't: the status (new, review, got it)
 through `syncCards(ctx, itemId, cards)` (`api.ts`), inside its own transaction, in three steps:
 
 1. forget this doc's cards removed more than seven days ago;
-2. upsert every card on `(item_id, block_id)`: position, question, answer, `removed_at = null`, status untouched. A row
+2. upsert every card on `(item_id, block_id)`: position, question (as plain text in `front` for search and lists, and
+   as one line of Markdown in `front_markdown`, which keeps its colours and marks for practice), answer,
+   `removed_at = null`, status untouched. A row
    whose text and place didn't change isn't written (`is distinct from`), so an autosave of a long doc touches only the
    card that was edited;
 3. mark this doc's live cards that are missing from it `removed_at = now`.

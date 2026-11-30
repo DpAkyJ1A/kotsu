@@ -229,6 +229,7 @@ function cardsIn(ctx: Ctx, itemId: string, fronts: string[]) {
       blockId: blockIdOf(itemId, position),
       position,
       front,
+      frontMarkdown: front,
       back: '',
     })),
   );

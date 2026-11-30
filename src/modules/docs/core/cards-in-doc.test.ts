@@ -43,12 +43,14 @@ describe('cardsInDoc', () => {
         blockId: KITCHEN,
         position: 0,
         front: 'la cocina',
+        frontMarkdown: 'la cocina',
         back: 'the kitchen\n',
       },
       {
         blockId: FRIDGE,
         position: 1,
         front: 'la nevera',
+        frontMarkdown: 'la **nevera**',
         back: '- the fridge\n- Spain\n',
       },
     ]);
@@ -59,7 +61,10 @@ describe('cardsInDoc', () => {
       cardWithId(KITCHEN, [text('la cocina'), HARD_BREAK, text('el horno')]),
     );
 
-    expect(cardsInDoc(doc)?.[0]?.front).toBe('la cocina\nel horno');
+    expect(cardsInDoc(doc)?.[0]).toMatchObject({
+      front: 'la cocina\nel horno',
+      frontMarkdown: 'la cocina<br>el horno',
+    });
   });
 
   test('gives an empty answer as an empty string', () => {
@@ -77,7 +82,13 @@ describe('cardsInDoc', () => {
     );
 
     expect(cardsInDoc(doc)).toEqual([
-      { blockId: OVEN, position: 0, front: 'el horno', back: 'the oven\n' },
+      {
+        blockId: OVEN,
+        position: 0,
+        front: 'el horno',
+        frontMarkdown: 'el horno',
+        back: 'the oven\n',
+      },
     ]);
   });
 

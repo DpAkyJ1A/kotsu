@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5a2b650c-d08d-40d7-baa3-61b952daa345",
+  "prevIds": [
+    "f4db9177-c41c-402b-9ac3-eb39a70f3c5f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "card",
+        "front_markdown"
+      ],
+      "writes": [
+        "s|col|public.card.front_markdown",
+        "n|col|public.card.front_markdown",
+        "e|col|public.card.front_markdown"
+      ],
+      "reads": [
+        "n|tbl|public.card",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "card",
+        "name": "front_markdown",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

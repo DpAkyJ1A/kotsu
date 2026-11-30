@@ -211,6 +211,10 @@
     }
   }
 
+  :root:has([data-hides-tab-bar]) [data-slot='tab-bar'] {
+    display: none;
+  }
+
   [data-theme='light'] {
     color-scheme: light;
   }

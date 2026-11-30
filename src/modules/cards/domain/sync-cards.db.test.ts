@@ -17,6 +17,7 @@ const KITCHEN = {
   blockId: '0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01',
   position: 0,
   front: 'la cocina',
+  frontMarkdown: 'la cocina',
   back: 'the kitchen\n',
 };
 
@@ -24,6 +25,7 @@ const FRIDGE = {
   blockId: '0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f02',
   position: 1,
   front: 'la nevera',
+  frontMarkdown: 'la nevera',
   back: 'the fridge\n',
 };
 

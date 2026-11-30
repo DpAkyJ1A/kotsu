@@ -14,6 +14,7 @@ type CardInDoc = {
   blockId: string;
   position: number;
   front: string;
+  frontMarkdown: string;
   back: string;
 };
 
@@ -54,11 +55,12 @@ async function writeCards(
       set: {
         position: sentValueOf(card.position),
         front: sentValueOf(card.front),
+        frontMarkdown: sentValueOf(card.frontMarkdown),
         back: sentValueOf(card.back),
         removedAt: null,
         updatedAt: ctx.now,
       },
-      setWhere: sql`(${card.position}, ${card.front}, ${card.back}, ${card.removedAt}) is distinct from (${sentValueOf(card.position)}, ${sentValueOf(card.front)}, ${sentValueOf(card.back)}, null)`,
+      setWhere: sql`(${card.position}, ${card.front}, ${card.frontMarkdown}, ${card.back}, ${card.removedAt}) is distinct from (${sentValueOf(card.position)}, ${sentValueOf(card.front)}, ${sentValueOf(card.frontMarkdown)}, ${sentValueOf(card.back)}, null)`,
     });
 }
 
