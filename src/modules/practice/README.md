@@ -22,3 +22,13 @@ number generator as a parameter:
 `undoAnswer` clears the result and puts back the status the client had. Both work only on cards of an open session.
 `finishSession` stores when it finished, once. `getSession` gives the deck with each card's place, `getSummary` the
 counts by result per doc and in all.
+
+`startSession` keeps the id the browser made for the session if it sent one (a uuid v7), so the set-up screen opens
+`/practice/<id>` once it answers.
+
+The doors: `actions.ts` makes a Server Action of `startSession`, `loaders.ts` gives pages `loadSetup` and `loadSession`,
+`index.ts` gives them `PracticeSetup` (the Practice tab) and `SessionScreen` (a session, for now its card count and
+Exit). On the set-up screen `useSelection` keeps the chosen sets in the order they were added, with `core/selection.ts`
+for the rules: Add takes `FIRST_COUNT` cards or all of a smaller set, a count stops at the set's cards (and
+`MAX_CARDS_PER_SET`), a count under one drops the set, and the total counts no card twice when a doc and its shelf are
+both chosen. Mix and Favour weak live in `localStorage` (`usePracticeOptions`, both on until changed).

@@ -18,7 +18,7 @@ lock, Kotsu then offers that device a passkey once, and the next sign-in picks i
 autofill. A new account first picks a starting point: Learn a language, Study a course, Job search & growth (each
 shows the shelves it makes) or Start blank; the pick also saves the browser's time zone. Signed in, a desktop shell
 opens on the calendar: a sidebar with the menu under your name and the
-Calendar, Practice and Clock sections, still empty pages. The menu switches the theme (light, dark, or Auto to follow
+Calendar, Practice and Clock sections; Calendar and Clock are still empty pages. The menu switches the theme (light, dark, or Auto to follow
 the system) and the language at once, and saves both to the account, so they follow you to another device; it also
 signs you out and opens Settings. Settings (⌘, or Ctrl+, from anywhere) open over the current page: Account changes
 your name, Appearance picks the theme from three previews, the language, the hour your day ends, the first day of
@@ -74,7 +74,7 @@ when it was last saved. Each account has room for so much (the server sets it); 
 taken on a half-circle meter, amber when it runs low and red when it is almost full, with the largest shelves and docs
 under it and what one doc holds. Once it is full, a doc that grows says so
 in a banner, keeps your text on screen and saves it as soon as there is room again, and a new doc isn't created.
-A tab you come back to shows what another tab saved meanwhile; if both were edited, it asks which text to keep. The title saves itself once you pause or leave it, Enter goes on to the text, and
+The Practice tab lists every doc that holds cards under its shelf, and the shelf itself, each with its count of cards, those to review and the new ones. Add takes ten cards from a doc or a shelf (all of them when it has fewer), − and + change how many, and − on the last one takes the set off again; a footer counts the cards and the minutes they take, with Mix sets together and Favour weak cards (this device remembers both), and Start draws the deck and opens the session. A tab you come back to shows what another tab saved meanwhile; if both were edited, it asks which text to keep. The title saves itself once you pause or leave it, Enter goes on to the text, and
 the sidebar and the line above it ("Spanish › Verbs") follow at once. On a shelf's page a double-click on a doc's title
 renames it, and its ⋯ menu renames it, moves it to the end of another shelf or deletes it, with Undo for five seconds. A
 shelf that holds docs asks first: its delete window lists the docs that go with it, and deletes only once you type the

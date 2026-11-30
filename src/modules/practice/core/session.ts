@@ -9,6 +9,7 @@ const SessionId = z.uuid();
 const Position = z.int().min(0).max(32_767);
 
 export const StartSessionInput = z.strictObject({
+  id: z.uuidv7().optional(),
   sources: z.array(Source).min(1),
   mix: z.boolean(),
   favourWeak: z.boolean(),

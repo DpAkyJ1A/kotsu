@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { PageHeader } from '@/ui/page-header';
+import { PracticeSetup } from '@/modules/practice';
+import { loadSetup } from '@/modules/practice/loaders';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('nav');
@@ -9,11 +10,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PracticePage() {
-  const t = await getTranslations('nav');
-
-  return (
-    <PageHeader>
-      <h1 className="text-2xl font-bold tracking-tight">{t('practice')}</h1>
-    </PageHeader>
-  );
+  return <PracticeSetup setup={await loadSetup()} />;
 }
