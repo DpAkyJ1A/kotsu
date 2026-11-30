@@ -1,3 +1,4 @@
+import { movedAfter } from '@/lib/order-key';
 import type { PaletteColor } from '@/lib/palette-colors';
 
 import type { Shelf } from './shelf';
@@ -22,20 +23,8 @@ export function applyShelfChange(
         shelf.id === change.id ? { ...shelf, ...change.patch } : shelf,
       );
     case 'move':
-      return moveAfter(shelves, change.id, change.after);
+      return movedAfter(shelves, change);
     case 'delete':
       return shelves.filter((shelf) => shelf.id !== change.id);
   }
-}
-
-function moveAfter(
-  shelves: readonly Shelf[],
-  id: string,
-  after: string | undefined,
-) {
-  const moved = shelves.find((shelf) => shelf.id === id);
-  if (!moved) return [...shelves];
-  const others = shelves.filter((shelf) => shelf.id !== id);
-  const at = others.findIndex((shelf) => shelf.id === after) + 1;
-  return others.toSpliced(at, 0, moved);
 }

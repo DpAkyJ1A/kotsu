@@ -4,8 +4,10 @@ import {
   cardsToDraw,
   countIn,
   FIRST_COUNT,
+  matchesPreset,
   minutesFor,
   mostCardsFrom,
+  selectionOf,
   withAdded,
   withCount,
 } from './selection';
@@ -162,6 +164,92 @@ describe('cardsToDraw', () => {
 
   test('is zero before a set is chosen', () => {
     expect(cardsToDraw([], SHELVES)).toBe(0);
+  });
+});
+
+describe('selectionOf', () => {
+  test('keeps the sets in their order, leaves out the ones gone from the set-up and stops a count at the cards a set has', () => {
+    expect(
+      selectionOf(
+        [
+          { ...TRAVEL, count: 25 },
+          { itemId: 'gone', count: 5 },
+          { ...SPANISH, count: 12 },
+        ],
+        SHELVES,
+      ),
+    ).toEqual([
+      { ...TRAVEL, count: 10 },
+      { ...SPANISH, count: 12 },
+    ]);
+  });
+});
+
+describe('matchesPreset', () => {
+  const preset = {
+    id: 'daily',
+    name: 'Daily mix',
+    mix: true,
+    favourWeak: false,
+    sources: [
+      { ...KITCHEN, count: 5 },
+      { ...SPANISH, count: 3 },
+    ],
+  };
+  const options = { mix: true, favourWeak: false };
+
+  test('matches the same sets, in the same order, with the same counts and options', () => {
+    expect(
+      matchesPreset(preset, { selection: preset.sources, options }, SHELVES),
+    ).toBe(true);
+  });
+
+  test.each([
+    [
+      'another count',
+      [
+        { ...KITCHEN, count: 6 },
+        { ...SPANISH, count: 3 },
+      ],
+    ],
+    [
+      'another order',
+      [
+        { ...SPANISH, count: 3 },
+        { ...KITCHEN, count: 5 },
+      ],
+    ],
+    ['a set less', [{ ...KITCHEN, count: 5 }]],
+  ])('does not match %s', (_, selection) => {
+    expect(matchesPreset(preset, { selection, options }, SHELVES)).toBe(false);
+  });
+
+  test('does not match other options', () => {
+    expect(
+      matchesPreset(
+        preset,
+        { selection: preset.sources, options: { ...options, mix: false } },
+        SHELVES,
+      ),
+    ).toBe(false);
+  });
+
+  test('matches what loading it gives when a set is gone or smaller now', () => {
+    const shrunk = {
+      ...preset,
+      sources: [
+        { ...TRAVEL, count: 25 },
+        { itemId: 'gone', count: 5 },
+      ],
+    };
+
+    expect(
+      matchesPreset(
+        shrunk,
+        { selection: [{ ...TRAVEL, count: 10 }], options },
+        SHELVES,
+      ),
+    ).toBe(true);
   });
 });
 

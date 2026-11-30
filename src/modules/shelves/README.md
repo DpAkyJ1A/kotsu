@@ -8,7 +8,8 @@ the id the browser made for it if it sent one (a uuid v7), in the palette colour
 is given; `updateShelf` renames and recolours; `moveShelf` puts a shelf after another one (and after any shelf sharing
 its key), or first; `deleteShelf` removes it. Another user's shelf, on either side of a move, answers `NOT_FOUND`, as a
 missing one does. The order is a fractional key (`fractional-indexing`) compared byte by byte, so a move rewrites one
-row; two shelves that end up with the same key keep their creation order.
+row; two shelves that end up with the same key keep their creation order. The new key comes from `keyToMove` and the
+list on screen moves by `movedAfter`, both in `src/lib/order-key.ts`, which the practice presets use too.
 
 Items follow the same rules on their shelf: `createItem` adds a doc or a sheet at the end of its shelf, empty (no body,
 version 1), under the id the browser made if it sent one; `renameItem` changes only the title; `moveItem` puts an item
@@ -24,7 +25,8 @@ of each shelf and item command, `loaders.ts` gives pages `loadNavigation`, `load
 `index.ts` gives the app layout `ShelvesProvider`, `ShelfNav` (the sidebar's tree) and the folded-shelves cookie
 (`COLLAPSED_SHELVES_COOKIE`, `collapsedShelvesFrom`) and `StorageUsage` (Settings → Storage), the pages `ShelvesScreen` (the
 Shelves tab), `ShelfHeading`, `ShelfScreen` (a shelf's docs) and `DocBreadcrumb` (a doc page's header), and other modules
-`ShelfDot`, `DocTitle` (the doc editor's title), `useFormatSize` (the doc's size in its details) and `useDocPlaces`
+`ShelfDot`, `DocTitle` (the doc editor's title), `NameInput` (the field that renames in place, for the practice
+presets too), `useFormatSize` (the doc's size in its details) and `useDocPlaces`
 (every doc with its shelf, in the sidebar's order, for the docs' links). A doc's address, `docPath`, lives in
 `src/lib/doc-path.ts`, since a doc's links point at it too.
 `ShelvesProvider` holds the two lists every view shows, shelves and items, each with its own reducer from `core/`

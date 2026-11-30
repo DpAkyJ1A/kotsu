@@ -1,8 +1,9 @@
 import 'server-only';
 
-import { and, eq, gt, max, min, ne, sql } from 'drizzle-orm';
+import { and, eq, max, sql } from 'drizzle-orm';
 import { generateKeyBetween } from 'fractional-indexing';
 
+import { keyToMove } from '@/lib/order-key';
 import type { Ctx } from '@/server/ctx/load-ctx';
 import { item, shelf } from '@/server/db/schema/shelves';
 import { AppError, command } from '@/server/domain';
@@ -58,12 +59,11 @@ export const renameItem = command(
 export const moveItem = command(
   MoveItemInput,
   async (ctx, { id, shelfId, after }) => {
-    const previous =
-      after === undefined ? null : await positionOn(ctx, shelfId, after);
-    const next = await positionFollowing(ctx, shelfId, previous, id);
+    const position = keyToMove(await itemsOn(ctx, shelfId), { id, after });
+    if (position === undefined) throw new AppError('NOT_FOUND');
     const [moved] = await ctx.db
       .update(item)
-      .set({ shelfId, position: generateKeyBetween(previous, next) })
+      .set({ shelfId, position })
       .where(ownItem(ctx, id))
       .returning({ id: item.id });
     if (!moved) throw new AppError('NOT_FOUND');
@@ -100,34 +100,15 @@ async function placeOn(ctx: Ctx, shelfId: string) {
   return found;
 }
 
-async function positionOn(ctx: Ctx, shelfId: string, id: string) {
-  const [found] = await ctx.db
-    .select({ position: item.position })
-    .from(item)
-    .where(and(ownItem(ctx, id), eq(item.shelfId, shelfId)));
-  if (!found) throw new AppError('NOT_FOUND');
-  return found.position;
-}
-
-async function positionFollowing(
-  ctx: Ctx,
-  shelfId: string,
-  previous: string | null,
-  movingId: string,
-) {
-  const [found] = await ctx.db
-    .select({ next: min(item.position) })
+async function itemsOn(ctx: Ctx, shelfId: string) {
+  const rows = await ctx.db
+    .select({ id: item.id, position: item.position })
     .from(shelf)
-    .leftJoin(
-      item,
-      and(
-        eq(item.shelfId, shelf.id),
-        ne(item.id, movingId),
-        previous === null ? undefined : gt(item.position, previous),
-      ),
-    )
+    .leftJoin(item, eq(item.shelfId, shelf.id))
     .where(ownShelf(ctx, shelfId))
-    .groupBy(shelf.id);
-  if (!found) throw new AppError('NOT_FOUND');
-  return found.next;
+    .orderBy(item.position, item.id);
+  if (rows.length === 0) throw new AppError('NOT_FOUND');
+  return rows.flatMap(({ id, position }) =>
+    id === null || position === null ? [] : [{ id, position }],
+  );
 }

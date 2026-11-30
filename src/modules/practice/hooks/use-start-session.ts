@@ -13,10 +13,15 @@ export function useStartSession() {
   const startSession = useActionMutation(startSessionAction);
   const [isStarting, startTransition] = useTransition();
 
-  function start(selection: Selection, options: PracticeOptions) {
+  function start(
+    selection: Selection,
+    options: PracticeOptions,
+    presetId: string | undefined,
+  ) {
     startTransition(async () => {
       const id = uuidv7();
-      if (await startSession({ id, sources: [...selection], ...options })) {
+      const sources = [...selection];
+      if (await startSession({ id, sources, ...options, presetId })) {
         startTransition(() => {
           router.push(`/practice/${id}`);
         });

@@ -1,8 +1,9 @@
 import 'server-only';
 
-import { and, eq, gt, ne } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { generateKeyBetween } from 'fractional-indexing';
 
+import { keyToMove } from '@/lib/order-key';
 import type { Ctx } from '@/server/ctx/load-ctx';
 import { shelf } from '@/server/db/schema/shelves';
 import { AppError, command } from '@/server/domain';
@@ -54,11 +55,16 @@ export const updateShelf = command(
 );
 
 export const moveShelf = command(MoveShelfInput, async (ctx, { id, after }) => {
-  const previous = after === undefined ? null : await positionOf(ctx, after);
-  const next = await positionFollowing(ctx, previous, id);
+  const shelves = await ctx.db
+    .select({ id: shelf.id, position: shelf.position })
+    .from(shelf)
+    .where(eq(shelf.userId, ctx.userId))
+    .orderBy(shelf.position, shelf.id);
+  const position = keyToMove(shelves, { id, after });
+  if (position === undefined) throw new AppError('NOT_FOUND');
   const [moved] = await ctx.db
     .update(shelf)
-    .set({ position: generateKeyBetween(previous, next) })
+    .set({ position })
     .where(ownShelf(ctx, id))
     .returning({ id: shelf.id });
   if (!moved) throw new AppError('NOT_FOUND');
@@ -74,33 +80,4 @@ export const deleteShelf = command(DeleteShelfInput, async (ctx, { id }) => {
 
 function ownShelf(ctx: Ctx, id: string) {
   return and(eq(shelf.userId, ctx.userId), eq(shelf.id, id));
-}
-
-async function positionOf(ctx: Ctx, id: string) {
-  const [found] = await ctx.db
-    .select({ position: shelf.position })
-    .from(shelf)
-    .where(ownShelf(ctx, id));
-  if (!found) throw new AppError('NOT_FOUND');
-  return found.position;
-}
-
-async function positionFollowing(
-  ctx: Ctx,
-  previous: string | null,
-  movingId: string,
-) {
-  const [following] = await ctx.db
-    .select({ position: shelf.position })
-    .from(shelf)
-    .where(
-      and(
-        eq(shelf.userId, ctx.userId),
-        ne(shelf.id, movingId),
-        previous === null ? undefined : gt(shelf.position, previous),
-      ),
-    )
-    .orderBy(shelf.position)
-    .limit(1);
-  return following?.position ?? null;
 }
