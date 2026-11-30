@@ -293,6 +293,8 @@
     "mix": "Перемешать наборы",
     "favourWeak": "Чаще слабые карточки",
     "start": "Начать",
+    "practiceDoc": "Тренировка{toPractise, plural, =0 {} other { · #}}",
+    "practiceShelf": "Тренировать карточки",
     "exit": "Выйти",
     "cardOf": "{current, number} из {total, number}",
     "skip": "Пропустить",

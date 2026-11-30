@@ -33,6 +33,18 @@ test('keeps a short doc as it is, marks and attributes included', () => {
   expect(previewBlocks(blocks)).toEqual(blocks);
 });
 
+test('leaves out the block ids, which a preview has no use for', () => {
+  const withIds = [
+    { ...heading(1, 'Kitchen'), attrs: { level: 1, blockId: 'kitchen' } },
+    { ...paragraph('la cocina'), attrs: { blockId: 'cocina' } },
+  ];
+
+  expect(previewBlocks(withIds)).toEqual([
+    heading(1, 'Kitchen'),
+    { ...paragraph('la cocina'), attrs: {} },
+  ]);
+});
+
 test('stops after PREVIEW_LENGTH characters of text, cutting the block it lands in', () => {
   const preview = previewBlocks([
     paragraph(words(50)),

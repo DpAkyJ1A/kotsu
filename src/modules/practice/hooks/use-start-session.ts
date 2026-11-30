@@ -16,7 +16,7 @@ export function useStartSession() {
   function start(
     selection: Selection,
     options: PracticeOptions,
-    presetId: string | undefined,
+    presetId?: string,
   ) {
     startTransition(async () => {
       const id = uuidv7();

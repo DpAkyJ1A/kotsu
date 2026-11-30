@@ -1,10 +1,10 @@
 'use client';
 
-import { EditorContent } from '@tiptap/react';
+import { EditorContent, EditorContext } from '@tiptap/react';
 import { cn } from 'cn';
 import type { LinkProps } from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type ComponentProps, useRef } from 'react';
+import { type ComponentProps, type ReactNode, useRef } from 'react';
 
 import { docLinkIn, type docPath } from '@/lib/doc-path';
 import { DocBreadcrumb, DocTitle } from '@/modules/shelves';
@@ -42,9 +42,16 @@ type DocEditorProps = {
   title: string;
   place: ComponentProps<typeof DocBreadcrumb>;
   storageHref: LinkProps<string>['href'];
+  practice?: ReactNode;
 };
 
-export function DocEditor({ doc, title, place, storageHref }: DocEditorProps) {
+export function DocEditor({
+  doc,
+  title,
+  place,
+  storageHref,
+  practice,
+}: DocEditorProps) {
   const router = useRouter();
   const article = useRef<HTMLElement>(null);
   const copyLink = useCopyLink(doc.id);
@@ -69,56 +76,59 @@ export function DocEditor({ doc, title, place, storageHref }: DocEditorProps) {
   }
 
   return (
-    <CardStatusesContext value={doc.cardStatuses}>
-      <CopyLinkContext value={copyLink}>
-        <div className="@container flex flex-1 flex-col">
-          <DocBar
-            place={<DocBreadcrumb {...place} />}
-            status={
-              <DocSaveStatus
-                status={saving.status}
-                sizeBytes={saving.sizeBytes}
-                savedAt={saving.savedAt}
-                editor={editor}
-                storageHref={storageHref}
+    <EditorContext value={{ editor }}>
+      <CardStatusesContext value={doc.cardStatuses}>
+        <CopyLinkContext value={copyLink}>
+          <div className="@container flex flex-1 flex-col">
+            <DocBar
+              place={<DocBreadcrumb {...place} />}
+              status={
+                <DocSaveStatus
+                  status={saving.status}
+                  sizeBytes={saving.sizeBytes}
+                  savedAt={saving.savedAt}
+                  editor={editor}
+                  storageHref={storageHref}
+                />
+              }
+              toolbar={<DocToolbar editor={editor} onCopyLink={copyLink} />}
+              outline={<DocOutline editor={editor} />}
+              practice={practice}
+            />
+            <article
+              ref={article}
+              className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 px-6 pt-6 md:**:scroll-mt-[112px]"
+            >
+              {saving.status === 'storageFull' && (
+                <StorageFullBanner storageHref={storageHref} />
+              )}
+              <DocTitle
+                id={doc.id}
+                title={title}
+                onGoToBody={() => editor?.commands.focus('start')}
               />
-            }
-            toolbar={<DocToolbar editor={editor} onCopyLink={copyLink} />}
-            outline={<DocOutline editor={editor} />}
-          />
-          <article
-            ref={article}
-            className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 px-6 pt-6 md:**:scroll-mt-[112px]"
-          >
-            {saving.status === 'storageFull' && (
-              <StorageFullBanner storageHref={storageHref} />
-            )}
-            <DocTitle
-              id={doc.id}
-              title={title}
-              onGoToBody={() => editor?.commands.focus('start')}
-            />
-            <DocCardCounts editor={editor} />
-            <EditorContent editor={editor} className={BODY_CLASS_NAME} />
-            <HeadingLinkButton
+              <DocCardCounts />
+              <EditorContent editor={editor} className={BODY_CLASS_NAME} />
+              <HeadingLinkButton
+                editor={editor}
+                frameRef={article}
+                onCopy={copyLink}
+              />
+            </article>
+            <LinkPicker
               editor={editor}
-              frameRef={article}
-              onCopy={copyLink}
+              here={{ docId: doc.id, shelfId: place.doc.shelfId }}
             />
-          </article>
-          <LinkPicker
-            editor={editor}
-            here={{ docId: doc.id, shelfId: place.doc.shelfId }}
-          />
-          <LinkCard editor={editor} docId={doc.id} />
-          <ConflictDialog
-            isOpen={saving.isAskingAboutAConflict}
-            onReload={saving.reload}
-            onKeepMine={saving.keepMine}
-            onDecideLater={saving.decideLater}
-          />
-        </div>
-      </CopyLinkContext>
-    </CardStatusesContext>
+            <LinkCard editor={editor} docId={doc.id} />
+            <ConflictDialog
+              isOpen={saving.isAskingAboutAConflict}
+              onReload={saving.reload}
+              onKeepMine={saving.keepMine}
+              onDecideLater={saving.decideLater}
+            />
+          </div>
+        </CopyLinkContext>
+      </CardStatusesContext>
+    </EditorContext>
   );
 }

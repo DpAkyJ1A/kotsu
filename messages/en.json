@@ -293,6 +293,8 @@
     "mix": "Mix sets together",
     "favourWeak": "Favour weak cards",
     "start": "Start",
+    "practiceDoc": "Practice{toPractise, plural, =0 {} other { · #}}",
+    "practiceShelf": "Practice cards",
     "exit": "Exit",
     "cardOf": "{current, number} of {total, number}",
     "skip": "Skip",

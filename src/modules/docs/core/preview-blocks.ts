@@ -1,5 +1,6 @@
 import type { JSONContent } from '@tiptap/core';
 
+import { BLOCK_ID } from './block-ids';
 import { CARD } from './card-parts';
 
 export const PREVIEW_LENGTH = 600;
@@ -23,7 +24,8 @@ function keptWithin(nodes: JSONContent[], budget: number): Kept {
   return { nodes: kept, left };
 }
 
-function cutToFit(node: JSONContent, budget: number): Cut {
+function cutToFit(withId: JSONContent, budget: number): Cut {
+  const node = withoutBlockId(withId);
   if (node.text !== undefined) {
     const characters = Array.from(node.text).slice(0, budget);
     return {
@@ -36,4 +38,12 @@ function cutToFit(node: JSONContent, budget: number): Cut {
   if (children === undefined) return { node, left: budget - 1 };
   const inside = keptWithin(children, budget - 1);
   return { node: { ...node, content: inside.nodes }, left: inside.left };
+}
+
+function withoutBlockId(node: JSONContent): JSONContent {
+  if (node.attrs?.[BLOCK_ID] === undefined) return node;
+  const attrs = Object.fromEntries(
+    Object.entries(node.attrs).filter(([name]) => name !== BLOCK_ID),
+  );
+  return { ...node, attrs };
 }

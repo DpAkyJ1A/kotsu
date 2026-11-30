@@ -37,7 +37,7 @@ module has only the doors it needs. Doors re-export by name; there are no other 
 | [docs](docs/)             | shelves, cards                                            |
 | [sheets](sheets/)         | shelves                                                   |
 | [calendar](calendar/)     | —                                                         |
-| [practice](practice/)     | shelves, cards, calendar                                  |
+| [practice](practice/)     | shelves, cards, docs, calendar                            |
 | [search](search/)         | —                                                         |
 | [onboarding](onboarding/) | account, shelves, cards, docs, sheets, calendar, practice |
 | [clock](clock/)           | —                                                         |

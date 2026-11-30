@@ -7,9 +7,16 @@ type DocBarProps = {
   status: ReactNode;
   toolbar: ReactNode;
   outline: ReactNode;
+  practice: ReactNode;
 };
 
-export function DocBar({ place, status, toolbar, outline }: DocBarProps) {
+export function DocBar({
+  place,
+  status,
+  toolbar,
+  outline,
+  practice,
+}: DocBarProps) {
   return (
     <div
       data-slot="doc-bar"
@@ -19,8 +26,9 @@ export function DocBar({ place, status, toolbar, outline }: DocBarProps) {
       <div className="col-span-2 mx-auto w-full max-w-2xl px-4 pb-2 max-md:hidden @6xl:col-span-1 @6xl:col-start-2 @6xl:row-start-1 @6xl:w-2xl @6xl:pb-0">
         {toolbar}
       </div>
-      <div className="col-start-2 row-start-1 flex justify-end pr-6 @6xl:col-start-3">
+      <div className="col-start-2 row-start-1 flex items-center justify-end gap-3 pr-6 @6xl:col-start-3">
         {status}
+        {practice}
       </div>
       <div className="absolute top-full right-0 col-start-2 row-start-2 @max-3xl:hidden @6xl:left-0 @6xl:col-start-3 @6xl:row-start-1">
         {outline}

@@ -258,6 +258,9 @@ also gives `cardStatuses` (block id → status of the doc's live cards), which `
 counts the cards in the editor, not in the table (`core/card-counts.ts`), so a new card counts at once and a deleted one
 drops out at once; it shows only when the doc has cards, and leaves out a status with none. `hooks/use-editor-doc.ts`
 is the editor's current doc for the three readers that redraw on it: the outline, the details popover and the counts.
+The counts come from `hooks/use-doc-card-counts.ts`, which reads the editor through Tiptap's `EditorContext` that
+`DocEditor` provides; `index.ts` gives the hook to `practice` too, whose Practice button the page passes into the doc
+bar (`practice` on `DocEditor`), right of the save status.
 
 - **Making one** (`core/make-card.ts`), with the Card button, ⌘⇧Enter or `/card`: the caret's line, or a selection
   inside it, becomes the question, the caret at its end (a line break turns into a space). A selection over several

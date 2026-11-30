@@ -3,7 +3,8 @@
 Practice set-up, presets, the card draw, sessions and their summary.
 
 - **Writes:** `practice_preset`, `practice_preset_source`, `practice_session`, `practice_session_card`.
-- **Depends on:** `cards`, `calendar` (finishing a session ticks the linked event).
+- **Depends on:** `cards`, `calendar` (finishing a session ticks the linked event), `docs` (a doc's live card counts
+  for its Practice button).
 
 A set is a doc with live cards or a whole shelf. `getSetup` lists the docs with live cards under their shelves, with
 counts of all, `review` and `new` cards.
@@ -37,10 +38,17 @@ stay. Deleting a doc or a shelf takes it out of the presets by cascade; a preset
 `/practice/<id>` once it answers.
 
 The doors: `actions.ts` makes Server Actions of `startSession`, the session commands and the four preset commands, `loaders.ts` gives pages `loadSetup` and `loadSession`,
-`index.ts` gives them `PracticeSetup` (the Practice tab) and `SessionScreen` (a session). On the set-up screen `useSelection` keeps the chosen sets in the order they were added, with `core/selection.ts`
+`index.ts` gives them `PracticeSetup` (the Practice tab), `SessionScreen` (a session), `PracticeDocButton` and
+`PracticeShelfButton` (below). On the set-up screen `useSelection` keeps the chosen sets in the order they were added, with `core/selection.ts`
 for the rules: Add takes `FIRST_COUNT` cards or all of a smaller set, a count stops at the set's cards (and
 `MAX_CARDS_PER_SET`), a count under one drops the set, and the total counts no card twice when a doc and its shelf are
 both chosen. Mix and Favour weak live in `localStorage` (`usePracticeOptions`, both on until changed).
+
+`PracticeDocButton` (in the doc bar) and `PracticeShelfButton` (above a shelf's tiles) start a session on all the cards
+of one doc or shelf, up to `MAX_CARDS_PER_SET`, with the Mix and Favour weak last picked on the set-up screen. The doc's
+button counts its `review` and `new` cards live from the editor (`useDocCardCounts` from `docs`), so a card just typed
+counts at once; the session itself takes the saved cards. With every card got it the button says just Practice, and a
+doc or shelf without cards has none.
 
 The presets sit above the sets (`PresetBar`). `usePresetList` shows each change at once and sends it (`core/preset-change.ts`).
 A chip loads its preset: `selectionOf` keeps the sets still in the set-up with counts cut to their cards, and its
