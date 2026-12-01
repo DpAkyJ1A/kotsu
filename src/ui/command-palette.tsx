@@ -1,5 +1,6 @@
 'use client';
 
+import { defaultFilter, useCommandState } from 'cmdk';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -15,7 +16,6 @@ import {
   CommandDialog,
   CommandDialogContent,
   CommandDialogTrigger,
-  CommandEmpty,
   CommandInput,
   CommandItem,
   CommandList,
@@ -61,10 +61,9 @@ export function CommandPalette({ isApple, children }: CommandPaletteProps) {
           {isApple ? '⌘K' : 'Ctrl K'}
         </Kbd>
       </CommandDialogTrigger>
-      <CommandDialogContent title={t('commandPalette')}>
+      <CommandDialogContent title={t('commandPalette')} shouldFilter={false}>
         <CommandInput placeholder={t('searchPlaceholder')} />
         <CommandList label={t('results')}>
-          <CommandEmpty>{t('noResults')}</CommandEmpty>
           <ClosePaletteContext
             value={() => {
               setOpen(false);
@@ -81,19 +80,24 @@ export function CommandPalette({ isApple, children }: CommandPaletteProps) {
 
 type CommandPaletteItemProps = Omit<
   ComponentProps<typeof CommandItem>,
-  'onSelect'
+  'value' | 'onSelect'
 > & {
+  value: string;
   onSelect: () => void;
 };
 
 export function CommandPaletteItem({
+  value,
   onSelect,
   ...props
 }: CommandPaletteItemProps) {
   const close = useClosePalette();
+  const search = usePaletteQuery();
+  if (search && defaultFilter(value, search, props.keywords) === 0) return null;
 
   return (
     <CommandItem
+      value={value}
       onSelect={() => {
         close();
         onSelect();
@@ -105,17 +109,20 @@ export function CommandPaletteItem({
 
 type CommandPaletteLinkProps = {
   href: Route;
+  value: string;
   children: ReactNode;
 };
 
 export function CommandPaletteLink({
   href,
+  value,
   children,
 }: CommandPaletteLinkProps) {
   const router = useRouter();
 
   return (
     <CommandPaletteItem
+      value={value}
       onSelect={() => {
         router.push(href);
       }}
@@ -123,4 +130,18 @@ export function CommandPaletteLink({
       {children}
     </CommandPaletteItem>
   );
+}
+
+export function usePaletteQuery() {
+  return useCommandState((state) => state.search);
+}
+
+export function useOpenFromPalette() {
+  const router = useRouter();
+  const close = useClosePalette();
+
+  return <T extends string>(href: Route<T>) => {
+    close();
+    router.push(href);
+  };
 }

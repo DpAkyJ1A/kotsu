@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { SearchScreen } from '@/modules/search';
 import { PageHeader } from '@/ui/page-header';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,8 +13,13 @@ export default async function SearchPage() {
   const t = await getTranslations('nav');
 
   return (
-    <PageHeader>
-      <h1 className="text-2xl font-bold tracking-tight">{t('search')}</h1>
-    </PageHeader>
+    <>
+      <PageHeader>
+        <h1 className="text-2xl font-bold tracking-tight">{t('search')}</h1>
+      </PageHeader>
+      <div className="px-6 pb-8">
+        <SearchScreen />
+      </div>
+    </>
   );
 }

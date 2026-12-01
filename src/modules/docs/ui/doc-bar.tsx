@@ -28,7 +28,7 @@ export function DocBar({
       </div>
       <div className="col-start-2 row-start-1 flex items-center justify-end gap-3 pr-6 @6xl:col-start-3">
         {status}
-        {practice}
+        <>{practice}</>
       </div>
       <div className="absolute top-full right-0 col-start-2 row-start-2 @max-3xl:hidden @6xl:left-0 @6xl:col-start-3 @6xl:row-start-1">
         {outline}

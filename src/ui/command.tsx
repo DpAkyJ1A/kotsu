@@ -21,6 +21,7 @@ type CommandDialogContentProps = ComponentProps<
 > & {
   // Not shown: the name a screen reader gives the dialog and the search field
   title: string;
+  shouldFilter?: boolean;
 };
 
 // Pinned near the top, so the field stays put while the list shrinks under it. It opens with a fade and closes at
@@ -28,6 +29,7 @@ type CommandDialogContentProps = ComponentProps<
 // the focus back to wherever it was, or to the trigger as other dialogs do
 export function CommandDialogContent({
   title,
+  shouldFilter = true,
   className,
   children,
   onOpenAutoFocus,
@@ -69,7 +71,9 @@ export function CommandDialogContent({
         <DialogPrimitive.Title className="sr-only">
           {title}
         </DialogPrimitive.Title>
-        <Command label={title}>{children}</Command>
+        <Command label={title} shouldFilter={shouldFilter}>
+          {children}
+        </Command>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );
@@ -160,7 +164,7 @@ export function CommandGroup({
     <CommandPrimitive.Group
       data-slot="command-group"
       className={cn(
-        '[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground',
+        'not-has-[[cmdk-item]]:hidden [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:text-muted-foreground',
         className,
       )}
       {...props}
