@@ -39,7 +39,7 @@ export function DocTitle({ id, title, onGoToBody }: DocTitleProps) {
         maxLength={ITEM_TITLE_MAX_LENGTH}
         enterKeyHint="next"
         autoComplete="off"
-        className="field-sizing-content w-full resize-none bg-transparent text-3xl leading-tight font-bold tracking-tight outline-none placeholder:text-muted-foreground md:text-4xl"
+        className="-my-1 field-sizing-content w-full resize-none bg-transparent py-1 text-3xl leading-tight font-bold tracking-tight outline-none placeholder:text-muted-foreground md:text-4xl"
         onChange={(event) => {
           draft.change(event.target.value);
         }}
