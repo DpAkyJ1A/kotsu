@@ -125,6 +125,10 @@ describe('completeOnboarding', () => {
 
     expect(await docTitlesOf(ada)).toEqual([
       'Vocabulary / Words A1 · 1',
+      'Vocabulary / Words A1 · 2',
+      'Vocabulary / Words A2 · 1',
+      'Vocabulary / Words A2 · 2',
+      'Vocabulary / Words B1',
       'Grammar / Grammar basics A1–A2',
       'Reading & listening / Short reading A2',
       'Reading & listening / Materials',

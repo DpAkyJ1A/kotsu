@@ -7,11 +7,19 @@ import { PHRASES } from './phrases';
 import { SHORT_READING } from './reading';
 import { translationDoc } from './translation-doc';
 import { WORDS_A1_1 } from './words-a1-1';
+import { WORDS_A1_2 } from './words-a1-2';
+import { WORDS_A2_1 } from './words-a2-1';
+import { WORDS_A2_2 } from './words-a2-2';
+import { WORDS_B1 } from './words-b1';
 
 const NAMES = {
   en: {
     vocabulary: 'Vocabulary',
     wordsA1One: 'Words A1 · 1',
+    wordsA1Two: 'Words A1 · 2',
+    wordsA2One: 'Words A2 · 1',
+    wordsA2Two: 'Words A2 · 2',
+    wordsB1: 'Words B1',
     grammar: 'Grammar',
     grammarBasics: 'Grammar basics A1–A2',
     reading: 'Reading & listening',
@@ -23,6 +31,10 @@ const NAMES = {
   ru: {
     vocabulary: 'Слова',
     wordsA1One: 'Слова A1 · 1',
+    wordsA1Two: 'Слова A1 · 2',
+    wordsA2One: 'Слова A2 · 1',
+    wordsA2Two: 'Слова A2 · 2',
+    wordsB1: 'Слова B1',
     grammar: 'Грамматика',
     grammarBasics: 'Основы грамматики A1–A2',
     reading: 'Чтение и аудирование',
@@ -44,6 +56,19 @@ export function languageTemplate(locale: Locale): Template {
             title: names.wordsA1One,
             markdown: translationDoc(WORDS_A1_1, locale),
           },
+          {
+            title: names.wordsA1Two,
+            markdown: translationDoc(WORDS_A1_2, locale),
+          },
+          {
+            title: names.wordsA2One,
+            markdown: translationDoc(WORDS_A2_1, locale),
+          },
+          {
+            title: names.wordsA2Two,
+            markdown: translationDoc(WORDS_A2_2, locale),
+          },
+          { title: names.wordsB1, markdown: translationDoc(WORDS_B1, locale) },
         ],
       },
       {
