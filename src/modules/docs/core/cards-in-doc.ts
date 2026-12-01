@@ -18,7 +18,7 @@ export function cardsInDoc(doc: JSONContent) {
   return cards;
 }
 
-function cardNodesIn(node: JSONContent): JSONContent[] {
+export function cardNodesIn(node: JSONContent): JSONContent[] {
   if (node.type === CARD) return [node];
   return (node.content ?? []).flatMap(cardNodesIn);
 }

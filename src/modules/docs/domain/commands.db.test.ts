@@ -7,11 +7,12 @@ import { createUser } from '@/server/auth/testing';
 import type { Ctx } from '@/server/ctx/load-ctx';
 import { ctxOf, withStorageQuota } from '@/server/ctx/testing';
 import type { Db } from '@/server/db/client';
+import { card } from '@/server/db/schema/cards';
 import { item } from '@/server/db/schema/shelves';
 import { dbTest as test } from '@/server/db/testing';
 
 import { LARGEST_DOC_BYTES } from '../core/save-limits';
-import { saveDoc } from './commands';
+import { createDocFromMarkdown, saveDoc } from './commands';
 import { getDoc } from './queries';
 
 const NOW = new Date('2026-11-22T09:00:00Z');
@@ -459,3 +460,81 @@ function bodyOfDifferentWords(bytes: number) {
   }
   return docOf(paragraph(words.join(' ') + 'z'.repeat(room - length)));
 }
+
+describe('createDocFromMarkdown', () => {
+  const VERBS_MARKDOWN =
+    '## Verbs\n\n<details>\n<summary>ser</summary>\n\nto be\n\n</details>\n';
+
+  async function cardsOf(db: Db, itemId: string) {
+    return db
+      .select({ front: card.front, back: card.back, status: card.status })
+      .from(card)
+      .where(eq(card.itemId, itemId));
+  }
+
+  async function titlesOn(db: Db, shelfId: string) {
+    const items = await db
+      .select({ title: item.title })
+      .from(item)
+      .where(eq(item.shelfId, shelfId))
+      .orderBy(item.position);
+    return items.map(({ title }) => title);
+  }
+
+  test('makes a doc at the end of the shelf with the body read from the Markdown', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const shelf = await createShelf(ada, { name: 'Spanish' });
+    await createDocFromMarkdown(ada, {
+      shelfId: shelf.id,
+      title: 'Nouns',
+      markdown: '',
+    });
+
+    const verbs = await createDocFromMarkdown(ada, {
+      shelfId: shelf.id,
+      title: 'Verbs',
+      markdown: VERBS_MARKDOWN,
+    });
+
+    expect(verbs).toMatchObject({ shelfId: shelf.id, kind: 'doc' });
+    expect(await titlesOn(db, shelf.id)).toEqual(['Nouns', 'Verbs']);
+    expect(await rowOf(db, verbs.id)).toMatchObject({
+      plainText: 'Verbs\nser\nto be',
+      version: 2,
+    });
+  });
+
+  test('its cards are new', async ({ db }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const shelf = await createShelf(ada, { name: 'Spanish' });
+
+    const verbs = await createDocFromMarkdown(ada, {
+      shelfId: shelf.id,
+      title: 'Verbs',
+      markdown: VERBS_MARKDOWN,
+    });
+
+    expect(await cardsOf(db, verbs.id)).toEqual([
+      { front: 'ser', back: 'to be\n', status: 'new' },
+    ]);
+  });
+
+  test('a body longer than a doc may be leaves no doc behind', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const shelf = await createShelf(ada, { name: 'Spanish' });
+
+    await expect(
+      createDocFromMarkdown(ada, {
+        shelfId: shelf.id,
+        title: 'Verbs',
+        markdown: 'a'.repeat(LARGEST_DOC_BYTES),
+      }),
+    ).rejects.toMatchObject({ code: 'LIMIT' });
+
+    expect(await titlesOn(db, shelf.id)).toEqual([]);
+  });
+});

@@ -2,11 +2,32 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { expect, mocked, waitFor } from 'storybook/test';
 
 import { completeOnboardingAction } from '../actions';
+import type { TemplatePreviews } from '../core/template-preview';
 import { TemplatePicker } from './template-picker';
+
+const previews: TemplatePreviews = {
+  language: {
+    shelves: ['Vocabulary', 'Grammar', 'Reading & listening', 'Speaking'],
+    docs: 5,
+    cards: 140,
+  },
+  course: {
+    shelves: ['Lectures', 'Assignments', 'Exam prep'],
+    docs: 3,
+    cards: 20,
+  },
+  jobSearch: {
+    shelves: ['Job search', 'Interview prep', 'English', 'Projects'],
+    docs: 4,
+    cards: 55,
+  },
+  blank: { shelves: [], docs: 0, cards: 0 },
+};
 
 const meta = {
   title: 'Onboarding/TemplatePicker',
   component: TemplatePicker,
+  args: { previews },
   decorators: [
     (Story) => (
       <div className="max-w-3xl">
@@ -27,7 +48,9 @@ export const Default: Story = {
     ).toBeDisabled();
     await expect(
       canvas.getByRole('radio', { name: 'Study a course' }),
-    ).toHaveAccessibleDescription('Lectures, Assignments, Exam prep');
+    ).toHaveAccessibleDescription(
+      'Lectures, Assignments, Exam prep. 3 docs · 20 cards',
+    );
   },
 };
 

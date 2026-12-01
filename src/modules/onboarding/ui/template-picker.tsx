@@ -1,21 +1,22 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useId, useState } from 'react';
 
 import { Button } from '@/ui/button';
 import { RadioCard, RadioCards } from '@/ui/radio-cards';
 
 import { TEMPLATE_IDS, type TemplateId } from '../core/template';
-import { templatesIn } from '../core/templates';
+import type { TemplatePreviews } from '../core/template-preview';
 import { useCompleteOnboarding } from '../hooks/use-complete-onboarding';
 import { TemplatePreview } from './template-preview';
 
-export function TemplatePicker() {
+type TemplatePickerProps = { previews: TemplatePreviews };
+
+export function TemplatePicker({ previews }: TemplatePickerProps) {
   const t = useTranslations();
-  const templates = templatesIn(useLocale());
   const [picked, setPicked] = useState<TemplateId | null>(null);
-  const shelvesId = useId();
+  const descriptionId = useId();
   const { complete, failure, isPending } = useCompleteOnboarding();
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -32,17 +33,17 @@ export function TemplatePicker() {
           setPicked(TEMPLATE_IDS.find((id) => id === value) ?? null);
         }}
         disabled={isPending}
-        className="grid-flow-row grid-cols-2 gap-x-4 gap-y-6 **:data-[slot=radio-card-picture]:aspect-auto **:data-[slot=radio-card-picture]:h-28 md:grid-cols-4"
+        className="grid-flow-row grid-cols-2 gap-x-4 gap-y-6 **:data-[slot=radio-card-picture]:aspect-auto **:data-[slot=radio-card-picture]:h-36 md:grid-cols-4"
       >
         {TEMPLATE_IDS.map((id) => (
           <RadioCard
             key={id}
             value={id}
-            aria-describedby={`${shelvesId}-${id}`}
+            aria-describedby={`${descriptionId}-${id}`}
             picture={
               <TemplatePreview
-                id={`${shelvesId}-${id}`}
-                shelves={templates[id].shelves}
+                id={`${descriptionId}-${id}`}
+                preview={previews[id]}
               />
             }
           >

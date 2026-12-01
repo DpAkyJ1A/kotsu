@@ -19,6 +19,7 @@ body, so a rename never conflicts with an open editor. Another user's shelf or i
 on another shelf, answers `NOT_FOUND`.
 
 The doors: `api.ts` gives other modules' domain code `createShelf` (onboarding makes a template's shelves with it),
+`createItem` and the `Item` it answers (a doc made from Markdown starts with it),
 `hasRoomForBody` (the doc save adds it to its `update … where`, so it only fits a statement on `item`) and
 `ITEM_ROW_BYTES` (the docs tests count with it), `actions.ts` makes a Server Action
 of each shelf and item command, `loaders.ts` gives pages `loadNavigation`, `loadShelf` and `loadStorage`, and

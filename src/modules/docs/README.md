@@ -56,7 +56,14 @@ answers `LIMIT` rather than failing the request. The same `update` checks the us
 when the doc is missing, a sheet or another user's (`domain/own-doc.ts`), `CONFLICT` when its version moved on, and
 otherwise `STORAGE_FULL`.
 
-The doors: `loaders.ts` gives the doc page `loadDoc`, which turns `NOT_FOUND` and `VALIDATION` into the not-found page;
+`createDocFromMarkdown({ shelfId, title, markdown })` makes a doc in one transaction: `createItem` from `shelves` puts it
+at the end of the shelf, and `saveDoc` writes the body read with `markdownToDoc` (block ids from `randomUUID`) on top
+of the first version (`FIRST_ITEM_VERSION`, the column's default), so every check of a save applies and its cards
+start `new`; a body over the cap answers `LIMIT` and leaves no doc behind. Onboarding makes a template's docs with it,
+and MCP will (stage 4).
+
+The doors: `api.ts` gives other modules' domain code `createDocFromMarkdown` and `cardCountOf(markdown)`, the number of
+cards Markdown makes (onboarding shows it on a template's tile); `loaders.ts` gives the doc page `loadDoc`, which turns `NOT_FOUND` and `VALIDATION` into the not-found page;
 `actions.ts` gives the editor `saveDocAction`; `routes.ts` gives `src/app/api/docs/save` the save a closing tab sends
 (below) and `src/app/api/docs/[itemId]/anchors` a doc's headings and cards and one of its blocks (below); and `index.ts` gives Settings → Storage `DocCeiling` (below) and the page `DocEditor`: the doc bar (below: `DocBreadcrumb` from `shelves`, drawn from the
 doc and shelf the page passes in, the formatting toolbar, the save status and the outline), then the title from `shelves`

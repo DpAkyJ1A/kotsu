@@ -1,11 +1,15 @@
 import type { Locale } from 'next-intl';
 
 import type { Templates } from './template';
-import { en } from './templates/en';
-import { ru } from './templates/ru';
-
-const TEMPLATES: Record<Locale, Templates> = { en, ru };
+import { courseTemplate } from './templates/course/course';
+import { jobSearchTemplate } from './templates/job-search/job-search';
+import { languageTemplate } from './templates/language/language';
 
 export function templatesIn(locale: Locale): Templates {
-  return TEMPLATES[locale];
+  return {
+    language: languageTemplate(locale),
+    course: courseTemplate(locale),
+    jobSearch: jobSearchTemplate(locale),
+    blank: { shelves: [] },
+  };
 }

@@ -23,6 +23,8 @@ export const paletteColor = pgEnum('palette_color', PALETTE_COLORS);
 
 export const itemKind = pgEnum('item_kind', ITEM_KINDS);
 
+export const FIRST_ITEM_VERSION = 1;
+
 const orderKey = customType<{ data: string }>({
   dataType: () => 'text collate "C"',
 });
@@ -79,7 +81,7 @@ export const item = pgTable(
     search: tsvector('search').generatedAlwaysAs(
       sql`setweight(to_tsvector('simple', "title"), 'A') || setweight(to_tsvector('simple', "plain_text"), 'B')`,
     ),
-    version: integer('version').notNull().default(1),
+    version: integer('version').notNull().default(FIRST_ITEM_VERSION),
     sizeBytes: integer('size_bytes').notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true })
       .defaultNow()
