@@ -3,7 +3,7 @@
 import { Command as CommandPrimitive } from 'cmdk';
 import { cn } from 'cn';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { type ComponentProps, useRef } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react';
 
 import { DialogOverlay } from './dialog';
 import { SearchIcon } from './icons';
@@ -22,6 +22,7 @@ type CommandDialogContentProps = ComponentProps<
   // Not shown: the name a screen reader gives the dialog and the search field
   title: string;
   shouldFilter?: boolean;
+  step?: ReactNode;
 };
 
 // Pinned near the top, so the field stays put while the list shrinks under it. It opens with a fade and closes at
@@ -30,6 +31,7 @@ type CommandDialogContentProps = ComponentProps<
 export function CommandDialogContent({
   title,
   shouldFilter = true,
+  step,
   className,
   children,
   onOpenAutoFocus,
@@ -71,9 +73,14 @@ export function CommandDialogContent({
         <DialogPrimitive.Title className="sr-only">
           {title}
         </DialogPrimitive.Title>
-        <Command label={title} shouldFilter={shouldFilter}>
+        <Command
+          label={title}
+          shouldFilter={shouldFilter}
+          hidden={Boolean(step)}
+        >
           {children}
         </Command>
+        {step}
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );
@@ -93,23 +100,49 @@ export function Command({
   );
 }
 
+const FIELD_ROW = 'flex shrink-0 items-center gap-2.5 border-b px-4';
+const FIELD =
+  'h-12 w-full min-w-0 bg-transparent text-base outline-hidden placeholder:text-muted-foreground';
+
 // Text is 16px everywhere: iOS zooms into a focused field with smaller text, and a palette field reads better big
 export function CommandInput({
   className,
   ...props
 }: ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div
-      data-slot="command-input-wrapper"
-      className="flex shrink-0 items-center gap-2.5 border-b px-4"
-    >
+    <div data-slot="command-input-wrapper" className={FIELD_ROW}>
       <SearchIcon className="shrink-0 text-muted-foreground" />
       <CommandPrimitive.Input
         data-slot="command-input"
-        className={cn(
-          'h-12 w-full min-w-0 bg-transparent text-base outline-hidden placeholder:text-muted-foreground',
-          className,
-        )}
+        className={cn(FIELD, className)}
+        {...props}
+      />
+    </div>
+  );
+}
+
+type CommandStepFieldProps = Omit<ComponentProps<'input'>, 'ref'> & {
+  before: ReactNode;
+};
+
+export function CommandStepField({
+  before,
+  className,
+  ...props
+}: CommandStepFieldProps) {
+  const field = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    field.current?.focus();
+  }, []);
+
+  return (
+    <div data-slot="command-step-field" className={FIELD_ROW}>
+      {before}
+      <input
+        ref={field}
+        data-slot="command-step-input"
+        className={cn(FIELD, className)}
         {...props}
       />
     </div>

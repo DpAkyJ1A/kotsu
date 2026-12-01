@@ -2,17 +2,20 @@ import type { Meta, StoryObj } from '@storybook/nextjs-vite';
 import { getRouter } from '@storybook/nextjs-vite/navigation.mock';
 import { expect, fn, screen, waitFor } from 'storybook/test';
 
-import { CommandGroup } from './command';
+import { CommandGroup, CommandStepField } from './command';
 import {
   CommandPalette,
   CommandPaletteItem,
   CommandPaletteLink,
+  CommandPaletteStepItem,
+  useFinishStep,
 } from './command-palette';
 import {
   CalendarIcon,
   ClockIcon,
   GalleryVerticalEndIcon,
   PanelLeftIcon,
+  PencilIcon,
 } from './icons';
 import { PageHeader } from './page-header';
 import {
@@ -29,9 +32,32 @@ type ShellProps = {
   isApple: boolean;
   sidebarState: SidebarState;
   onAction: () => void;
+  onRename: () => void;
 };
 
-function Shell({ isApple, sidebarState, onAction }: ShellProps) {
+function RenameStep({ onRename }: { onRename: () => void }) {
+  const finishStep = useFinishStep();
+
+  return (
+    <form
+      aria-label="Rename the workspace"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onRename();
+        finishStep();
+      }}
+    >
+      <CommandStepField
+        before={
+          <span className="text-sm text-muted-foreground">Workspace</span>
+        }
+        aria-label="New name"
+      />
+    </form>
+  );
+}
+
+function Shell({ isApple, sidebarState, onAction, onRename }: ShellProps) {
   return (
     <TooltipProvider>
       <SidebarProvider defaultState={sidebarState}>
@@ -62,6 +88,14 @@ function Shell({ isApple, sidebarState, onAction }: ShellProps) {
                 <PanelLeftIcon />
                 Toggle sidebar
               </CommandPaletteItem>
+              <CommandPaletteStepItem
+                id="rename-workspace"
+                text="Rename workspace…"
+                step={<RenameStep onRename={onRename} />}
+              >
+                <PencilIcon />
+                Rename workspace…
+              </CommandPaletteStepItem>
             </CommandGroup>
           </CommandPalette>
         </Sidebar>
@@ -78,7 +112,12 @@ function Shell({ isApple, sidebarState, onAction }: ShellProps) {
 const meta = {
   title: 'Components/CommandPalette',
   component: Shell,
-  args: { isApple: true, sidebarState: 'open', onAction: fn() },
+  args: {
+    isApple: true,
+    sidebarState: 'open',
+    onAction: fn(),
+    onRename: fn(),
+  },
   parameters: {
     layout: 'fullscreen',
     nextjs: { appDirectory: true, navigation: { pathname: '/calendar' } },
@@ -184,5 +223,39 @@ export const RunsAnAction: Story = {
 
     await isClosed();
     await expect(args.onAction).toHaveBeenCalledOnce();
+  },
+};
+
+export const OpensAStepAndGoesBackWithEscape: Story = {
+  play: async ({ userEvent }) => {
+    await userEvent.keyboard('{Meta>}k{/Meta}');
+    await userEvent.keyboard('rename{Enter}');
+
+    const newName = screen.getByRole('textbox', { name: 'New name' });
+    await waitFor(() => expect(newName).toHaveFocus());
+    await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    const search = screen.getByRole('combobox');
+    await expect(search).toHaveFocus();
+    await expect(search).toHaveValue('rename');
+    await expect(
+      screen.getByRole('option', { name: 'Rename workspace…' }),
+    ).toHaveAttribute('aria-selected', 'true');
+
+    await userEvent.keyboard('{Escape}');
+    await isClosed();
+  },
+};
+
+export const FinishesAStep: Story = {
+  play: async ({ args, userEvent }) => {
+    await userEvent.keyboard('{Meta>}k{/Meta}');
+    await userEvent.keyboard('rename{Enter}');
+    await userEvent.click(screen.getByRole('textbox', { name: 'New name' }));
+    await userEvent.keyboard('Home{Enter}');
+
+    await isClosed();
+    await expect(args.onRename).toHaveBeenCalledOnce();
   },
 };
