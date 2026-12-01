@@ -216,9 +216,9 @@ export const ShowsNoBarUnder80Percent: Story = {
 export const WarnsFrom90Percent: Story = {
   args: { status: 'saving', sizeBytes: percentOfTheLargestDoc(92) },
   play: async ({ userEvent }) => {
-    await expect(
-      within(saveStatus()).getByText('Doc almost full'),
-    ).toBeVisible();
+    await expect(within(saveStatus()).getByText('Doc almost full')).toHaveClass(
+      'sr-only',
+    );
     await expect(fillBarOf(saveStatus())).toHaveAttribute(
       'data-fill',
       'almostFull',

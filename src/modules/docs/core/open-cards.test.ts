@@ -5,7 +5,12 @@ import { DecorationSet } from '@tiptap/pm/view';
 import { describe, expect, test } from 'vitest';
 
 import { DocKit } from './doc-kit';
-import { isCardOpen, openCards, toggleCard } from './open-cards';
+import {
+  closedCardsAround,
+  isCardOpen,
+  openCards,
+  toggleCard,
+} from './open-cards';
 
 const schema = getSchema([DocKit]);
 
@@ -48,6 +53,14 @@ function hiddenAt(state: EditorState) {
   return all
     .filter(({ spec }) => !('isOpenCard' in spec))
     .map(({ from }) => from);
+}
+
+function everyCardIn({ doc }: EditorState) {
+  const cards: number[] = [];
+  doc.descendants((node, position) => {
+    if (node.type.name === 'details') cards.push(position);
+  });
+  return cards;
 }
 
 function answersOf({ doc }: EditorState) {
@@ -123,5 +136,32 @@ describe('opening a card', () => {
 
     expect(tr.docChanged).toBe(false);
     expect(tr.getMeta('addToHistory')).toBe(false);
+  });
+});
+
+describe('closedCardsAround', () => {
+  test('gives every folded card whose answer holds the place, and none for its question or an open card', () => {
+    const state = stateWith(
+      card('¿Qué?', {
+        type: 'bulletList',
+        content: [
+          {
+            type: 'listItem',
+            content: [{ type: 'paragraph' }, card('¿Y?')],
+          },
+        ],
+      }),
+    );
+    const [outer, inner] = everyCardIn(state);
+    const insideTheInnerAnswer = (answersOf(state)[1] ?? 0) + 2;
+
+    expect(closedCardsAround(state, 'details', insideTheInnerAnswer)).toEqual([
+      inner,
+      outer,
+    ]);
+    expect(closedCardsAround(state, 'details', 2)).toEqual([]);
+    expect(
+      closedCardsAround(toggled(state, 0), 'details', insideTheInnerAnswer),
+    ).toEqual([inner]);
   });
 });

@@ -49,9 +49,7 @@ export function DocSaveStatus(props: DocSaveStatusProps) {
             {t(`saveStatus.${status}`)}
           </span>
           {warnsTheDocIsAlmostFull && (
-            <span className="font-medium text-foreground">
-              {t('saveStatus.almostFull')}
-            </span>
+            <span className="sr-only">{t('saveStatus.almostFull')}</span>
           )}
           {showsTheFill && <DocFillBar sizeBytes={sizeBytes} className="w-8" />}
         </PopoverTrigger>

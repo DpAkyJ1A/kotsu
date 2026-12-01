@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { type ComponentProps, type ReactNode, useRef } from 'react';
 
 import { docLinkIn, type docPath } from '@/lib/doc-path';
-import { DocBreadcrumb, DocTitle } from '@/modules/shelves';
+import { DocBreadcrumb, DocPageMenu, DocTitle } from '@/modules/shelves';
 import { usePageCommands } from '@/ui/page-commands';
 
 import type { Doc } from '../core/doc';
@@ -15,17 +15,19 @@ import { useCopyLink } from '../hooks/use-copy-link';
 import { useDocEditor } from '../hooks/use-doc-editor';
 import { useDocSaving } from '../hooks/use-doc-saving';
 import { useDocsThatExist } from '../hooks/use-docs-that-exist';
+import { useFindInDoc } from '../hooks/use-find-in-doc';
 import { useRevealAnchor } from '../hooks/use-reveal-anchor';
 import { CardStatusesContext } from './card-statuses';
 import { ConflictDialog } from './conflict-dialog';
-import { CopyLinkCommand } from './copy-link-command';
 import { CopyLinkContext } from './copy-link-context';
 import { DocBar } from './doc-bar';
 import { DocCardCounts } from './doc-card-counts';
+import { DocCommands } from './doc-commands';
 import { DocOutline } from './doc-outline';
 import { DocSaveStatus } from './doc-save-status';
 import { DOC_TEXT_CLASS_NAME } from './doc-text';
 import { DocToolbar } from './doc-toolbar';
+import { FindBar } from './find-bar';
 import { HeadingLinkButton } from './heading-link-button';
 import { LinkCard } from './link-card';
 import { LinkPicker } from './link-picker';
@@ -43,6 +45,7 @@ type DocEditorProps = {
   place: ComponentProps<typeof DocBreadcrumb>;
   storageHref: LinkProps<string>['href'];
   practice?: ReactNode;
+  practiceInTheMenu?: ReactNode;
 };
 
 export function DocEditor({
@@ -51,6 +54,7 @@ export function DocEditor({
   place,
   storageHref,
   practice,
+  practiceInTheMenu,
 }: DocEditorProps) {
   const router = useRouter();
   const article = useRef<HTMLElement>(null);
@@ -58,9 +62,12 @@ export function DocEditor({
   const editor = useDocEditor(doc.content, { goTo, copyLink });
   const reveal = useRevealAnchor(editor);
   const saving = useDocSaving(editor, doc);
+  const find = useFindInDoc(editor);
   useDocsThatExist(editor);
   usePageCommands(
-    editor && <CopyLinkCommand editor={editor} onCopy={copyLink} />,
+    editor && (
+      <DocCommands editor={editor} onFind={find.open} onCopyLink={copyLink} />
+    ),
   );
 
   function goTo(path: ReturnType<typeof docPath>) {
@@ -92,8 +99,26 @@ export function DocEditor({
                 />
               }
               toolbar={<DocToolbar editor={editor} onCopyLink={copyLink} />}
+              findBar={
+                find.isOpen ? (
+                  <FindBar
+                    query={find.query}
+                    found={find.found}
+                    fieldRef={find.field}
+                    onFind={find.find}
+                    onStep={find.step}
+                    onClose={find.close}
+                  />
+                ) : null
+              }
               outline={<DocOutline editor={editor} />}
-              practice={practice}
+              menu={
+                <DocPageMenu
+                  doc={place.doc}
+                  pageItems={practiceInTheMenu}
+                  onFind={find.open}
+                />
+              }
             />
             <article
               ref={article}
@@ -107,7 +132,10 @@ export function DocEditor({
                 title={title}
                 onGoToBody={() => editor?.commands.focus('start')}
               />
-              <DocCardCounts />
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 *:last:ml-auto empty:hidden">
+                <DocCardCounts />
+                {practice}
+              </div>
               <EditorContent editor={editor} className={BODY_CLASS_NAME} />
               <HeadingLinkButton
                 editor={editor}

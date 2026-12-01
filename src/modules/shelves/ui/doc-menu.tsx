@@ -2,7 +2,7 @@
 
 import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
-import { useId, useRef } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 
 import {
   DropdownMenu,
@@ -12,10 +12,12 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/ui/dropdown-menu';
 import { IconButton } from '@/ui/icon-button';
-import { EllipsisIcon, PencilIcon, Trash2Icon } from '@/ui/icons';
+import { EllipsisIcon, PencilIcon, SearchIcon, Trash2Icon } from '@/ui/icons';
+import { isApplePlatform, shortcutKeys } from '@/ui/shortcut';
 
 import type { Item } from '../core/item';
 import { itemsOn } from '../core/item-change';
@@ -26,15 +28,24 @@ import { ShelfDot } from './shelf-dot';
 type DocMenuProps = {
   doc: Item;
   className?: string;
-  onRename: () => void;
-  onLeave: () => void;
+  pageItems?: ReactNode;
+  onFind?: () => void;
+  onRename?: () => void;
+  onLeave?: () => void;
 };
 
-export function DocMenu({ doc, className, onRename, onLeave }: DocMenuProps) {
+export function DocMenu({
+  doc,
+  className,
+  pageItems,
+  onFind,
+  onRename,
+  onLeave,
+}: DocMenuProps) {
   const t = useTranslations('shelves');
   const { shelves } = useShelves();
   const items = useItems();
-  const closesFor = useRef<'rename' | 'leave' | null>(null);
+  const closesFor = useRef<'find' | 'rename' | 'leave' | null>(null);
   const moveToId = useId();
 
   function moveTo(shelfId: string) {
@@ -46,9 +57,15 @@ export function DocMenu({ doc, className, onRename, onLeave }: DocMenuProps) {
   function handleCloseAutoFocus(event: Event) {
     const reason = closesFor.current;
     closesFor.current = null;
-    if (reason === null) return;
-    event.preventDefault();
-    if (reason === 'leave') onLeave();
+    if (reason === 'rename') {
+      event.preventDefault();
+    } else if (reason === 'find' && onFind) {
+      event.preventDefault();
+      onFind();
+    } else if (reason === 'leave' && onLeave) {
+      event.preventDefault();
+      onLeave();
+    }
   }
 
   return (
@@ -67,15 +84,26 @@ export function DocMenu({ doc, className, onRename, onLeave }: DocMenuProps) {
         className="w-56 pointer-coarse:w-64"
         onCloseAutoFocus={handleCloseAutoFocus}
       >
-        <DropdownMenuItem
-          onSelect={() => {
-            closesFor.current = 'rename';
-            onRename();
-          }}
-        >
-          <PencilIcon />
-          {t('rename')}
-        </DropdownMenuItem>
+        {pageItems}
+        {onFind && (
+          <FindItem
+            onSelect={() => {
+              closesFor.current = 'find';
+            }}
+          />
+        )}
+        {(pageItems !== undefined || onFind) && <DropdownMenuSeparator />}
+        {onRename && (
+          <DropdownMenuItem
+            onSelect={() => {
+              closesFor.current = 'rename';
+              onRename();
+            }}
+          >
+            <PencilIcon />
+            {t('rename')}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuLabel id={moveToId}>{t('docs.moveTo')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           aria-labelledby={moveToId}
@@ -102,5 +130,23 @@ export function DocMenu({ doc, className, onRename, onLeave }: DocMenuProps) {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function FindItem({ onSelect }: { onSelect: () => void }) {
+  const t = useTranslations('shelves.docs');
+  const isApple = isApplePlatform(navigator.userAgent);
+
+  return (
+    <DropdownMenuItem
+      aria-keyshortcuts={isApple ? 'Meta+F' : 'Control+F'}
+      onSelect={onSelect}
+    >
+      <SearchIcon />
+      {t('find')}
+      <DropdownMenuShortcut aria-hidden className="pointer-coarse:hidden">
+        {shortcutKeys('Mod-f', { isApple })}
+      </DropdownMenuShortcut>
+    </DropdownMenuItem>
   );
 }

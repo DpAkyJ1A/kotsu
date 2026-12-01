@@ -15,6 +15,7 @@ import { BrokenLinks } from '../core/broken-links';
 import { CopyLinkKeys } from '../core/copy-link-keys';
 import type { Doc } from '../core/doc';
 import { DocKit } from '../core/doc-kit';
+import { FindInDoc } from '../core/find-in-doc';
 import { LinkPickerPlugin } from '../core/link-picker';
 import { CardView } from '../ui/card-view';
 import { SlashMenu } from '../ui/slash-menu';
@@ -84,6 +85,7 @@ export function useDocEditor(
         },
       }),
       AnchorFlash,
+      FindInDoc,
     ],
     content,
     immediatelyRender: false,

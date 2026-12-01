@@ -37,7 +37,8 @@ marked in a short piece of it; a card by its question or answer, which opens the
 counts as the start of a word (`irreg pas` finds "irregular verbs in the past"), and other forms of a word are not
 found (`card` finds "cards", `cards` doesn't find "card"). The matching sections and actions come first, the found
 shelves, docs and cards below them. On a phone the Search tab does the same on a page of its own, and the address
-keeps the search, so Back from a doc you opened brings the same results. Typing a shelf's name in the palette also
+keeps the search, so Back from a doc you opened brings the same results. A doc found by a word in its text opens
+at that word with the find panel open. Typing a shelf's name in the palette also
 offers "New doc in Spanish…": pick it, type the title and press Enter, and the new doc opens with the cursor in it;
 Esc goes back to the list. Shelves work too: under the sections the sidebar lists your shelves, and on a phone the
 Shelves tab does. The + makes one (type a name, Enter), each shelf gets its own colour, and its ⋯ menu renames it,
@@ -56,7 +57,8 @@ under it: `??` and a space, the Card button or ⌘⇧Enter turn the line you are
 blocks selected the first becomes the question and the rest the answer (`/card` makes an empty one). Enter in the question goes into the answer, Enter on its empty last line leaves the card, and the
 arrow beside the question (or ⌘⇧Enter) shows and hides the answer; a doc opens with its cards folded. Each card shows its
 status (every card is New until practice arrives), and a line under the title counts the doc's cards by status as you
-type («3 cards · 1 got it · 1 to review · 1 new»). Every save keeps a row per card in the card index, with the answer as
+type («3 cards · 1 got it · 1 to review · 1 new»), with Practice beside it to practise the doc's cards (also in the
+doc's ⋯ menu). Every save keeps a row per card in the card index, with the answer as
 Markdown; a card cut and pasted back within seven days keeps its status, while a copy in another doc is a new card. On a wider screen a row of buttons above the title does the same with a click: three headings, bold,
 italic, strike, code and link, the three lists, a quote, a code block and a line, the card (last, in violet), and colour: «A» opens a row of nine text colours and a row of nine backgrounds (gray to red, as in Notion, each
 readable in the light and the dark theme), each with Default to take it off, and the button beside it paints the
@@ -64,7 +66,10 @@ selection with the last colour picked (red text until the first pick; ⌘⇧H do
 is in, and each button's tooltip shows its shortcut and its Markdown ("Bold ⌘B **text**"). It shares one bar with where the doc is ("Spanish › Verbs") and whether it is saved, and the bar stays at
 the top of the window as you scroll: one row when the page is wide, with the buttons right over the text, two rows when
 it is narrower or the sidebar takes the room. Under it, in the right margin, the doc's headings make an outline that
-marks the one you are reading; a click scrolls to a heading. Words become a link with the Link button, ⌘K with them
+marks the one you are reading; a click scrolls to a heading. ⌘F or Ctrl+F in a doc (or Find in doc in its ⋯ menu
+and in ⌘K) opens the doc's own find in place of the toolbar: every word that begins with what you type is marked,
+"2/5" counts them, Enter and Shift+Enter or the arrows go from one to the next, a folded card with a match opens, and
+Esc closes it. Words become a link with the Link button, ⌘K with them
 selected, a web address pasted over them, or typed as `[words](https://…)`; `/link` puts a doc's title as a link where
 you type. One field takes a web address or searches your docs by title, this shelf's first. A link to a doc opens it,
 any other link (or one clicked with ⌘) opens in a new tab; hovering a link shows the doc and its shelf, or the address,

@@ -29,7 +29,8 @@ and sheets (at most 10) and live cards (at most 10).
   `idle` and asks nothing.
 - **`FoundResults`** shows the three groups as cmdk options, the snippet with its matched words in `<mark>`, and while
   nothing is shown a line saying it is searching, found nothing or failed. A shelf opens its page, a doc the doc, a card
-  the doc at the card.
+  the doc at the card. A doc found by its text (it has a snippet) opens with `?q=<query>`, which opens the doc's find
+  panel at the first match (`docs`); found by its title alone, it opens plainly.
 - **`SearchCommands`** puts them in the ⌘K palette under the sections and actions, reading the query from the palette's
   field. The palette filters its own commands by their text, and leaves the found results as they came.
 - **`SearchScreen`** is the Search tab: the same results under a field of its own, the query kept in the address

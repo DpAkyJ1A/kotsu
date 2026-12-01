@@ -1,7 +1,7 @@
 import type { Route } from 'next';
 import { useTranslations } from 'next-intl';
 
-import { docPath } from '@/lib/doc-path';
+import { docFindPath, docPath } from '@/lib/doc-path';
 import { ShelfDot, shelfPath } from '@/modules/shelves';
 import { CommandEmpty, CommandGroup, CommandItem } from '@/ui/command';
 import { FileTextIcon, GalleryVerticalEndIcon } from '@/ui/icons';
@@ -11,7 +11,7 @@ import type { Found } from '../hooks/use-search';
 
 type Open = <T extends string>(href: Route<T>) => void;
 
-type FoundResultsProps = { found: Found; onOpen: Open };
+type FoundResultsProps = { found: Found; query: string; onOpen: Open };
 
 const NOTHING_FOUND = {
   searching: 'searching',
@@ -19,7 +19,7 @@ const NOTHING_FOUND = {
   failed: 'failed',
 } as const;
 
-export function FoundResults({ found, onOpen }: FoundResultsProps) {
+export function FoundResults({ found, query, onOpen }: FoundResultsProps) {
   const t = useTranslations('search');
   if (found.status === 'idle') return null;
   const results = found.status === 'failed' ? null : found.results;
@@ -27,14 +27,20 @@ export function FoundResults({ found, onOpen }: FoundResultsProps) {
   return (
     <>
       <CommandEmpty>{t(NOTHING_FOUND[found.status])}</CommandEmpty>
-      {results && <ResultGroups results={results} onOpen={onOpen} />}
+      {results && (
+        <ResultGroups results={results} query={query.trim()} onOpen={onOpen} />
+      )}
     </>
   );
 }
 
-type ResultGroupsProps = { results: SearchResults; onOpen: Open };
+type ResultGroupsProps = {
+  results: SearchResults;
+  query: string;
+  onOpen: Open;
+};
 
-function ResultGroups({ results, onOpen }: ResultGroupsProps) {
+function ResultGroups({ results, query, onOpen }: ResultGroupsProps) {
   const t = useTranslations('search');
 
   return (
@@ -60,7 +66,9 @@ function ResultGroups({ results, onOpen }: ResultGroupsProps) {
             value={item.id}
             className="group items-start"
             onSelect={() => {
-              onOpen(docPath(item.id));
+              onOpen(
+                item.snippet ? docFindPath(item.id, query) : docPath(item.id),
+              );
             }}
           >
             <FileTextIcon className="mt-0.5 shrink-0" />

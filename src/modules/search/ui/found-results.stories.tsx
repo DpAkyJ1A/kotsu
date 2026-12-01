@@ -59,7 +59,11 @@ const AN_EMPTY_CMDK_LISTBOX = {
 const meta = {
   title: 'Search/FoundResults',
   component: FoundResults,
-  args: { found: { status: 'ready', results: RESULTS }, onOpen: fn() },
+  args: {
+    found: { status: 'ready', results: RESULTS },
+    query: 'past',
+    onOpen: fn(),
+  },
   decorators: [
     (Story) => (
       <Command
@@ -88,6 +92,26 @@ export const Found: Story = {
 
     await expect(args.onOpen).toHaveBeenCalledWith(
       '/docs/7f1c2a10-0000-4000-8000-000000000003#7f1c2a10-0000-4000-8000-000000000006',
+    );
+  },
+};
+
+export const DocsOpenAtTheirWords: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(
+      canvas.getByRole('option', { name: /^Irregular verbs/ }),
+    );
+    await userEvent.click(
+      canvas.getByRole('option', { name: /^Past tense in songs/ }),
+    );
+
+    await expect(args.onOpen).toHaveBeenNthCalledWith(
+      1,
+      '/docs/7f1c2a10-0000-4000-8000-000000000003?q=past',
+    );
+    await expect(args.onOpen).toHaveBeenNthCalledWith(
+      2,
+      '/docs/7f1c2a10-0000-4000-8000-000000000004',
     );
   },
 };

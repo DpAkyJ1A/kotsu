@@ -4,7 +4,6 @@ import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
 import { useTranslations } from 'next-intl';
 
-import { CommandGroup } from '@/ui/command';
 import { CommandPaletteItem } from '@/ui/command-palette';
 import { Link2Icon } from '@/ui/icons';
 
@@ -29,16 +28,14 @@ export function CopyLinkCommand({ editor, onCopy }: CopyLinkCommandProps) {
   const label = t(copyLinkLabelOf(anchor));
 
   return (
-    <CommandGroup heading={t('thisDoc')}>
-      <CommandPaletteItem
-        value={label}
-        onSelect={() => {
-          onCopy(anchor);
-        }}
-      >
-        <Link2Icon />
-        {label}
-      </CommandPaletteItem>
-    </CommandGroup>
+    <CommandPaletteItem
+      value={label}
+      onSelect={() => {
+        onCopy(anchor);
+      }}
+    >
+      <Link2Icon />
+      {label}
+    </CommandPaletteItem>
   );
 }

@@ -37,6 +37,7 @@ export function SearchScreen() {
         >
           <FoundResults
             found={found}
+            query={query}
             onOpen={(href) => {
               router.push(href);
             }}
