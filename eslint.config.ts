@@ -18,7 +18,7 @@ export const MODULE_DEPENDENCIES: Record<string, readonly string[]> = {
   sheets: ['shelves'],
   calendar: [],
   practice: ['shelves', 'cards', 'docs', 'calendar'],
-  search: [],
+  search: ['cards'],
   onboarding: [
     'account',
     'shelves',
