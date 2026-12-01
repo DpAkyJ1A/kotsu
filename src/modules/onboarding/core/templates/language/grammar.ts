@@ -1,0 +1,98 @@
+import type { Locale } from 'next-intl';
+
+import { card, doc } from '../markdown';
+
+export const GRAMMAR: Record<Locale, string> = {
+  en: doc(
+    'The groundwork of Spanish on a couple of pages: enough to build your first sentences. Each part ends with a card or two to practise.',
+    '## Nouns have a gender',
+    'Every noun is masculine or feminine, and the words around it agree: _el libro_, _un libro_ (a book), _la casa_, _una casa_ (a house). Most nouns in **-o** are masculine and most in **-a** are feminine, with exceptions to learn one by one: _el día_, _la mano_. The plural adds **-s** after a vowel and **-es** after a consonant: _los libros_, _las ciudades_.',
+    card(
+      '_problema_: el or la?',
+      '**el problema**. Words in -ma that come from Greek are masculine: _el tema_, _el sistema_.',
+    ),
+    '## Ser and estar',
+    'Both mean "to be". **Ser** says what something is: who, where from, what job, what time. **Estar** says where something is and how it is right now.',
+    '- _Soy Ana. Soy de Sevilla. Soy médica._\n- _Estoy en casa. Estoy cansada._',
+    card(
+      '_Soy de Madrid._ Why ser?',
+      'It says where you are from, and origin takes **ser**.',
+    ),
+    card(
+      '_Estoy cansado._ Why estar?',
+      'Tired is how you are right now, a state, and states take **estar**.',
+    ),
+    '## The present tense',
+    'Verbs end in **-ar**, **-er** or **-ir**. Drop the ending and add the one for the person:',
+    '- hablar: hablo, hablas, habla, hablamos, habláis, hablan\n- comer: como, comes, come, comemos, coméis, comen\n- vivir: vivo, vives, vive, vivimos, vivís, viven',
+    card('comer, for "we"', '**comemos**'),
+    card('vivir, for "they"', '**viven**'),
+    '## Questions and no',
+    'A question is written between **¿** and **?**, and "not" is **no** before the verb: _¿Hablas inglés? No, no hablo inglés._ Question words carry an accent: _qué_ (what), _quién_ (who), _dónde_ (where), _cuándo_ (when), _cómo_ (how), _por qué_ (why).',
+    card('How do you say "I do not understand"?', '**No entiendo.**'),
+    '## Gustar',
+    'To say you like something, the thing you like is the subject: _me gusta el café_ (coffee pleases me). With more than one thing the verb is plural: _me gustan los perros_.',
+    card(
+      '"I like books"',
+      '**Me gustan los libros.** Books are plural, so _gustan_.',
+    ),
+    '## The past',
+    'The **pretérito** tells what happened once and is over: _Ayer comí paella._ The **imperfecto** tells what used to happen or what was going on: _De niño comía mucho._',
+    '- hablar in the pretérito: hablé, hablaste, habló, hablamos, hablasteis, hablaron',
+    card(
+      '_Ayer … (hablar, yo) con mi madre._',
+      '**hablé**: once, yesterday, so the pretérito.',
+    ),
+    '## The near future',
+    '**ir a** + a verb says what you are going to do: _Voy a estudiar._ _Vamos a comer._',
+    card('"We are going to eat"', '**Vamos a comer.**'),
+    '## What comes after: B1',
+    'At B1 the **subjunctive** arrives, a mood for wishes, doubts and feelings: _Quiero que vengas_ (I want you to come), _Espero que estés bien_ (I hope you are well). It is worth a doc of its own when you get there.',
+  ),
+  ru: doc(
+    'Основа испанского на паре страниц: хватит, чтобы складывать первые фразы. В конце каждой части пара карточек для тренировки.',
+    '## У существительных есть род',
+    'Каждое существительное мужского или женского рода, и слова рядом с ним согласуются: _el libro_, _un libro_ (книга), _la casa_, _una casa_ (дом). Почти все слова на **-o** мужского рода, почти все на **-a** женского, а исключения учатся поштучно: _el día_, _la mano_. Множественное число: **-s** после гласной и **-es** после согласной: _los libros_, _las ciudades_.',
+    card(
+      '_problema_: el или la?',
+      '**el problema**. Слова на -ma греческого происхождения мужского рода: _el tema_, _el sistema_.',
+    ),
+    '## Ser и estar',
+    'Оба значат «быть». **Ser** говорит, что это такое: кто, откуда, кем работает, который час. **Estar** говорит, где это и в каком оно состоянии сейчас.',
+    '- _Soy Ana. Soy de Sevilla. Soy médica._\n- _Estoy en casa. Estoy cansada._',
+    card(
+      '_Soy de Madrid._ Почему ser?',
+      'Это откуда ты, а происхождение идёт с **ser**.',
+    ),
+    card(
+      '_Estoy cansado._ Почему estar?',
+      'Усталость — состояние сейчас, а состояния идут с **estar**.',
+    ),
+    '## Настоящее время',
+    'Глаголы кончаются на **-ar**, **-er** или **-ir**. Окончание убираешь и ставишь нужное для лица:',
+    '- hablar: hablo, hablas, habla, hablamos, habláis, hablan\n- comer: como, comes, come, comemos, coméis, comen\n- vivir: vivo, vives, vive, vivimos, vivís, viven',
+    card('comer для «мы»', '**comemos**'),
+    card('vivir для «они»', '**viven**'),
+    '## Вопрос и отрицание',
+    'Вопрос пишется между **¿** и **?**, а «не» — это **no** перед глаголом: _¿Hablas inglés? No, no hablo inglés._ У вопросительных слов стоит знак ударения: _qué_ (что), _quién_ (кто), _dónde_ (где), _cuándo_ (когда), _cómo_ (как), _por qué_ (почему).',
+    card('Как сказать «Я не понимаю»?', '**No entiendo.**'),
+    '## Gustar',
+    'Когда тебе что-то нравится, то, что нравится, и есть подлежащее: _me gusta el café_ (мне нравится кофе). Если нравится несколько вещей, глагол во множественном числе: _me gustan los perros_.',
+    card(
+      '«Мне нравятся книги»',
+      '**Me gustan los libros.** Книг много, поэтому _gustan_.',
+    ),
+    '## Прошедшее время',
+    '**Pretérito** — то, что случилось один раз и закончилось: _Ayer comí paella._ **Imperfecto** — то, что бывало раньше или происходило фоном: _De niño comía mucho._',
+    '- hablar в pretérito: hablé, hablaste, habló, hablamos, hablasteis, hablaron',
+    card(
+      '_Ayer … (hablar, yo) con mi madre._',
+      '**hablé**: один раз, вчера — значит pretérito.',
+    ),
+    '## Ближайшее будущее',
+    '**ir a** + глагол — что ты собираешься сделать: _Voy a estudiar._ _Vamos a comer._',
+    card('«Мы собираемся поесть»', '**Vamos a comer.**'),
+    '## Что дальше: B1',
+    'На B1 появляется **subjuntivo** — наклонение для желаний, сомнений и чувств: _Quiero que vengas_ (хочу, чтобы ты пришёл), _Espero que estés bien_ (надеюсь, у тебя всё хорошо). Для него стоит завести отдельный док, когда дойдёшь.',
+  ),
+};

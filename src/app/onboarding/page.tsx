@@ -4,7 +4,10 @@ import { getTranslations } from 'next-intl/server';
 
 import { toNextPath } from '@/modules/account';
 import { TemplatePicker } from '@/modules/onboarding';
-import { isOnboarded } from '@/modules/onboarding/loaders';
+import {
+  isOnboarded,
+  loadTemplatePreviews,
+} from '@/modules/onboarding/loaders';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('onboarding');
@@ -23,7 +26,7 @@ export default async function OnboardingPage({
     <main className="grid min-h-dvh place-items-center p-6">
       <div className="grid w-full max-w-3xl gap-8">
         <h1 className="text-3xl font-bold">{t('title')}</h1>
-        <TemplatePicker />
+        <TemplatePicker previews={await loadTemplatePreviews()} />
       </div>
     </main>
   );

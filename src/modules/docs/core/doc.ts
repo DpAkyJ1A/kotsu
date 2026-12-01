@@ -28,3 +28,9 @@ export const SaveDocInput = z.strictObject({
 });
 
 export type DocSave = z.input<typeof SaveDocInput>;
+
+export const CreateDocFromMarkdownInput = z.strictObject({
+  shelfId: z.uuid(),
+  title: z.string(),
+  markdown: z.string(),
+});

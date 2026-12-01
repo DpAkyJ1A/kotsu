@@ -379,6 +379,7 @@
       "jobSearch": "Job search & growth",
       "blank": "Start blank"
     },
+    "contents": "{docs, plural, one {# doc} other {# docs}} · {cards, plural, one {# card} other {# cards}}",
     "continue": "Continue"
   },
   "ui": {

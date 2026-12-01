@@ -48,6 +48,9 @@ test.describe('a new account', () => {
       await expect(templates.nth(index)).toHaveAccessibleName(name);
     }
     await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    await expect(
+      templatesOf(page).getByRole('radio', { name: 'Job search & growth' }),
+    ).toHaveAccessibleDescription(/4 docs · \d+ cards$/);
 
     await pickTemplate(page, 'Job search & growth');
 
@@ -61,6 +64,20 @@ test.describe('a new account', () => {
       .from(userSettings)
       .where(eq(userSettings.userId, await userIdOf(db, visitor.email)));
     expect(settings?.timezone).toBe('Europe/Madrid');
+  });
+
+  test('the job search template comes with an English Q&A to practise', async ({
+    page,
+    visitor,
+  }) => {
+    await signInWithCode(page, visitor);
+    await pickTemplate(page, 'Job search & growth');
+
+    await page.goto('/shelves');
+    await page.getByRole('main').getByRole('link', { name: 'English' }).click();
+    await page.getByRole('link', { name: 'Behavioral questions' }).click();
+
+    await expect(page.getByText('Tell me about yourself.')).toBeVisible();
   });
 
   test('goes on to the page it asked for', async ({ page, visitor }) => {

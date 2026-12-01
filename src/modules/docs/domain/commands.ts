@@ -1,16 +1,24 @@
 import 'server-only';
 
+import { randomUUID } from 'node:crypto';
+
 import { and, eq, sql } from 'drizzle-orm';
 
 import { syncCards } from '@/modules/cards/api';
-import { hasRoomForBody } from '@/modules/shelves/api';
+import { createItem, hasRoomForBody, type Item } from '@/modules/shelves/api';
 import type { Ctx } from '@/server/ctx/load-ctx';
-import { item } from '@/server/db/schema/shelves';
+import { FIRST_ITEM_VERSION, item } from '@/server/db/schema/shelves';
 import { AppError, command } from '@/server/domain';
 
 import { byteLengthOf } from '../core/byte-length';
 import { cardsInDoc } from '../core/cards-in-doc';
-import { type DocSave, type SavedDoc, SaveDocInput } from '../core/doc';
+import {
+  CreateDocFromMarkdownInput,
+  type DocSave,
+  type SavedDoc,
+  SaveDocInput,
+} from '../core/doc';
+import { markdownToDoc } from '../core/markdown/markdown-to-doc';
 import { plainTextOf } from '../core/plain-text';
 import { LARGEST_DOC_BYTES } from '../core/save-limits';
 import { ownDoc } from './own-doc';
@@ -28,6 +36,19 @@ export const saveDoc = command.tx(
     if (!saved) throw new AppError(await refusalOf(ctx, save));
     await syncCards(ctx, save.id, cards);
     return saved;
+  },
+);
+
+export const createDocFromMarkdown = command.tx(
+  CreateDocFromMarkdownInput,
+  async (ctx, { shelfId, title, markdown }): Promise<Item> => {
+    const doc = await createItem(ctx, { shelfId, kind: 'doc', title });
+    await saveDoc(ctx, {
+      id: doc.id,
+      version: FIRST_ITEM_VERSION,
+      content: markdownToDoc(markdown, { newId: randomUUID }),
+    });
+    return doc;
   },
 );
 

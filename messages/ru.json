@@ -379,6 +379,7 @@
       "jobSearch": "Поиск работы и рост",
       "blank": "С чистого листа"
     },
+    "contents": "{docs, plural, one {# док} few {# дока} many {# доков} other {# дока}} · {cards, plural, one {# карточка} few {# карточки} many {# карточек} other {# карточки}}",
     "continue": "Продолжить"
   },
   "ui": {
