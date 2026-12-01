@@ -51,12 +51,27 @@ button counts its `review` and `new` cards live from the editor (`useDocCardCoun
 counts at once; the session itself takes the saved cards. With every card got it the button says just Practice, and a
 doc or shelf without cards has none.
 
-The presets sit above the sets (`PresetBar`). `usePresetList` shows each change at once and sends it (`core/preset-change.ts`).
+The set-up screen has its title in the page header, on the left like every page, and keeps the sets in a column as
+wide as a doc's and centred on the same axis. From the doc page's breakpoint (`@6xl`, a 1152 px wide page) the margins
+fill: the presets as a list on the left under the title (`PresetRail`), and the session on the right (`SessionPanel`:
+a pile of the picked sets with edges in their shelf colours, each set with a × to drop it, the two switches and Start).
+Past six sets the list scrolls inside the panel, so Start stays in sight. Below the breakpoint the presets are chips
+above the sets (`PresetBar`) and the session is a bar floating at the bottom (`SessionDock`), its switches short chips
+with the hint in a tooltip and Start always on their line. With no cards picked neither says how long it takes.
+Mix needs two sets (`canMix`); with fewer it stays as it was and says why. Both preset views share `usePresetActions`.
+⌘↵ (Ctrl Enter) starts the session from anywhere on the screen but a dialog.
+
+A doc can be picked on top of its picked shelf: its cards come in addition to the shelf's, with no card twice (see
+`cardsToDrawFrom`). The screen says so by structure, not signs: a line in the shelf's colour holds its docs while the
+shelf is picked, a doc picked on top reads “on top of the shelf”, and `pickedSets` puts it right under its shelf in the
+panel. A count is typed straight into the stepper (`countFromText` caps it at what the set gives); All takes them all.
+
+`usePresetList` shows each change at once and sends it (`core/preset-change.ts`).
 A chip loads its preset: `selectionOf` keeps the sets still in the set-up with counts cut to their cards, and its
 switches hold for this visit without touching the stored ones. `useLoadedPreset` keeps which one was loaded; its chip
 is lit while `matchesPreset` holds (the same sets in the same order, the same counts and switches), and only then does
 Start send its id. Once changed, Update “name” saves the screen into it. Save as preset asks for a name in a popover.
-A chip's menu renames it in place (`NameInput` from `shelves`), moves it left or right (`afterOnMove`), or deletes it
+A chip's menu renames it in place (`NameInput` from `shelves`), moves it left or right, up or down in the list (`afterOnMove`), or deletes it
 after a dialog.
 
 `SessionScreen` shows the first card without an answer (`currentCardOf` in `core/deck.ts`), so a session opened again

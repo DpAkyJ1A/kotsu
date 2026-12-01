@@ -90,6 +90,7 @@ export function PresetChip({
       <PresetMenu
         name={preset.name}
         moves={moves}
+        orientation="horizontal"
         className="mr-0.5 size-7 rounded-full text-current opacity-60 group-hover/preset:opacity-100 group-has-focus-visible/preset:opacity-100 group-has-data-[state=open]/preset:opacity-100"
         onRename={startRenaming}
         onMove={onMove}

@@ -93,16 +93,20 @@ test('starts a session from a doc and its shelf, with the options picked', async
   await expect(startButtonOf(page)).toBeDisabled();
 
   await page.getByRole('button', { name: 'Add Kitchen' }).click();
-  const kitchen = page.getByRole('group', { name: 'Cards from Kitchen' });
-  await expect(kitchen.getByRole('status')).toHaveText('10');
+  const kitchen = page.getByRole('spinbutton', { name: 'Cards from Kitchen' });
+  await expect(kitchen).toHaveValue('10');
   const more = page.getByRole('button', { name: 'More cards from Kitchen' });
   await expect(more).toBeFocused();
   await more.click();
-  await expect(kitchen.getByRole('status')).toHaveText('11');
+  await expect(kitchen).toHaveValue('11');
   await page.getByRole('button', { name: 'Add Spanish' }).click();
-  await expect(page.getByText('15 cards', { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Session' })
+      .getByText('15 cards', { exact: true }),
+  ).toBeVisible();
 
-  await page.getByRole('switch', { name: 'Mix sets together' }).click();
+  await page.getByRole('switch', { name: 'Mix sets' }).click();
   await startButtonOf(page).click();
 
   await expect(page).toHaveURL(SESSION_URL);
@@ -113,12 +117,28 @@ test('starts a session from a doc and its shelf, with the options picked', async
   await page.getByRole('link', { name: 'Exit' }).click();
   await expect(page).toHaveURL('/practice');
   await expect(
-    page.getByRole('switch', { name: 'Mix sets together' }),
+    page.getByRole('switch', { name: 'Mix sets' }),
   ).not.toBeChecked();
-  await expect(
-    page.getByRole('switch', { name: 'Favour weak cards' }),
-  ).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Favour weak' })).toBeChecked();
   await expect(page.getByRole('button', { name: 'Add Kitchen' })).toBeVisible();
+});
+
+test('takes a typed number of cards and starts with the keyboard', async ({
+  page,
+  db,
+  visitor,
+}) => {
+  await seedSpanish(db, visitor.email);
+  await page.goto('/practice');
+
+  await page.getByRole('button', { name: 'Add Kitchen' }).click();
+  const kitchen = page.getByRole('spinbutton', { name: 'Cards from Kitchen' });
+  await kitchen.click();
+  await page.keyboard.type('11');
+  await page.keyboard.press('ControlOrMeta+Enter');
+
+  await expect(page).toHaveURL(SESSION_URL);
+  await expect(page.getByText('1 of 11')).toBeVisible();
 });
 
 test('a set of few cards takes them all, and taking the last one off puts back its Add button', async ({
@@ -167,7 +187,7 @@ test('saves the set-up as a preset, loads it back and starts a session from it',
   ).toBeDisabled();
 
   await page.getByRole('button', { name: 'Add Kitchen' }).click();
-  await page.getByRole('switch', { name: 'Mix sets together' }).click();
+  await page.getByRole('switch', { name: 'Favour weak' }).click();
   await saveAsPreset(page, 'Daily mix');
   await expect(chipOf(page, 'Daily mix')).toHaveAttribute(
     'aria-pressed',
@@ -175,7 +195,7 @@ test('saves the set-up as a preset, loads it back and starts a session from it',
   );
 
   await page.reload();
-  await page.getByRole('switch', { name: 'Mix sets together' }).click();
+  await page.getByRole('switch', { name: 'Favour weak' }).click();
   await expect(chipOf(page, 'Daily mix')).toHaveAttribute(
     'aria-pressed',
     'false',
@@ -186,10 +206,10 @@ test('saves the set-up as a preset, loads it back and starts a session from it',
     'true',
   );
   await expect(
-    page.getByRole('group', { name: 'Cards from Kitchen' }).getByRole('status'),
-  ).toHaveText('10');
+    page.getByRole('spinbutton', { name: 'Cards from Kitchen' }),
+  ).toHaveValue('10');
   await expect(
-    page.getByRole('switch', { name: 'Mix sets together' }),
+    page.getByRole('switch', { name: 'Favour weak' }),
   ).not.toBeChecked();
   await startButtonOf(page).click();
 
@@ -236,8 +256,8 @@ test('a loaded preset that was changed offers Update, and keeps the change', asy
   await page.reload();
   await chipOf(page, 'Daily mix').click();
   await expect(
-    page.getByRole('group', { name: 'Cards from Kitchen' }).getByRole('status'),
-  ).toHaveText('11');
+    page.getByRole('spinbutton', { name: 'Cards from Kitchen' }),
+  ).toHaveValue('11');
 });
 
 test('renames, moves and deletes a preset from its menu', async ({
@@ -262,10 +282,10 @@ test('renames, moves and deletes a preset from its menu', async ({
 
   await page.getByRole('button', { name: 'Options for Morning' }).click();
   await expect(
-    page.getByRole('menuitem', { name: 'Move left' }),
+    page.getByRole('menuitem', { name: /^Move (up|left)$/ }),
   ).toBeDisabled();
   const moved = actionAnswered(page);
-  await page.getByRole('menuitem', { name: 'Move right' }).click();
+  await page.getByRole('menuitem', { name: /^Move (down|right)$/ }).click();
   await moved;
   await expect(presets.locator('button[aria-pressed]')).toHaveText([
     'Interview',

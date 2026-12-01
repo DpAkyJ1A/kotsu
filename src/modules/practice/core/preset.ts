@@ -42,7 +42,9 @@ export type PresetRow = Omit<Preset, 'sources'> & {
   } | null;
 };
 
-export type Move = 'left' | 'right';
+export type Move = 'earlier' | 'later';
+
+export const MOVES: readonly Move[] = ['earlier', 'later'];
 
 export function presetsFrom(rows: readonly PresetRow[]): Preset[] {
   const presets = new Map<string, Preset>();
@@ -60,9 +62,9 @@ export function afterOnMove(
   { id, move }: { id: string; move: Move },
 ) {
   const index = presets.findIndex((preset) => preset.id === id);
-  const target = move === 'left' ? index - 1 : index + 1;
+  const target = move === 'earlier' ? index - 1 : index + 1;
   if (index === -1 || target < 0 || target >= presets.length) return null;
-  const after = move === 'left' ? presets[target - 1] : presets[target];
+  const after = move === 'earlier' ? presets[target - 1] : presets[target];
   return { after: after?.id };
 }
 

@@ -1,24 +1,24 @@
 'use client';
 
+import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
-import { v7 as uuidv7 } from 'uuid';
 
 import { Button } from '@/ui/button';
 import { RotateCwIcon } from '@/ui/icons';
 
-import { afterOnMove, type Move, type Preset } from '../core/preset';
+import type { Preset } from '../core/preset';
+import { usePresetActions } from '../hooks/use-preset-actions';
 import type { PresetList } from '../hooks/use-preset-list';
 import { PresetChip } from './preset-chip';
 import { SavePresetPopover } from './save-preset-popover';
-
-const MOVES: readonly Move[] = ['left', 'right'];
 
 type PresetBarProps = {
   list: PresetList;
   draft: Omit<Preset, 'id' | 'name'>;
   active: Preset | undefined;
   changed: Preset | undefined;
+  className?: string;
   onLoad: (preset: Preset) => void;
   onSaved: (id: string) => void;
 };
@@ -28,46 +28,32 @@ export function PresetBar({
   draft,
   active,
   changed,
+  className,
   onLoad,
   onSaved,
 }: PresetBarProps) {
   const t = useTranslations('practice');
-  const hasSets = draft.sources.length > 0;
   const chips = useRef<HTMLUListElement>(null);
-
-  function saveNew(name: string) {
-    const id = uuidv7();
-    list.save({ ...draft, id, name });
-    onSaved(id);
-  }
-
-  function deleteAndFocusNeighbour(id: string) {
-    const index = list.presets.findIndex((preset) => preset.id === id);
-    const buttons = chips.current?.querySelectorAll<HTMLButtonElement>(
-      'button[aria-pressed]',
-    );
-    const neighbour = buttons?.[index + 1] ?? buttons?.[index - 1];
-    list.delete(id);
-    if (neighbour) neighbour.focus();
-    else chips.current?.focus();
-  }
+  const actions = usePresetActions({
+    list,
+    draft,
+    listRef: chips,
+    onSaved,
+  });
 
   return (
     <ul
       ref={chips}
       aria-label={t('presets')}
       tabIndex={-1}
-      className="mb-5 flex flex-wrap gap-2 outline-none"
+      className={cn('mb-5 flex flex-wrap gap-2 outline-none', className)}
     >
       {list.presets.map((preset) => (
         <PresetChip
           key={preset.id}
           preset={preset}
           isActive={preset.id === active?.id}
-          moves={MOVES.filter(
-            (move) =>
-              afterOnMove(list.presets, { id: preset.id, move }) !== null,
-          )}
+          moves={actions.movesOf(preset.id)}
           onLoad={() => {
             onLoad(preset);
           }}
@@ -75,22 +61,21 @@ export function PresetBar({
             list.rename(preset.id, name);
           }}
           onMove={(move) => {
-            const place = afterOnMove(list.presets, { id: preset.id, move });
-            if (place) list.move(preset.id, place.after);
+            actions.move(preset.id, move);
           }}
           onDelete={() => {
-            deleteAndFocusNeighbour(preset.id);
+            actions.deleteAndFocusNeighbour(preset.id);
           }}
         />
       ))}
-      {changed && hasSets && (
+      {changed && actions.hasSets && (
         <li>
           <Button
             variant="ghost"
             size="sm"
             className="rounded-full border"
             onClick={() => {
-              list.save({ ...changed, ...draft });
+              actions.update(changed);
             }}
           >
             <RotateCwIcon />
@@ -99,7 +84,11 @@ export function PresetBar({
         </li>
       )}
       <li>
-        <SavePresetPopover disabled={!hasSets} onSave={saveNew} />
+        <SavePresetPopover
+          disabled={!actions.hasSets}
+          className="rounded-full border border-dashed"
+          onSave={actions.saveNew}
+        />
       </li>
     </ul>
   );

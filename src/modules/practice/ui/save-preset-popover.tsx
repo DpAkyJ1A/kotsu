@@ -1,5 +1,6 @@
 'use client';
 
+import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useId, useState } from 'react';
 
@@ -12,11 +13,13 @@ import { PRESET_NAME_MAX_LENGTH } from '../core/preset';
 
 type SavePresetPopoverProps = {
   disabled: boolean;
+  className?: string;
   onSave: (name: string) => void;
 };
 
 export function SavePresetPopover({
   disabled,
+  className,
   onSave,
 }: SavePresetPopoverProps) {
   const t = useTranslations('practice.savePreset');
@@ -42,7 +45,7 @@ export function SavePresetPopover({
           variant="ghost"
           size="sm"
           disabled={disabled}
-          className="rounded-full border border-dashed font-medium text-muted-foreground"
+          className={cn('font-medium text-muted-foreground', className)}
         >
           <PlusIcon />
           {t('open')}
