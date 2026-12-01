@@ -285,3 +285,23 @@ export const PutsBackATitleTheServerRefused: Story = {
     await waitFor(() => expect(title).toHaveValue('Verbs'));
   },
 };
+
+export const NeverScrollsInsideItself: Story = {
+  globals: { locale: 'ru' },
+  args: { items: [{ ...VERBS, title: 'тест 33' }] },
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole('textbox', { name: 'Название дока' });
+
+    await expect(title.scrollHeight).toBe(title.clientHeight);
+  },
+};
+
+export const NeverScrollsInsideItselfOnAPhone: Story = {
+  ...NeverScrollsInsideItself,
+  globals: { locale: 'ru', viewport: { value: 'mobile2' } },
+  args: {
+    items: [
+      { ...VERBS, title: 'Длинное название, которое не влезает в одну строку' },
+    ],
+  },
+};
