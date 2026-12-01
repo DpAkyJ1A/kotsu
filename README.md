@@ -31,7 +31,13 @@ on the left edge of the window. On a phone or a
 narrow window the sidebar gives way to a tab bar at the bottom (Calendar, Shelves, Practice, Clock, Search), and
 your avatar at the top right of Calendar and Shelves leads to the Settings screen, where each section is a page of
 its own. ⌘K or Ctrl+K, or the search field at the top of the sidebar, opens the command palette: type to filter,
-then jump to a section, open Settings or switch between the light and dark theme. Shelves work too: under the sections
+then jump to a section, open Settings or switch between the light and dark theme. The same typing searches your
+shelves, docs and cards: a shelf or a doc by its name, even with a typo in it; a doc by its text, with the words found
+marked in a short piece of it; a card by its question or answer, which opens the doc at the card. Every word you type
+counts as the start of a word (`irreg pas` finds "irregular verbs in the past"), and other forms of a word are not
+found (`card` finds "cards", `cards` doesn't find "card"). The matching sections and actions come first, the found
+shelves, docs and cards below them. On a phone the Search tab does the same on a page of its own, and the address
+keeps the search, so Back from a doc you opened brings the same results. Shelves work too: under the sections
 the sidebar lists your shelves, and on a phone the Shelves tab does. The + makes one (type a name, Enter), each shelf
 gets its own colour, and its ⋯ menu renames it, recolours it or deletes it, with Undo for five seconds. Drag a shelf to
 reorder (on a phone, press and hold it first; from the keyboard, Tab to its move handle, then Space and the arrows). A

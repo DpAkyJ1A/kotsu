@@ -26,16 +26,18 @@ export function CopyLinkCommand({ editor, onCopy }: CopyLinkCommandProps) {
     selector: (snapshot) => anchorAtTheCaret(snapshot.editor.state),
   });
   if (!anchor) return null;
+  const label = t(copyLinkLabelOf(anchor));
 
   return (
     <CommandGroup heading={t('thisDoc')}>
       <CommandPaletteItem
+        value={label}
         onSelect={() => {
           onCopy(anchor);
         }}
       >
         <Link2Icon />
-        {t(copyLinkLabelOf(anchor))}
+        {label}
       </CommandPaletteItem>
     </CommandGroup>
   );

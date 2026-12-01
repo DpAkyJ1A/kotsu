@@ -18,6 +18,7 @@ import {
 import { DocCeiling } from '@/modules/docs';
 import { onboardingPath } from '@/modules/onboarding';
 import { isOnboarded } from '@/modules/onboarding/loaders';
+import { SearchCommands } from '@/modules/search';
 import {
   COLLAPSED_SHELVES_COOKIE,
   collapsedShelvesFrom,
@@ -93,19 +94,19 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
               </SidebarHeader>
               <CommandPalette isApple={isApple}>
                 <CommandGroup heading={t('goTo')}>
-                  <CommandPaletteLink href="/calendar">
+                  <CommandPaletteLink href="/calendar" value={t('calendar')}>
                     <CalendarIcon />
                     {t('calendar')}
                   </CommandPaletteLink>
-                  <CommandPaletteLink href="/shelves">
+                  <CommandPaletteLink href="/shelves" value={t('shelves')}>
                     <LibraryIcon />
                     {t('shelves')}
                   </CommandPaletteLink>
-                  <CommandPaletteLink href="/practice">
+                  <CommandPaletteLink href="/practice" value={t('practice')}>
                     <GalleryVerticalEndIcon />
                     {t('practice')}
                   </CommandPaletteLink>
-                  <CommandPaletteLink href="/clock">
+                  <CommandPaletteLink href="/clock" value={t('clock')}>
                     <ClockIcon />
                     {t('clock')}
                   </CommandPaletteLink>
@@ -114,6 +115,7 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
                 <CommandGroup heading={t('actions')}>
                   <ToggleThemeCommand />
                 </CommandGroup>
+                <SearchCommands />
               </CommandPalette>
               <SidebarNav>
                 <SidebarLink href="/calendar">

@@ -20,7 +20,11 @@ export function ToggleThemeCommand() {
   }
 
   return (
-    <CommandPaletteItem keywords={[t('themeKeywords')]} onSelect={handleToggle}>
+    <CommandPaletteItem
+      value={t('toggleTheme')}
+      keywords={[t('themeKeywords')]}
+      onSelect={handleToggle}
+    >
       <ContrastIcon />
       {t('toggleTheme')}
     </CommandPaletteItem>

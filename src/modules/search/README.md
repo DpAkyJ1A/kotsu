@@ -3,7 +3,7 @@
 ⌘K and the Search tab: search across shelves, items and cards.
 
 - **Writes:** nothing; it only reads.
-- **Depends on:** `cards` (only live cards are found).
+- **Depends on:** `cards` (only live cards are found), `shelves` (a shelf's dot and address in the results).
 
 `search(ctx, { q })` answers three groups, each ranked, from three queries run side by side: shelves (at most 5), docs
 and sheets (at most 10) and live cards (at most 10).
@@ -17,4 +17,20 @@ and sheets (at most 10) and live cards (at most 10).
 - **Order.** Full-text rank first (a title counts more than the text, a card's question more than its answer), then
   how close the title is to the query.
 - **Snippet.** An item found by its text carries a short piece of it around the match (`ts_headline`), split into
-  parts with the matched words marked (`core/snippet.ts`). An item found by its title alone has no snippet.
+  parts with the matched words marked (`core/snippet.ts`). The text before the first match keeps only its last
+  `MAX_LEAD` characters, from a word start, after a "…": `ts_headline` counts a long link as one word, and a few of
+  them would push the match out of the two lines the results show. An item found by its title alone has no snippet.
+
+## In the app
+
+- **`GET /api/search?q=`** (`routes.ts`) answers `search` for the signed-in person.
+- **`useSearch(query)`** asks it once the typing pauses for 150 ms and cancels the request for an older query. Until the
+  new answer comes it keeps the last results on screen (`searching`), then `ready` or `failed`; an empty query is
+  `idle` and asks nothing.
+- **`FoundResults`** shows the three groups as cmdk options, the snippet with its matched words in `<mark>`, and while
+  nothing is shown a line saying it is searching, found nothing or failed. A shelf opens its page, a doc the doc, a card
+  the doc at the card.
+- **`SearchCommands`** puts them in the ⌘K palette under the sections and actions, reading the query from the palette's
+  field. The palette filters its own commands by their text, and leaves the found results as they came.
+- **`SearchScreen`** is the Search tab: the same results under a field of its own, the query kept in the address
+  (`/search?q=`, replaced as you type), so Back from a doc brings the same search.

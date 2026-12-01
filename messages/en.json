@@ -347,6 +347,18 @@
       "confirm": "Delete"
     }
   },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search shelves, docs and cards",
+    "results": "Search results",
+    "hint": "Find a shelf or a doc by its name, a doc by its text, a card by its question or answer. A typo in a name is fine.",
+    "shelves": "Shelves",
+    "docs": "Docs",
+    "cards": "Cards",
+    "searching": "Searching…",
+    "nothingFound": "Nothing found",
+    "failed": "Couldn't search. Check the connection and try again."
+  },
   "onboarding": {
     "title": "Pick a starting point",
     "templates": {
@@ -366,8 +378,7 @@
     "search": "Search",
     "commandPalette": "Search and commands",
     "searchPlaceholder": "Search or run a command",
-    "results": "Results",
-    "noResults": "No results"
+    "results": "Results"
   },
   "auth": {
     "signInTitle": "Sign in to Kotsu",

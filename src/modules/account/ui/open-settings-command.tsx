@@ -12,6 +12,7 @@ export function OpenSettingsCommand() {
 
   return (
     <CommandPaletteItem
+      value={t('title')}
       onSelect={() => {
         openSettingsDialog('account');
       }}

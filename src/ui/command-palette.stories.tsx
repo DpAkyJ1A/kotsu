@@ -44,21 +44,21 @@ function Shell({ isApple, sidebarState, onAction }: ShellProps) {
           </SidebarHeader>
           <CommandPalette isApple={isApple}>
             <CommandGroup heading="Go to">
-              <CommandPaletteLink href="/calendar">
+              <CommandPaletteLink href="/calendar" value="Calendar">
                 <CalendarIcon />
                 Calendar
               </CommandPaletteLink>
-              <CommandPaletteLink href="/practice">
+              <CommandPaletteLink href="/practice" value="Practice">
                 <GalleryVerticalEndIcon />
                 Practice
               </CommandPaletteLink>
-              <CommandPaletteLink href="/clock">
+              <CommandPaletteLink href="/clock" value="Clock">
                 <ClockIcon />
                 Clock
               </CommandPaletteLink>
             </CommandGroup>
             <CommandGroup heading="Actions">
-              <CommandPaletteItem onSelect={onAction}>
+              <CommandPaletteItem value="Toggle sidebar" onSelect={onAction}>
                 <PanelLeftIcon />
                 Toggle sidebar
               </CommandPaletteItem>
