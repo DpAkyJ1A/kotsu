@@ -103,7 +103,7 @@ test('⌘K finds a doc by a word in its text, marks the word, and opens the doc'
   await expect(found.locator('mark')).toHaveText('stem');
 
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(`/docs/${docId}`);
+  await expect(page).toHaveURL(`/docs/${docId}?q=stem`);
   await expect(paletteOf(page)).toBeHidden();
 });
 
@@ -183,7 +183,7 @@ test('the Search tab finds a doc, and Back from it brings the same results', asy
   await page.getByRole('combobox').fill('past tense');
   await expect(page).toHaveURL('/search?q=past+tense');
   await page.getByRole('option', { name: /Irregular verbs/ }).click();
-  await expect(page).toHaveURL(`/docs/${docId}`);
+  await expect(page).toHaveURL(`/docs/${docId}?q=past+tense`);
 
   await page.goBack();
   await expect(page).toHaveURL('/search?q=past+tense');

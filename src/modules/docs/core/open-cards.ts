@@ -46,6 +46,26 @@ export function isCardOpen(state: EditorState, cardPosition: number) {
   return open !== undefined && openAt(open, cardPosition).length > 0;
 }
 
+export function closedCardsAround(
+  state: EditorState,
+  card: string,
+  position: number,
+) {
+  const $position = state.doc.resolve(position);
+  const closed: number[] = [];
+  for (let depth = $position.depth; depth > 0; depth--) {
+    const cardPosition = $position.before(depth);
+    if (
+      $position.node(depth).type.name === card &&
+      $position.index(depth) === 1 &&
+      !isCardOpen(state, cardPosition)
+    ) {
+      closed.push(cardPosition);
+    }
+  }
+  return closed;
+}
+
 export function toggleCard(tr: Transaction, cardPosition: number) {
   return tr.setMeta(OPEN_CARDS, cardPosition).setMeta('addToHistory', false);
 }

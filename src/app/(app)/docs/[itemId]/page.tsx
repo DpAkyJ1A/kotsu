@@ -5,7 +5,7 @@ import { docPath } from '@/lib/doc-path';
 import { settingsDialogLink } from '@/modules/account';
 import { DocEditor } from '@/modules/docs';
 import { loadDoc } from '@/modules/docs/loaders';
-import { PracticeDocButton } from '@/modules/practice';
+import { PracticeDocButton, PracticeDocMenuItem } from '@/modules/practice';
 import { loadNavigation } from '@/modules/shelves/loaders';
 
 async function placeOf(itemId: string) {
@@ -38,6 +38,7 @@ export default async function DocPage({ params }: PageProps<'/docs/[itemId]'>) {
       place={{ doc: item, shelf }}
       storageHref={settingsDialogLink(docPath(itemId), 'storage')}
       practice={<PracticeDocButton itemId={itemId} color={shelf.color} />}
+      practiceInTheMenu={<PracticeDocMenuItem itemId={itemId} />}
     />
   );
 }

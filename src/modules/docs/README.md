@@ -176,6 +176,28 @@ the page also moves focus inside the bar itself, and a Tab to a toolbar button w
 built here rather than with `@tiptap/extension-table-of-contents`, which writes ids into the doc in transactions (a doc
 would save itself on open), measures `offsetTop` with no reading line and reads the layout on every scroll event.
 
+Find in the doc (`ui/find-bar.tsx`, `hooks/use-find-in-doc.ts`, `core/find-in-doc.ts`) is the doc's own ⌘F. ⌘F or
+Ctrl+F on the doc page (not inside a dialog) opens the find panel instead of the browser's, filled with the selected
+text if there is any and else with the last query; so do «Find in doc» in the doc's ⋯ menu (`DocPageMenu` from
+`shelves`: practice, find, move to a shelf, delete — no rename, the title is edited in place) and in ⌘K under «This doc»
+(`ui/doc-commands.tsx`), the one way on a phone. The panel takes the toolbar's place in the bar while it is open, so the
+bar never grows: in the middle of the row from `@6xl`, as the second row below it, and on a phone (where the toolbar
+isn't drawn) as a row under the header, the bar sticking to the top while the panel is open. It has the field, «2/5»,
+↑ ↓ and ✕; Enter and Shift+Enter go to the next and the previous match, round from the last to the first, Escape and ✕
+close it. The arrows keep the focus in the field, so Enter still steps after a click. A match is what the server
+search finds (`core/find-matches.ts`): every word of the doc that begins with any word of the query, in any case, so
+«собес англ» marks «собеседование» and «английском»; the whole word is marked, as in the search snippet. The marks
+are ProseMirror decorations of the `findInDoc` plugin, so the doc and its saves never see them: every match on the
+yellow marker, the current one on amber. The current match starts at the first one from the caret, stays where it is
+while the query grows, and on an edit the matches are found again and the current one stays at its place (the next
+one, when it was deleted). Stepping onto a match in a folded card's answer opens the card (every folded card around
+it, `closedCardsAround`), and a match outside the window, between the bar and the tab bar, is scrolled to the middle.
+Closing on a computer selects the current match and gives the editor the focus, as a browser does; on a touch screen
+it leaves the focus alone, so no keyboard comes up. A doc opened from search by its text gets `?q=<query>`: the panel
+opens filled, at the first match, with the focus in the field except on a touch screen; typing doesn't touch the
+address, and closing takes `?q=` away (`history.replaceState`), so a reload opens the doc plainly and Back still leads
+to the search.
+
 The formatting toolbar (`ui/doc-toolbar.tsx`) is in the doc bar from the `md` breakpoint up (a phone, with its tab bar,
 has none): headings 1 to 3 | bold, italic, strike, inline code | colour and the last colour (below) | the three lists |
 quote, code block, divider | and last, set apart, the card: a violet button with its label (only the icon while the
@@ -259,8 +281,13 @@ counts the cards in the editor, not in the table (`core/card-counts.ts`), so a n
 drops out at once; it shows only when the doc has cards, and leaves out a status with none. `hooks/use-editor-doc.ts`
 is the editor's current doc for the three readers that redraw on it: the outline, the details popover and the counts.
 The counts come from `hooks/use-doc-card-counts.ts`, which reads the editor through Tiptap's `EditorContext` that
-`DocEditor` provides; `index.ts` gives the hook to `practice` too, whose Practice button the page passes into the doc
-bar (`practice` on `DocEditor`), right of the save status.
+`DocEditor` provides; `index.ts` gives the hook to `practice` too, whose Practice button the page passes in
+(`practice` on `DocEditor`) to stand right of the counts under the title, and whose menu item (`practiceInTheMenu`) leads
+the doc's ⋯ menu, so a doc scrolled far down still starts a session. The button left the doc bar in 1.18c: with the ⋯
+menu, a long save problem («Не сохранено» and the fill bar) and the button, the right third of the one-row bar ran
+into the toolbar. Checked then at 28 widths from 320 to 2560 px, both languages, sidebar open and closed, saved, the
+longest save problem and the find panel open: nothing overlaps, and the closest the status comes to the toolbar is
+14 px (Russian, a 1152 px page).
 
 - **Making one** (`core/make-card.ts`), with the Card button, ⌘⇧Enter or `/card`: the caret's line, or a selection
   inside it, becomes the question, the caret at its end (a line break turns into a space). A selection over several
@@ -285,7 +312,8 @@ with a word beside it when a save failed: «Offline», «Doc full», «Storage f
 shape, so colour is never the only sign; the words for a screen reader stay in the `role="status"` («Saving…»,
 «Saved» are visually hidden). Which mark and whether the doc is filling up is `saveIndicatorOf` (`core/save-indicator.ts`):
 from 80 % of the 500 KB a thin bar beside the mark shows how full the doc is, from 90 % it turns amber and «Doc almost
-full» stands beside it, and over 100 % it is red. Under 80 % there is no bar, or an ordinary doc would show 0.5 % for
+full» is said to a screen reader (on screen it is in the popover only: the bar has no room for the words beside
+the doc's ⋯ menu), and over 100 % it is red. Under 80 % there is no bar, or an ordinary doc would show 0.5 % for
 years. The size is the save's own: the queue measures the body it is about to send (`JSON.stringify`, which it does
 anyway, so not on every key), and a doc opens with the `size_bytes` `getDoc` gives; a newer version from the server
 brings its size along. So while a save waits (offline) or failed, the size is that of the body that wasn't saved, not

@@ -50,7 +50,9 @@ the typed title is kept above that switch, so turning a phone or resizing a wind
 that waits for the server: Enter sends the doc under an id made in the browser, the form stays busy until the answer,
 and then `/docs/[itemId]` opens; so every tile is a doc the server already has, and nothing done to it can arrive
 before its insert. A tile's ⋯ menu renames the doc in place, moves it to the end of another shelf (the shelves are
-listed in the menu itself, so it works the same with a finger and the keyboard) or deletes it; when the doc leaves the
+listed in the menu itself, so it works the same with a finger and the keyboard) or deletes it (the doc page has the
+same menu, `DocPageMenu`, with the page's own items on top — practice and «Find in doc» — and no rename); when the doc
+leaves the
 page, the focus goes to the + tile. A move goes after the last doc the list shows on that shelf: the browser sends
 Server Actions one at a time, so every earlier change has reached the server before it does. A double-click on a
 tile's title renames the doc in place, like a shelf's name; since the tile is a link that leaves the page, a click on

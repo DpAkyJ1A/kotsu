@@ -44,7 +44,8 @@ for the rules: Add takes `FIRST_COUNT` cards or all of a smaller set, a count st
 `MAX_CARDS_PER_SET`), a count under one drops the set, and the total counts no card twice when a doc and its shelf are
 both chosen. Mix and Favour weak live in `localStorage` (`usePracticeOptions`, both on until changed).
 
-`PracticeDocButton` (in the doc bar) and `PracticeShelfButton` (above a shelf's tiles) start a session on all the cards
+`PracticeDocButton` (under the doc's title, by its card counts; `PracticeDocMenuItem` does the same from the doc's ⋯
+menu) and `PracticeShelfButton` (above a shelf's tiles) start a session on all the cards
 of one doc or shelf, up to `MAX_CARDS_PER_SET`, with the Mix and Favour weak last picked on the set-up screen. The doc's
 button counts its `review` and `new` cards live from the editor (`useDocCardCounts` from `docs`), so a card just typed
 counts at once; the session itself takes the saved cards. With every card got it the button says just Practice, and a

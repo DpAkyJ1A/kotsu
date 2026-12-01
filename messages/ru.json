@@ -45,7 +45,8 @@
         "dropped": "Док {title} теперь на месте {position, number} из {count, number} на полке {shelf}.",
         "droppedOnShelf": "Док {title} перенесён в конец полки {shelf}.",
         "cancelled": "Перемещение отменено. Док {title} снова на месте {position, number} из {count, number} на полке {shelf}."
-      }
+      },
+      "find": "Найти в доке"
     },
     "deleteShelf": {
       "title": "Удалить полку {name}?",
@@ -258,6 +259,15 @@
     "ceiling": "В один док помещается до {largest}, примерно 100–350 тысяч символов.",
     "outline": {
       "label": "Оглавление"
+    },
+    "find": {
+      "label": "Найти в доке",
+      "position": "{current, number}/{count, number}",
+      "positionSaid": "Совпадение {current, number} из {count, number}",
+      "nothing": "Нет совпадений",
+      "previous": "Предыдущее совпадение",
+      "next": "Следующее совпадение",
+      "close": "Закрыть поиск"
     },
     "card": {
       "question": "Вопрос",

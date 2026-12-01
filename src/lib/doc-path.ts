@@ -9,6 +9,10 @@ export function docPath(id: string, anchor?: Anchor | null) {
   return `/docs/${id}${anchor ? hashOf(anchor) : ''}` as const;
 }
 
+export function docFindPath(id: string, q: string) {
+  return `/docs/${id}?${new URLSearchParams({ q })}` as const;
+}
+
 export function docLinkIn(path: string) {
   const [, docId, hash] = DOC_PATH.exec(path) ?? [];
   if (!isId(docId)) return null;

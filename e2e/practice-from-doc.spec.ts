@@ -127,6 +127,25 @@ test('a doc practises all its cards, and its button counts the ones not got yet'
   ]);
 });
 
+test('the doc menu practises the doc too, with the same count', async ({
+  page,
+  db,
+  visitor,
+}) => {
+  const { docIds } = await seedSpanish(db, visitor.email, {
+    Kitchen: ['review', 'new', 'got_it'],
+  });
+  await page.goto(`/docs/${docIds.Kitchen ?? ''}`);
+
+  await page
+    .locator('[data-slot=doc-bar]')
+    .getByRole('button', { name: 'Options for Kitchen' })
+    .click();
+  await page.getByRole('menuitem', { name: 'Practice · 2' }).click();
+
+  await expect(page.getByText('1 of 3')).toBeVisible();
+});
+
 test('a doc with every card got shows a plain Practice, and a doc without cards none', async ({
   page,
   db,

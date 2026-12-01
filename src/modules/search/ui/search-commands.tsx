@@ -10,5 +10,5 @@ export function SearchCommands() {
   const found = useSearch(query);
   const openFromPalette = useOpenFromPalette();
 
-  return <FoundResults found={found} onOpen={openFromPalette} />;
+  return <FoundResults found={found} query={query} onOpen={openFromPalette} />;
 }

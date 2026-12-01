@@ -45,7 +45,8 @@
         "dropped": "{title} dropped at position {position, number} of {count, number} on {shelf}.",
         "droppedOnShelf": "{title} moved to the end of {shelf}.",
         "cancelled": "Move cancelled. {title} is back at position {position, number} of {count, number} on {shelf}."
-      }
+      },
+      "find": "Find in doc"
     },
     "deleteShelf": {
       "title": "Delete {name}?",
@@ -258,6 +259,15 @@
     "ceiling": "One doc holds up to {largest}, about 100–350 thousand characters.",
     "outline": {
       "label": "Outline"
+    },
+    "find": {
+      "label": "Find in doc",
+      "position": "{current, number}/{count, number}",
+      "positionSaid": "Match {current, number} of {count, number}",
+      "nothing": "No matches",
+      "previous": "Previous match",
+      "next": "Next match",
+      "close": "Close find"
     },
     "card": {
       "question": "Question",

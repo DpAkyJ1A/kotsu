@@ -5,6 +5,7 @@ export {
 export { shelfPath } from './core/shelf-path';
 export { useDocPlaces } from './hooks/use-doc-places';
 export { DocBreadcrumb } from './ui/doc-breadcrumb';
+export { DocPageMenu } from './ui/doc-page-menu';
 export { DocTitle } from './ui/doc-title';
 export { type Ending, NameInput } from './ui/name-input';
 export { NewDocCommands } from './ui/new-doc-commands';
