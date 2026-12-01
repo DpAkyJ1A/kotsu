@@ -37,10 +37,11 @@ marked in a short piece of it; a card by its question or answer, which opens the
 counts as the start of a word (`irreg pas` finds "irregular verbs in the past"), and other forms of a word are not
 found (`card` finds "cards", `cards` doesn't find "card"). The matching sections and actions come first, the found
 shelves, docs and cards below them. On a phone the Search tab does the same on a page of its own, and the address
-keeps the search, so Back from a doc you opened brings the same results. Shelves work too: under the sections
-the sidebar lists your shelves, and on a phone the Shelves tab does. The + makes one (type a name, Enter), each shelf
-gets its own colour, and its ⋯ menu renames it, recolours it or deletes it, with Undo for five seconds. Drag a shelf to
-reorder (on a phone, press and hold it first; from the keyboard, Tab to its move handle, then Space and the arrows). A
+keeps the search, so Back from a doc you opened brings the same results. Typing a shelf's name in the palette also
+offers "New doc in Spanish…": pick it, type the title and press Enter, and the new doc opens with the cursor in it;
+Esc goes back to the list. Shelves work too: under the sections the sidebar lists your shelves, and on a phone the
+Shelves tab does. The + makes one (type a name, Enter), each shelf gets its own colour, and its ⋯ menu renames it,
+recolours it or deletes it, with Undo for five seconds. Drag a shelf to reorder (on a phone, press and hold it first; from the keyboard, Tab to its move handle, then Space and the arrows). A
 shelf opens its own page with its docs as tiles, each showing the start of its doc as a small page (headings,
 lists, colours, cards as chips) and counting its doc's cards and those to review ("24 cards · 8 to review"). The dashed + tile first in line makes a doc: type its title, Enter, and the doc opens with the caret in its
 text (on a phone, tap the page: the keyboard opens only for a tap). A doc is a

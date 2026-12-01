@@ -22,6 +22,7 @@ import { SearchCommands } from '@/modules/search';
 import {
   COLLAPSED_SHELVES_COOKIE,
   collapsedShelvesFrom,
+  NewDocCommands,
   ShelfNav,
   ShelvesProvider,
   StorageUsage,
@@ -114,6 +115,7 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
                 </CommandGroup>
                 <CommandGroup heading={t('actions')}>
                   <ToggleThemeCommand />
+                  <NewDocCommands />
                 </CommandGroup>
                 <SearchCommands />
               </CommandPalette>

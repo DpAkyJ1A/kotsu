@@ -9,8 +9,10 @@ import {
   createContext,
   type ReactNode,
   use,
+  useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 
 import {
   CommandDialog,
@@ -25,12 +27,18 @@ import { Kbd } from './kbd';
 import { usePageCommandsShown } from './page-commands';
 import { useShortcut } from './use-shortcut';
 
-const ClosePaletteContext = createContext<(() => void) | null>(null);
+type Palette = {
+  close: () => void;
+  openStep: (step: ReactNode) => void;
+  finishStep: () => void;
+};
 
-function useClosePalette() {
-  const close = use(ClosePaletteContext);
-  if (!close) throw new Error('Palette items need a CommandPalette above');
-  return close;
+const PaletteContext = createContext<Palette | null>(null);
+
+function usePalette() {
+  const palette = use(PaletteContext);
+  if (!palette) throw new Error('Palette items need a CommandPalette above');
+  return palette;
 }
 
 type CommandPaletteProps = {
@@ -41,15 +49,38 @@ type CommandPaletteProps = {
 export function CommandPalette({ isApple, children }: CommandPaletteProps) {
   const t = useTranslations('ui');
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<ReactNode>(null);
+  const searchField = useRef<HTMLInputElement>(null);
+  const isStepFinished = useRef(false);
   const pageCommands = usePageCommandsShown();
+
+  function handleOpenChange(isOpen: boolean) {
+    setOpen(isOpen);
+    setStep(null);
+  }
+
+  function leaveTheFocusToTheStep(event: Event) {
+    if (!isStepFinished.current) return;
+    isStepFinished.current = false;
+    event.preventDefault();
+  }
+
+  function backToList(event: KeyboardEvent) {
+    if (!step) return;
+    event.preventDefault();
+    flushSync(() => {
+      setStep(null);
+    });
+    searchField.current?.focus();
+  }
 
   useShortcut('KeyK', (event) => {
     event.preventDefault();
-    setOpen((current) => !current);
+    handleOpenChange(!open);
   });
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen}>
+    <CommandDialog open={open} onOpenChange={handleOpenChange}>
       <CommandDialogTrigger
         data-slot="command-palette-trigger"
         aria-keyshortcuts={isApple ? 'Meta+K' : 'Control+K'}
@@ -61,21 +92,42 @@ export function CommandPalette({ isApple, children }: CommandPaletteProps) {
           {isApple ? '⌘K' : 'Ctrl K'}
         </Kbd>
       </CommandDialogTrigger>
-      <CommandDialogContent title={t('commandPalette')} shouldFilter={false}>
-        <CommandInput placeholder={t('searchPlaceholder')} />
-        <CommandList label={t('results')}>
-          <ClosePaletteContext
-            value={() => {
-              setOpen(false);
-            }}
-          >
+      <PaletteContext
+        value={{
+          close: () => {
+            handleOpenChange(false);
+          },
+          openStep: setStep,
+          finishStep: () => {
+            isStepFinished.current = true;
+            handleOpenChange(false);
+          },
+        }}
+      >
+        <CommandDialogContent
+          title={t('commandPalette')}
+          shouldFilter={false}
+          step={step}
+          onEscapeKeyDown={backToList}
+          onCloseAutoFocus={leaveTheFocusToTheStep}
+        >
+          <CommandInput
+            ref={searchField}
+            placeholder={t('searchPlaceholder')}
+          />
+          <CommandList label={t('results')}>
             {pageCommands}
             {children}
-          </ClosePaletteContext>
-        </CommandList>
-      </CommandDialogContent>
+          </CommandList>
+        </CommandDialogContent>
+      </PaletteContext>
     </CommandDialog>
   );
+}
+
+function useMatchesQuery(text: string, keywords?: string[]) {
+  const search = usePaletteQuery();
+  return !search || defaultFilter(text, search, keywords) > 0;
 }
 
 type CommandPaletteItemProps = Omit<
@@ -91,9 +143,9 @@ export function CommandPaletteItem({
   onSelect,
   ...props
 }: CommandPaletteItemProps) {
-  const close = useClosePalette();
-  const search = usePaletteQuery();
-  if (search && defaultFilter(value, search, props.keywords) === 0) return null;
+  const { close } = usePalette();
+  const isMatch = useMatchesQuery(value, props.keywords);
+  if (!isMatch) return null;
 
   return (
     <CommandItem
@@ -101,6 +153,36 @@ export function CommandPaletteItem({
       onSelect={() => {
         close();
         onSelect();
+      }}
+      {...props}
+    />
+  );
+}
+
+type CommandPaletteStepItemProps = Omit<
+  ComponentProps<typeof CommandItem>,
+  'value' | 'onSelect'
+> & {
+  id: string;
+  text: string;
+  step: ReactNode;
+};
+
+export function CommandPaletteStepItem({
+  id,
+  text,
+  step,
+  ...props
+}: CommandPaletteStepItemProps) {
+  const { openStep } = usePalette();
+  const isMatch = useMatchesQuery(text, props.keywords);
+  if (!isMatch) return null;
+
+  return (
+    <CommandItem
+      value={id}
+      onSelect={() => {
+        openStep(step);
       }}
       {...props}
     />
@@ -138,10 +220,14 @@ export function usePaletteQuery() {
 
 export function useOpenFromPalette() {
   const router = useRouter();
-  const close = useClosePalette();
+  const { close } = usePalette();
 
   return <T extends string>(href: Route<T>) => {
     close();
     router.push(href);
   };
+}
+
+export function useFinishStep() {
+  return usePalette().finishStep;
 }

@@ -21,6 +21,7 @@ export {
   CopyIcon,
   EllipsisIcon,
   ExternalLinkIcon,
+  FilePlusIcon,
   FileTextIcon,
   FingerprintPatternIcon,
   FlameIcon,
