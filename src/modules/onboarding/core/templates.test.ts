@@ -5,6 +5,12 @@ import { templatesIn } from './templates';
 import { PHRASES } from './templates/language/phrases';
 import type { TranslationCards } from './templates/language/translation-doc';
 import { WORDS_A1_1 } from './templates/language/words-a1-1';
+import { WORDS_A1_2 } from './templates/language/words-a1-2';
+import { WORDS_A2_1 } from './templates/language/words-a2-1';
+import { WORDS_A2_2 } from './templates/language/words-a2-2';
+import { WORDS_B1 } from './templates/language/words-b1';
+
+const VOCABULARY = [WORDS_A1_1, WORDS_A1_2, WORDS_A2_1, WORDS_A2_2, WORDS_B1];
 
 function cardsIn(markdown: string) {
   return markdown.split('<details>').length - 1;
@@ -16,8 +22,12 @@ function shapeOf({ shelves }: Template) {
   );
 }
 
-function spanishOf({ sections }: TranslationCards) {
-  return sections.flatMap(({ cards }) => cards.map(([spanish]) => spanish));
+function wordsOf({ sections }: TranslationCards) {
+  return sections.flatMap(({ cards }) => cards);
+}
+
+function spanishOf(...docs: TranslationCards[]) {
+  return docs.flatMap(wordsOf).map(([spanish]) => spanish);
 }
 
 describe('templatesIn', () => {
@@ -45,11 +55,20 @@ describe('templatesIn', () => {
   );
 
   test.for([
-    { doc: 'Words A1 · 1', cards: WORDS_A1_1 },
-    { doc: 'Conversation phrases', cards: PHRASES },
-  ])('no Spanish in $doc is asked twice', ({ cards }) => {
-    const spanish = spanishOf(cards);
+    { docs: 'the Vocabulary shelf', cards: VOCABULARY },
+    { docs: 'Conversation phrases', cards: [PHRASES] },
+  ])('no Spanish in $docs is asked twice', ({ cards }) => {
+    const spanish = spanishOf(...cards);
 
     expect(new Set(spanish).size).toBe(spanish.length);
+  });
+
+  test('every word on the Vocabulary shelf has an English and a Russian answer', () => {
+    const words = VOCABULARY.flatMap(wordsOf);
+
+    for (const [spanish, english, russian] of words) {
+      expect(english.trim(), spanish).not.toBe('');
+      expect(russian.trim(), spanish).not.toBe('');
+    }
   });
 });
