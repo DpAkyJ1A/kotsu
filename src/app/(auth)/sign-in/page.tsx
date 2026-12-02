@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { signInPath } from '@/lib/sign-in-path';
 import {
@@ -8,9 +8,11 @@ import {
   GoogleSignIn,
   SIGN_IN_CANCELLED,
   toNextPath,
+  VisitorLanguageMenu,
 } from '@/modules/account';
 import { hasGoogleSignIn } from '@/server/auth/auth';
 import { findCtx } from '@/server/ctx/get-ctx';
+import { CenteredScreen } from '@/ui/centered-screen';
 
 export default async function SignInPage({
   searchParams,
@@ -23,7 +25,7 @@ export default async function SignInPage({
   const t = await getTranslations('auth');
 
   return (
-    <>
+    <CenteredScreen corner={<VisitorLanguageMenu locale={await getLocale()} />}>
       <header className="grid gap-2">
         <h1 className="text-3xl font-bold">{t('signInTitle')}</h1>
         <p className="text-muted-foreground">{t('signInDescription')}</p>
@@ -47,6 +49,6 @@ export default async function SignInPage({
           {t('privacyPolicy')}
         </Link>
       </footer>
-    </>
+    </CenteredScreen>
   );
 }

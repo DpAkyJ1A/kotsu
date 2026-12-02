@@ -11,9 +11,12 @@ Privacy: `PrivacyPolicy` is the text of the public `/privacy` page, linked under
 contact address and the date it was last updated are constants at the top of the file, the text is in the messages.
 
 Settings: `updateSettings` changes the theme, language, end of day, start of the week and time format of the signed-in
-user, and its action also keeps the theme and the language in cookies for the pages without a user. The menu under
-the name picks the theme and the language; the ⌘K palette's `ToggleThemeCommand` flips the theme. The theme shows at
-once and stays even when saving fails: offline it is saved once the browser is back online, and a refusal from the
+user, and its action also keeps the theme and the language in cookies for the pages without a user. On those pages
+`VisitorLanguageMenu` (sign-in and the code page) writes only the language cookie through `pickVisitorLocaleAction`,
+which a new account then starts with; `AccountLanguageMenu` is the same menu for a signed-in page outside the app shell
+(the passkey offer, onboarding). Both sit in the top corner of `CenteredScreen`. The menu under the name picks the
+theme and the language; the ⌘K palette's `ToggleThemeCommand` flips the theme. The theme shows at once and stays even
+when saving fails: offline it is saved once the browser is back online, and a refusal from the
 server shows a toast. The language can't change offline, as its messages come from the server, so its pick stays as it
 was and a toast says why. Storybook swaps the actions for `__mocks__/actions.ts`.
 

@@ -2,6 +2,10 @@ import { fn } from 'storybook/test';
 
 import type * as actions from '../actions';
 
+export const pickVisitorLocaleAction = fn<
+  typeof actions.pickVisitorLocaleAction
+>(() => Promise.resolve());
+
 export const updateSettingsAction = fn<typeof actions.updateSettingsAction>(
   () =>
     Promise.resolve({

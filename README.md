@@ -11,12 +11,13 @@ Early days. The repository holds the project skeleton, the design tokens (light 
 the basic UI kit (buttons, fields, select, switch, checkbox, segmented control, radio cards, chips, tooltips) with its
 overlays (dialog, drawer, popover, dropdown menu, toasts with Undo) and the ⌘K command palette, shown in
 Storybook (`pnpm storybook`). The interface speaks English and Russian: the browser's language picks one until
-the user does. Signing in works: enter your email, type the 6-digit code from the email (the first code creates
-the account), and private pages open; sessions live in Postgres. Continue with Google does the same in one step, and
+the user does, from the sign-in page on. Signing in works: enter your email, type the 6-digit code from the email
+(the first code creates the account), and private pages open; sessions live in Postgres. Continue with Google does the same in one step, and
 lands in the account of the same email if it was made with a code. On a device with Touch ID, Face ID or a screen
 lock, Kotsu then offers that device a passkey once, and the next sign-in picks it from the email field's
 autofill. A new account first picks a starting point: Learn a language, Study a course, Job search & growth (each
-shows the shelves it makes) or Start blank; the pick also saves the browser's time zone. Signed in, a desktop shell
+shows the shelves it makes) or Start blank, with a language menu in the corner, since a template is written in the
+account's language (Learn a language translates its Spanish into it); the pick also saves the browser's time zone. Signed in, a desktop shell
 opens on the calendar: a sidebar with the menu under your name and the
 Calendar, Practice and Clock sections; Calendar and Clock are still empty pages. The menu switches the theme (light, dark, or Auto to follow
 the system) and the language at once, and saves both to the account, so they follow you to another device; it also

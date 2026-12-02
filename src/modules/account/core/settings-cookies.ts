@@ -1,3 +1,5 @@
+import type { Locale } from 'next-intl';
+
 import { LOCALE_COOKIE } from '@/lib/pick-locale';
 import { THEME_COOKIE } from '@/lib/theme-cookie';
 
@@ -14,6 +16,10 @@ const KEPT_ON_THIS_DEVICE = {
 export function settingsCookies({ theme, locale }: Settings) {
   return [
     { name: THEME_COOKIE, value: theme, ...KEPT_ON_THIS_DEVICE },
-    { name: LOCALE_COOKIE, value: locale, ...KEPT_ON_THIS_DEVICE },
+    localeCookie(locale),
   ];
+}
+
+export function localeCookie(locale: Locale) {
+  return { name: LOCALE_COOKIE, value: locale, ...KEPT_ON_THIS_DEVICE };
 }
