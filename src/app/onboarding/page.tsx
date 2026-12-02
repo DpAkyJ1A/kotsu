@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
-import { toNextPath } from '@/modules/account';
+import { AccountLanguageMenu, toNextPath } from '@/modules/account';
 import { TemplatePicker } from '@/modules/onboarding';
 import {
   isOnboarded,
   loadTemplatePreviews,
 } from '@/modules/onboarding/loaders';
+import { CenteredScreen } from '@/ui/centered-screen';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('onboarding');
@@ -23,11 +24,12 @@ export default async function OnboardingPage({
   const t = await getTranslations('onboarding');
 
   return (
-    <main className="grid min-h-dvh place-items-center p-6">
-      <div className="grid w-full max-w-3xl gap-8">
-        <h1 className="text-3xl font-bold">{t('title')}</h1>
-        <TemplatePicker previews={await loadTemplatePreviews()} />
-      </div>
-    </main>
+    <CenteredScreen
+      corner={<AccountLanguageMenu locale={await getLocale()} />}
+      className="max-w-3xl"
+    >
+      <h1 className="text-3xl font-bold">{t('title')}</h1>
+      <TemplatePicker previews={await loadTemplatePreviews()} />
+    </CenteredScreen>
   );
 }

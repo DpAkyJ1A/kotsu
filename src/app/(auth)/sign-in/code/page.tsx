@@ -1,9 +1,10 @@
 import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { signInPath } from '@/lib/sign-in-path';
-import { CodeForm, toNextPath } from '@/modules/account';
+import { CodeForm, toNextPath, VisitorLanguageMenu } from '@/modules/account';
 import { findCtx } from '@/server/ctx/get-ctx';
+import { CenteredScreen } from '@/ui/centered-screen';
 
 export default async function CodePage({
   searchParams,
@@ -16,7 +17,7 @@ export default async function CodePage({
   const t = await getTranslations('auth');
 
   return (
-    <>
+    <CenteredScreen corner={<VisitorLanguageMenu locale={await getLocale()} />}>
       <header className="grid gap-2">
         <h1 className="text-3xl font-bold">{t('codeTitle')}</h1>
         <p className="text-muted-foreground">
@@ -31,6 +32,6 @@ export default async function CodePage({
         </p>
       </header>
       <CodeForm email={email} next={next} />
-    </>
+    </CenteredScreen>
   );
 }

@@ -7,6 +7,7 @@ export { AccountMenu } from './ui/account-menu';
 export { CodeForm } from './ui/code-form';
 export { EmailForm } from './ui/email-form';
 export { GoogleSignIn } from './ui/google-sign-in';
+export { AccountLanguageMenu, VisitorLanguageMenu } from './ui/language-menu';
 export { OpenSettingsCommand } from './ui/open-settings-command';
 export { PasskeyOffer } from './ui/passkey-offer';
 export { PrivacyPolicy } from './ui/privacy-policy';

@@ -4,7 +4,7 @@ import { pickLocale } from '@/lib/pick-locale';
 import { themeFrom } from '@/lib/theme-cookie';
 
 import type { Settings } from './settings';
-import { settingsCookies } from './settings-cookies';
+import { localeCookie, settingsCookies } from './settings-cookies';
 
 const SETTINGS: Settings = {
   theme: 'system',
@@ -37,5 +37,13 @@ describe('settingsCookies', () => {
         sameSite: 'lax',
       });
     }
+  });
+});
+
+describe('localeCookie', () => {
+  test('is the same cookie the settings write, so a visitor’s pick carries into the new account', () => {
+    expect(localeCookie('ru')).toEqual(
+      settingsCookies(SETTINGS).find((cookie) => cookie.name === 'locale'),
+    );
   });
 });

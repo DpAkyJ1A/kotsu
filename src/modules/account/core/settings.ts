@@ -34,10 +34,12 @@ export const DayEndsAt = z.enum(DAY_END_TIMES);
 
 export type DayEndTime = z.infer<typeof DayEndsAt>;
 
+export const LocaleInput = z.enum(LOCALES);
+
 export const UpdateSettingsInput = z
   .strictObject({
     theme: z.enum(THEMES),
-    locale: z.enum(LOCALES),
+    locale: LocaleInput,
     dayEndsAt: DayEndsAt,
     weekStart: z.enum(WEEK_STARTS),
     timeFormat: z.enum(TIME_FORMATS),

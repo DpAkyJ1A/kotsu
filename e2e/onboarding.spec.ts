@@ -31,6 +31,11 @@ async function pickTemplate(page: Page, template: string) {
   await answered;
 }
 
+async function pickLanguage(page: Page, language: string) {
+  await page.getByRole('button', { name: /^(Language|Язык) / }).click();
+  await page.getByRole('menuitemradio', { name: language }).click();
+}
+
 test.describe('a new account', () => {
   test.use({ onboarded: false });
 
@@ -93,6 +98,64 @@ test.describe('a new account', () => {
     await pickTemplate(page, 'Start blank');
 
     await expect(page).toHaveURL('/practice');
+  });
+});
+
+test.describe('a new account that reads Russian', () => {
+  test.use({ onboarded: false });
+
+  test('switches the language before picking, and the template follows it', async ({
+    page,
+    visitor,
+  }) => {
+    await signInWithCode(page, visitor);
+    await expect(
+      templatesOf(page).getByRole('radio', { name: 'Learn a language' }),
+    ).toBeVisible();
+
+    await pickLanguage(page, 'Русский');
+
+    await expect(
+      page.getByRole('heading', { name: 'С чего начнём?' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Язык Русский' }),
+    ).toBeVisible();
+    await page
+      .getByRole('radiogroup', { name: 'С чего начнём?' })
+      .getByRole('radio', { name: 'Учить язык' })
+      .click();
+    const answered = actionAnswered(page);
+    await page.getByRole('button', { name: 'Продолжить' }).click();
+    await answered;
+
+    await page.goto('/shelves');
+    await page.getByRole('main').getByRole('link', { name: 'Слова' }).click();
+    await page.getByRole('link', { name: 'Слова A1 · 1' }).click();
+    await expect(page.getByText(/^Испанские слова уровня A1/)).toBeVisible();
+  });
+
+  test('keeps the language picked on the sign-in page', async ({
+    page,
+    visitor,
+  }) => {
+    await page.goto('/sign-in');
+    await pickLanguage(page, 'Русский');
+    await expect(
+      page.getByRole('heading', { name: 'Вход в Kotsu' }),
+    ).toBeVisible();
+
+    await page.getByLabel('Почта').fill(visitor.email);
+    await page.getByRole('button', { name: 'Получить код' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Код отправлен' }),
+    ).toBeVisible();
+    await page.getByLabel('Код').fill(await visitor.readCode());
+
+    await expect(page).toHaveURL('/onboarding');
+    await expect(
+      page.getByRole('heading', { name: 'С чего начнём?' }),
+    ).toBeVisible();
   });
 });
 
