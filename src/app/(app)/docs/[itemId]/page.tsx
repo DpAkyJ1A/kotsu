@@ -37,8 +37,10 @@ export default async function DocPage({ params }: PageProps<'/docs/[itemId]'>) {
       title={item.title}
       place={{ doc: item, shelf }}
       storageHref={settingsDialogLink(docPath(itemId), 'storage')}
-      practice={<PracticeDocButton itemId={itemId} color={shelf.color} />}
-      practiceInTheMenu={<PracticeDocMenuItem itemId={itemId} />}
+      practice={
+        <PracticeDocButton key="practice" itemId={itemId} color={shelf.color} />
+      }
+      practiceInTheMenu={<PracticeDocMenuItem key="practice" itemId={itemId} />}
     />
   );
 }
