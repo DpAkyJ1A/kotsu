@@ -258,6 +258,7 @@ describe('saveDoc', () => {
       docOf({ type: 'heading', attrs: { level: 7 }, content: [text('hola')] }),
     ],
     ['a block id that is not a uuid', docOf(paragraph('hola', 'verbs'))],
+    ['text with a NUL character', docOf(paragraph('ho\u0000la'))],
     [
       'a text colour outside the palette',
       docOf({

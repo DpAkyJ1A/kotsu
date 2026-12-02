@@ -163,6 +163,22 @@ describe('createItem', () => {
     expect(await titlesOn(ada, spanish.id)).toHaveLength(1);
   });
 
+  test('refuses a title with a NUL character as VALIDATION and saves nothing', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const spanish = await createShelf(ada, { name: 'Spanish' });
+
+    await expect(
+      createItem(ada, {
+        shelfId: spanish.id,
+        kind: 'doc',
+        title: 'Ver\u0000bs',
+      }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+    expect(await titlesOn(ada, spanish.id)).toEqual([]);
+  });
+
   test("answers NOT_FOUND for a missing shelf or another user's, and creates nothing", async ({
     db,
   }) => {
