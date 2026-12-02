@@ -1,3 +1,5 @@
+import type { PaletteColor } from '@/lib/palette-colors';
+
 import type { PracticeOptions } from './options';
 import type { Preset } from './preset';
 import type { ShelfSet } from './setup';
@@ -7,9 +9,19 @@ export type SetRef = { itemId: string } | { shelfId: string };
 
 export type Selection = readonly Source[];
 
+export type PickedSet = {
+  set: SetRef;
+  name: string;
+  color: PaletteColor;
+  count: number;
+  isOnTop: boolean;
+};
+
 export const FIRST_COUNT = 10;
 
 const SECONDS_PER_CARD = 35;
+
+const SETS_TO_MIX = 2;
 
 export function countIn(selection: Selection, set: SetRef) {
   return selection.find((source) => isSet(source, set))?.count;
@@ -33,10 +45,14 @@ export function withCount(
   selection: Selection,
   { set, count }: { set: SetRef; count: number },
 ): Selection {
-  if (count < 1) return selection.filter((source) => !isSet(source, set));
+  if (count < 1) return withRemoved(selection, set);
   return selection.map((source) =>
     isSet(source, set) ? { ...source, count } : source,
   );
+}
+
+export function withRemoved(selection: Selection, set: SetRef): Selection {
+  return selection.filter((source) => !isSet(source, set));
 }
 
 export function cardsToDraw(
@@ -72,6 +88,60 @@ export function matchesPreset(
   );
 }
 
+export function pickedSets(
+  selection: Selection,
+  shelves: readonly ShelfSet[],
+): PickedSet[] {
+  const pickedShelves = new Set(
+    selection.flatMap((source) =>
+      'shelfId' in source ? [source.shelfId] : [],
+    ),
+  );
+  const rows = selection.flatMap((source) => {
+    const found = setIn(source, shelves);
+    if (!found) return [];
+    const { name, color, shelfId } = found;
+    const isOnTop = 'itemId' in source && pickedShelves.has(shelfId);
+    const set = refOf(source);
+    return [
+      { shelfId, picked: { set, name, color, count: source.count, isOnTop } },
+    ];
+  });
+  const onTopOf = (shelfId: string) =>
+    rows.flatMap((row) =>
+      row.picked.isOnTop && row.shelfId === shelfId ? [row.picked] : [],
+    );
+  return rows.flatMap(({ picked }) => {
+    if (picked.isOnTop) return [];
+    return 'shelfId' in picked.set
+      ? [picked, ...onTopOf(picked.set.shelfId)]
+      : [picked];
+  });
+}
+
+export function canMix(selection: Selection) {
+  return selection.length >= SETS_TO_MIX;
+}
+
+export function countFromText(text: string, most: number) {
+  const count = Number(text.trim());
+  if (!Number.isInteger(count) || count < 1) return undefined;
+  return Math.min(count, most);
+}
+
+const KEYED_STEPS: Partial<Record<string, number>> = {
+  ArrowUp: 1,
+  ArrowDown: -1,
+};
+
+export function keyedCount(key: string, count: number, most: number) {
+  if (key === 'Home') return 1;
+  if (key === 'End') return most;
+  const step = KEYED_STEPS[key];
+  if (step === undefined) return undefined;
+  return Math.min(most, Math.max(1, count + step));
+}
+
 export function minutesFor(cards: number) {
   return Math.max(1, Math.round((cards * SECONDS_PER_CARD) / 60));
 }
@@ -92,14 +162,38 @@ function cardsToDrawFrom(selection: Selection, shelf: ShelfSet) {
 }
 
 function cardsIn(set: SetRef, shelves: readonly ShelfSet[]) {
+  return setIn(set, shelves)?.cards;
+}
+
+function setIn(set: SetRef, shelves: readonly ShelfSet[]) {
   for (const shelf of shelves) {
-    if ('shelfId' in set && shelf.id === set.shelfId) return shelf.counts.cards;
+    if ('shelfId' in set && shelf.id === set.shelfId) {
+      return {
+        name: shelf.name,
+        color: shelf.color,
+        cards: shelf.counts.cards,
+        shelfId: shelf.id,
+      };
+    }
     const doc = shelf.docs.find(
       ({ id }) => 'itemId' in set && id === set.itemId,
     );
-    if (doc) return doc.counts.cards;
+    if (doc) {
+      return {
+        name: doc.title,
+        color: shelf.color,
+        cards: doc.counts.cards,
+        shelfId: shelf.id,
+      };
+    }
   }
   return undefined;
+}
+
+function refOf(source: Source): SetRef {
+  return 'itemId' in source
+    ? { itemId: source.itemId }
+    : { shelfId: source.shelfId };
 }
 
 function isSameSelection(a: Selection, b: Selection) {

@@ -41,18 +41,18 @@ describe('afterOnMove', () => {
   }));
 
   test.each([
-    ['b', 'left', { after: undefined }],
-    ['c', 'left', { after: 'a' }],
-    ['a', 'right', { after: 'b' }],
-    ['b', 'right', { after: 'c' }],
+    ['b', 'earlier', { after: undefined }],
+    ['c', 'earlier', { after: 'a' }],
+    ['a', 'later', { after: 'b' }],
+    ['b', 'later', { after: 'c' }],
   ] as const)('moves %s %s: %o', (id, move, expected) => {
     expect(afterOnMove(presets, { id, move })).toEqual(expected);
   });
 
   test.each([
-    ['a', 'left'],
-    ['c', 'right'],
-    ['gone', 'left'],
+    ['a', 'earlier'],
+    ['c', 'later'],
+    ['gone', 'earlier'],
   ] as const)('has nowhere to move %s %s', (id, move) => {
     expect(afterOnMove(presets, { id, move })).toBe(null);
   });

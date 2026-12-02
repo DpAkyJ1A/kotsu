@@ -14,6 +14,7 @@ sb.mock('../src/lib/auth-client.ts');
 sb.mock('../src/modules/account/actions.ts');
 sb.mock('../src/modules/docs/actions.ts');
 sb.mock('../src/modules/onboarding/actions.ts');
+sb.mock('../src/modules/practice/actions.ts');
 sb.mock('../src/modules/shelves/actions.ts');
 
 const preview: Preview = {

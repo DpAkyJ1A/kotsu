@@ -12,19 +12,33 @@ import {
 } from '@/ui/dropdown-menu';
 import { IconButton } from '@/ui/icon-button';
 import {
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ChevronUpIcon,
   EllipsisIcon,
   PencilIcon,
   Trash2Icon,
 } from '@/ui/icons';
 
-import type { Move } from '../core/preset';
+import { type Move, MOVES } from '../core/preset';
 import { DeletePresetDialog } from './delete-preset-dialog';
+
+const MOVE_ITEMS = {
+  horizontal: {
+    earlier: { Icon: ChevronLeftIcon, label: 'moveLeft' },
+    later: { Icon: ChevronRightIcon, label: 'moveRight' },
+  },
+  vertical: {
+    earlier: { Icon: ChevronUpIcon, label: 'moveUp' },
+    later: { Icon: ChevronDownIcon, label: 'moveDown' },
+  },
+} as const;
 
 type PresetMenuProps = {
   name: string;
   moves: readonly Move[];
+  orientation: keyof typeof MOVE_ITEMS;
   className?: string;
   onRename: () => void;
   onMove: (move: Move) => void;
@@ -34,6 +48,7 @@ type PresetMenuProps = {
 export function PresetMenu({
   name,
   moves,
+  orientation,
   className,
   onRename,
   onMove,
@@ -75,24 +90,21 @@ export function PresetMenu({
             <PencilIcon />
             {t('rename')}
           </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={!moves.includes('left')}
-            onSelect={() => {
-              onMove('left');
-            }}
-          >
-            <ChevronLeftIcon />
-            {t('moveLeft')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            disabled={!moves.includes('right')}
-            onSelect={() => {
-              onMove('right');
-            }}
-          >
-            <ChevronRightIcon />
-            {t('moveRight')}
-          </DropdownMenuItem>
+          {MOVES.map((move) => {
+            const { Icon, label } = MOVE_ITEMS[orientation][move];
+            return (
+              <DropdownMenuItem
+                key={move}
+                disabled={!moves.includes(move)}
+                onSelect={() => {
+                  onMove(move);
+                }}
+              >
+                <Icon />
+                {t(label)}
+              </DropdownMenuItem>
+            );
+          })}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"

@@ -7,6 +7,7 @@ import {
   type SetRef,
   withAdded,
   withCount,
+  withRemoved,
 } from '../core/selection';
 import type { ShelfSet } from '../core/setup';
 
@@ -22,6 +23,9 @@ export function useSelection(shelves: readonly ShelfSet[]) {
     },
     changeCount: (set: SetRef, count: number) => {
       setSelection((current) => withCount(current, { set, count }));
+    },
+    remove: (set: SetRef) => {
+      setSelection((current) => withRemoved(current, set));
     },
     replace: setSelection,
   };

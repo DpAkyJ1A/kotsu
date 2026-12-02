@@ -1,15 +1,20 @@
 import { describe, expect, test } from 'vitest';
 
 import {
+  canMix,
   cardsToDraw,
+  countFromText,
   countIn,
   FIRST_COUNT,
+  keyedCount,
   matchesPreset,
   minutesFor,
   mostCardsFrom,
+  pickedSets,
   selectionOf,
   withAdded,
   withCount,
+  withRemoved,
 } from './selection';
 import type { ShelfSet } from './setup';
 import { MAX_CARDS_PER_SET } from './source';
@@ -106,6 +111,21 @@ describe('withCount', () => {
     );
 
     expect(selection).toEqual([{ itemId: 'same', count: 2 }]);
+  });
+});
+
+describe('withRemoved', () => {
+  test('drops the set and keeps the others in order', () => {
+    const selection = [
+      { ...KITCHEN, count: 3 },
+      { ...SPANISH, count: 5 },
+      { ...TRAVEL, count: 2 },
+    ];
+
+    expect(withRemoved(selection, SPANISH)).toEqual([
+      { ...KITCHEN, count: 3 },
+      { ...TRAVEL, count: 2 },
+    ]);
   });
 });
 
@@ -250,6 +270,122 @@ describe('matchesPreset', () => {
         SHELVES,
       ),
     ).toBe(true);
+  });
+});
+
+describe('pickedSets', () => {
+  test('names each chosen set in the order chosen, with its shelf colour and count', () => {
+    const selection = [
+      { ...INTERVIEW, count: 2 },
+      { ...SPANISH, count: 5 },
+      { ...KITCHEN, count: 7 },
+    ];
+
+    expect(pickedSets(selection, SHELVES)).toEqual([
+      {
+        set: INTERVIEW,
+        name: 'Interview',
+        color: 'teal',
+        count: 2,
+        isOnTop: false,
+      },
+      {
+        set: SPANISH,
+        name: 'Spanish',
+        color: 'violet',
+        count: 5,
+        isOnTop: false,
+      },
+      {
+        set: KITCHEN,
+        name: 'Kitchen',
+        color: 'violet',
+        count: 7,
+        isOnTop: true,
+      },
+    ]);
+  });
+
+  test('puts a doc chosen on top of its shelf right under the shelf', () => {
+    const selection = [
+      { ...KITCHEN, count: 7 },
+      { ...INTERVIEW, count: 2 },
+      { ...TRAVEL, count: 1 },
+      { ...SPANISH, count: 5 },
+    ];
+
+    expect(
+      pickedSets(selection, SHELVES).map(({ name, isOnTop }) => [
+        name,
+        isOnTop,
+      ]),
+    ).toEqual([
+      ['Interview', false],
+      ['Spanish', false],
+      ['Kitchen', true],
+      ['Travel', true],
+    ]);
+  });
+
+  test('keeps a doc on its own when its shelf is not chosen', () => {
+    expect(pickedSets([{ ...KITCHEN, count: 7 }], SHELVES)).toEqual([
+      {
+        set: KITCHEN,
+        name: 'Kitchen',
+        color: 'violet',
+        count: 7,
+        isOnTop: false,
+      },
+    ]);
+  });
+
+  test('leaves out a set that is no longer on the shelves', () => {
+    expect(pickedSets([{ itemId: 'gone', count: 3 }], SHELVES)).toEqual([]);
+  });
+});
+
+describe('canMix', () => {
+  test('needs two sets, as one set has nothing to mix with', () => {
+    expect(canMix([])).toBe(false);
+    expect(canMix([{ ...KITCHEN, count: 3 }])).toBe(false);
+    expect(
+      canMix([
+        { ...KITCHEN, count: 3 },
+        { ...TRAVEL, count: 2 },
+      ]),
+    ).toBe(true);
+  });
+});
+
+describe('countFromText', () => {
+  test('reads a whole number typed in', () => {
+    expect(countFromText(' 12 ', 20)).toBe(12);
+  });
+
+  test('caps the number at the most the set can give', () => {
+    expect(countFromText('35', 20)).toBe(20);
+  });
+
+  test.each(['', '0', '-3', '2.5', 'abc'])('ignores %j', (text) => {
+    expect(countFromText(text, 20)).toBeUndefined();
+  });
+});
+
+describe('keyedCount', () => {
+  test('steps by one with the arrows, within one and the most', () => {
+    expect(keyedCount('ArrowUp', 5, 20)).toBe(6);
+    expect(keyedCount('ArrowDown', 5, 20)).toBe(4);
+    expect(keyedCount('ArrowUp', 20, 20)).toBe(20);
+    expect(keyedCount('ArrowDown', 1, 20)).toBe(1);
+  });
+
+  test('goes to one with Home and to the most with End', () => {
+    expect(keyedCount('Home', 5, 20)).toBe(1);
+    expect(keyedCount('End', 5, 20)).toBe(20);
+  });
+
+  test('leaves other keys alone', () => {
+    expect(keyedCount('a', 5, 20)).toBeUndefined();
   });
 });
 
