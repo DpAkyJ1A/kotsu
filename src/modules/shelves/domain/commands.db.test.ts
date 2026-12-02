@@ -137,6 +137,17 @@ describe('createShelf', () => {
     });
     expect(await listShelves(ada)).toHaveLength(1);
   });
+
+  test('refuses a name with a NUL character as VALIDATION and saves nothing', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+
+    await expect(
+      createShelf(ada, { name: 'Span\u0000ish' }),
+    ).rejects.toMatchObject({ code: 'VALIDATION' });
+    expect(await listShelves(ada)).toEqual([]);
+  });
 });
 
 describe('updateShelf', () => {

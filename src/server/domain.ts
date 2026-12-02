@@ -56,5 +56,16 @@ function parse<Schema extends z.ZodType>(
   if (!parsed.success) {
     throw new AppError('VALIDATION', { cause: parsed.error });
   }
+  if (holdsNul(parsed.data)) throw new AppError('VALIDATION');
   return parsed.data;
+}
+
+const NUL = '\u0000';
+
+function holdsNul(value: unknown): boolean {
+  if (typeof value === 'string') return value.includes(NUL);
+  if (typeof value !== 'object' || value === null) return false;
+  return Object.entries(value).some(
+    ([key, inner]) => holdsNul(key) || holdsNul(inner),
+  );
 }
