@@ -8,7 +8,7 @@ export function escapedText(text: string) {
 }
 
 export function escapedLinkText(text: string) {
-  return escapedText(text).replaceAll(']', '\\]');
+  return escapedText(text).replace(/[\]()]/g, '\\$&');
 }
 
 export function codeSpan(text: string) {

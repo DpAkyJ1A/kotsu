@@ -129,6 +129,17 @@ const SAMPLES: [string, JSONContent][] = [
     ),
   ],
   [
+    'link text that reads as a link once its brackets are unescaped',
+    docOf(
+      paragraph(
+        text('[a]()', link('/docs/0199a6d2-7c4e-7b1a-9f3e-2d5c8b1a4e6f')),
+        'a',
+      ),
+      paragraph(text('see [notes](b)', link('https://example.com'))),
+      paragraph(text('(one) [two] (three)', link('https://example.com'))),
+    ),
+  ],
+  [
     'a link-looking address stays text',
     docOf(paragraph('see https://example.com/a_b*c~d and www.kotsu.app.')),
   ],
