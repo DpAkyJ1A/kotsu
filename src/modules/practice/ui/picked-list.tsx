@@ -42,12 +42,12 @@ export function PickedList({ sets, onRemove, onEmptied }: PickedListProps) {
   const hidden = sets.length - ROWS_SHOWN;
 
   return (
-    <div className="grid gap-1">
+    <div className="grid grid-cols-1 gap-1">
       <ul
         ref={list}
         aria-label={t('picked')}
         className={cn(
-          'grid gap-0.5',
+          'grid grid-cols-1 gap-0.5',
           hidden > 0 && 'max-h-52 overflow-y-auto mask-b-from-80% pb-3',
         )}
       >

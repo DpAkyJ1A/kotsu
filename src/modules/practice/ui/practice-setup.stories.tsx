@@ -170,6 +170,44 @@ export const DocOnTopOfItsShelf: Story = {
   },
 };
 
+const LONG_TITLE = 'Основы грамматики A1–A2 и неправильные глаголы';
+
+export const LongNameInRussian: Story = {
+  globals: { locale: 'ru' },
+  args: {
+    setup: {
+      ...SETUP,
+      shelves: SETUP.shelves.map((shelf) => ({
+        ...shelf,
+        docs: shelf.docs.map((doc) =>
+          doc.title === 'Kitchen' ? { ...doc, title: LONG_TITLE } : doc,
+        ),
+      })),
+    },
+  },
+  decorators: [
+    (Story) => (
+      <div className="flex min-h-screen w-7xl">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: `Добавить ${LONG_TITLE}` }),
+    );
+    const panel = canvas.getByRole('region', { name: 'Сессия' });
+    const remove = within(panel).getByRole('button', {
+      name: `Убрать ${LONG_TITLE}`,
+    });
+    await expect(remove.getBoundingClientRect().right).toBeLessThanOrEqual(
+      panel.getBoundingClientRect().right,
+    );
+  },
+};
+
 export const NarrowInRussian: Story = {
   globals: { locale: 'ru' },
   decorators: [
