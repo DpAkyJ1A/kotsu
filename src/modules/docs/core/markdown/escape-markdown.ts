@@ -1,14 +1,18 @@
 const SPACE_ENTITIES: Record<string, string> = { ' ': '&#32;', '\t': '&#9;' };
 
 export function escapedText(text: string) {
-  return text
-    .replace(/[\\*_`~[]/g, '\\$&')
-    .replace(/&(?=#?\w+;)/g, '\\&')
-    .replace(/<(?=[A-Za-z/!?])/g, '&lt;');
+  return escaped(text, /[\\*_`~[]/g);
 }
 
 export function escapedLinkText(text: string) {
-  return escapedText(text).replace(/[\]()]/g, '\\$&');
+  return escaped(text, /[\\*_`~[\]()]/g);
+}
+
+function escaped(text: string, markdownCharacters: RegExp) {
+  return text
+    .replace(markdownCharacters, '\\$&')
+    .replace(/&(?=#?\w+;)/g, '\\&')
+    .replace(/<(?=[A-Za-z/!?])/g, '&lt;');
 }
 
 export function codeSpan(text: string) {
