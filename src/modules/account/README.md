@@ -33,6 +33,13 @@ phone) and `/settings/[section]` (`SettingsSectionPage`) are plain pages.
 Onboarding: `api.ts` gives other modules `markOnboarded`, which saves the time zone and the time of onboarding once
 and answers whether this call did it.
 
+MCP tokens: `createToken` gives the raw token once (`kotsu_` and 43 base62 characters, 256 random bits) and keeps
+only its SHA-256 hash, so a leaked database lets no one in, and its first 12 characters to tell tokens apart. A token
+can read, or read and write; a person holds up to 20 (`LIMIT` after that), and they don't expire. `listTokens` lists
+the newest first, `revokeToken` deletes one. `verifyToken` takes what a client sends, finds the token by its hash,
+marks it as used now and answers with its owner and scope, or `null` for anything else: a revoked token, a typo, a
+string that isn't a token at all (refused without a query).
+
 - **Writes:** `user_settings` (updates; `src/server` creates the row), `api_token`, `mcp_rate_limit`.
   Better Auth writes its own tables.
 - **Depends on:** no other module.
