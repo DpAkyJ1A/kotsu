@@ -11,10 +11,11 @@ import {
   type ApiToken,
   CreateTokenInput,
   MAX_TOKENS,
-  RevokeTokenInput,
+  RenameTokenInput,
   TOKEN_PREFIX_LENGTH,
   TOKEN_RANDOM_LENGTH,
   TOKEN_START,
+  TokenIdInput,
 } from '../core/api-token';
 import { hashToken } from './token-hash';
 
@@ -47,26 +48,55 @@ export const createToken = command(
     const raw = newRawToken();
     const [token] = await ctx.db
       .insert(apiToken)
-      .values({
-        userId: ctx.userId,
-        name,
-        scope,
-        tokenHash: hashToken(raw),
-        prefix: raw.slice(0, TOKEN_PREFIX_LENGTH),
-      })
+      .values({ userId: ctx.userId, name, scope, ...secretOf(raw) })
       .returning(TOKEN_COLUMNS);
     if (!token) throw new Error('The insert returned no token');
     return { token, raw };
   },
 );
 
-export const revokeToken = command(RevokeTokenInput, async (ctx, { id }) => {
+export const renameToken = command(
+  RenameTokenInput,
+  async (ctx, { id, name }) => {
+    const [token] = await ctx.db
+      .update(apiToken)
+      .set({ name })
+      .where(ownToken(ctx, id))
+      .returning(TOKEN_COLUMNS);
+    if (!token) throw new AppError('NOT_FOUND');
+    return token;
+  },
+);
+
+export const regenerateToken = command(TokenIdInput, async (ctx, { id }) => {
+  const raw = newRawToken();
+  const [token] = await ctx.db
+    .update(apiToken)
+    .set({ ...secretOf(raw), lastUsedAt: null })
+    .where(ownToken(ctx, id))
+    .returning(TOKEN_COLUMNS);
+  if (!token) throw new AppError('NOT_FOUND');
+  return { token, raw };
+});
+
+export const revokeToken = command(TokenIdInput, async (ctx, { id }) => {
   const revoked = await ctx.db
     .delete(apiToken)
-    .where(and(eq(apiToken.id, id), eq(apiToken.userId, ctx.userId)))
+    .where(ownToken(ctx, id))
     .returning({ id: apiToken.id });
   if (revoked.length === 0) throw new AppError('NOT_FOUND');
 });
+
+function ownToken(ctx: Ctx, id: string) {
+  return and(eq(apiToken.id, id), eq(apiToken.userId, ctx.userId));
+}
+
+function secretOf(raw: string) {
+  return {
+    tokenHash: hashToken(raw),
+    prefix: raw.slice(0, TOKEN_PREFIX_LENGTH),
+  };
+}
 
 function newRawToken() {
   return (

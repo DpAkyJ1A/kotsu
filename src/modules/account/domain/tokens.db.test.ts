@@ -8,8 +8,15 @@ import { dbTest as test } from '@/server/db/testing';
 import { AppError } from '@/server/domain';
 
 import { MAX_TOKENS } from '../core/api-token';
-import { signIn } from './testing';
-import { createToken, listTokens, revokeToken } from './tokens';
+import { NOW, signIn } from './testing';
+import {
+  createToken,
+  listTokens,
+  regenerateToken,
+  renameToken,
+  revokeToken,
+} from './tokens';
+import { verifyToken } from './verify-token';
 
 describe('createToken', () => {
   test('gives the raw token once and lists it by name, prefix and scope', async ({
@@ -126,6 +133,92 @@ describe('listTokens', () => {
     const names = (await listTokens(ada)).map(({ name }) => name);
 
     expect(names).toEqual(['Newer', 'Older']);
+  });
+});
+
+describe('renameToken', () => {
+  test('gives the token a new name and keeps the rest', async ({ db }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const { token } = await createToken(ada, { name: 'Cursor', scope: 'read' });
+
+    const renamed = await renameToken(ada, {
+      id: token.id,
+      name: ' Cursor · iMac ',
+    });
+
+    expect(renamed).toEqual({ ...token, name: 'Cursor · iMac' });
+    expect(await listTokens(ada)).toEqual([renamed]);
+  });
+
+  test.for(['', '   ', 'x'.repeat(61)])(
+    'refuses the name %j',
+    async (name, { db }) => {
+      const ada = await signIn(db, 'ada@example.com');
+      const { token } = await createToken(ada, {
+        name: 'Cursor',
+        scope: 'read',
+      });
+
+      await expect(renameToken(ada, { id: token.id, name })).rejects.toEqual(
+        new AppError('VALIDATION'),
+      );
+    },
+  );
+
+  test("answers NOT_FOUND for another user's token and leaves it", async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const bea = await signIn(db, 'bea@example.com');
+    const { token } = await createToken(ada, { name: 'Cursor', scope: 'read' });
+
+    await expect(
+      renameToken(bea, { id: token.id, name: 'Mine now' }),
+    ).rejects.toEqual(new AppError('NOT_FOUND'));
+    expect(await listTokens(ada)).toEqual([token]);
+  });
+});
+
+describe('regenerateToken', () => {
+  test('gives a new raw token with the same name and access, and the old one stops working', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const old = await createToken(ada, { name: 'Cursor', scope: 'read' });
+    await verifyToken({ db, now: NOW }, old.raw);
+
+    const { token, raw } = await regenerateToken(ada, { id: old.token.id });
+
+    expect(raw).toMatch(/^kotsu_[0-9A-Za-z]{43}$/);
+    expect(raw).not.toBe(old.raw);
+    expect(token).toEqual({
+      ...old.token,
+      prefix: raw.slice(0, 12),
+      lastUsedAt: null,
+    });
+    expect(await verifyToken({ db, now: NOW }, old.raw)).toBeNull();
+    expect(await verifyToken({ db, now: NOW }, raw)).toMatchObject({
+      userId: ada.userId,
+      scope: 'read',
+    });
+  });
+
+  test("answers NOT_FOUND for another user's token and leaves it working", async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const bea = await signIn(db, 'bea@example.com');
+    const { token, raw } = await createToken(ada, {
+      name: 'Cursor',
+      scope: 'read',
+    });
+
+    await expect(regenerateToken(bea, { id: token.id })).rejects.toEqual(
+      new AppError('NOT_FOUND'),
+    );
+    expect(await verifyToken({ db, now: NOW }, raw)).toMatchObject({
+      userId: ada.userId,
+    });
   });
 });
 

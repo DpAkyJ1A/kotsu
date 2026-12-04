@@ -9,6 +9,7 @@ import { Button } from '@/ui/button';
 import { FingerprintPatternIcon } from '@/ui/icons';
 
 import { AddPasskey } from './add-passkey';
+import { ListSkeleton } from './list-skeleton';
 import { RemovePasskeyDialog } from './remove-passkey-dialog';
 import { RenamePasskeyDialog } from './rename-passkey-dialog';
 import { SyncedHint } from './synced-hint';
@@ -56,14 +57,7 @@ function PasskeyList() {
       </div>
     );
   }
-  return (
-    <div
-      role="status"
-      className="h-15 animate-pulse rounded-xl bg-muted motion-reduce:animate-none"
-    >
-      <span className="sr-only">{t('loading')}</span>
-    </div>
-  );
+  return <ListSkeleton label={t('loading')} />;
 }
 
 function oldestFirst(a: Passkey, b: Passkey) {

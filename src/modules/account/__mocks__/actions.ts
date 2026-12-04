@@ -27,3 +27,11 @@ export const createTokenAction = fn<typeof actions.createTokenAction>(() =>
 export const revokeTokenAction = fn<typeof actions.revokeTokenAction>(() =>
   Promise.resolve({ ok: true, data: undefined }),
 );
+
+export const renameTokenAction = fn<typeof actions.renameTokenAction>(() =>
+  Promise.resolve({ ok: false, error: { code: 'INTERNAL' } }),
+);
+
+export const regenerateTokenAction = fn<typeof actions.regenerateTokenAction>(
+  () => Promise.resolve({ ok: false, error: { code: 'INTERNAL' } }),
+);
