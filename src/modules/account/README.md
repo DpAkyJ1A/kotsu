@@ -21,7 +21,7 @@ server shows a toast. The language can't change offline, as its messages come fr
 was and a toast says why. Storybook swaps the actions for `__mocks__/actions.ts`.
 
 The Settings window has sections (`SETTINGS_SECTIONS` in `core/settings-sections.ts`): Account (the name, saved through
-Better Auth's `updateUser`), Appearance (the five settings above), Sign-in & passkeys and Storage. Storage shows what
+Better Auth's `updateUser`), Appearance (the five settings above), Sign-in & passkeys, AI assistants (MCP) and Storage. Storage shows what
 the shelves module counts, so the window and the section page take it ready-made from the app (`storage`, a React
 node: `StorageUsage` from `shelves`) and account stays free of other modules; `settingsDialogLink` gives a link that
 opens a section over a page, as the doc's «Storage full» banner does. On a wide screen `SettingsDialog`, mounted by the
@@ -39,6 +39,12 @@ can read, or read and write; a person holds up to 20 (`LIMIT` after that), and t
 the newest first, `revokeToken` deletes one. `verifyToken` takes what a client sends, finds the token by its hash,
 marks it as used now and answers with its owner and scope, or `null` for anything else: a revoked token, a typo, a
 string that isn't a token at all (refused without a query).
+
+The AI assistants section shows the MCP server address (`/api/mcp` on the page's own origin), the tokens and the
+setup for Claude Code and Cursor (`core/mcp-setup.ts`). The window lives in the layout, so the tokens load only when
+the section opens: `useTokens` is a small store that asks `GET /api/tokens` when the first reader mounts and forgets
+the list when the last one leaves, and creating or revoking a token reloads it. «New token» shows the raw token once,
+with the setup filled in; after that only the name and the first 12 characters are left.
 
 - **Writes:** `user_settings` (updates; `src/server` creates the row), `api_token`, `mcp_rate_limit`.
   Better Auth writes its own tables.

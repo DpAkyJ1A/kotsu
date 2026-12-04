@@ -7,6 +7,7 @@ import {
   FingerprintPatternIcon,
   HardDriveIcon,
   PaletteIcon,
+  SparklesIcon,
   UserIcon,
 } from '@/ui/icons';
 
@@ -20,6 +21,7 @@ const SECTION_ICONS = {
   account: UserIcon,
   appearance: PaletteIcon,
   security: FingerprintPatternIcon,
+  assistants: SparklesIcon,
   storage: HardDriveIcon,
 } satisfies Record<SettingsSection, typeof UserIcon>;
 

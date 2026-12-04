@@ -7,7 +7,7 @@ import {
 } from './settings-sections';
 
 describe('settingsSectionFrom', () => {
-  test.each(['account', 'appearance', 'security'] as const)(
+  test.each(['account', 'appearance', 'security', 'assistants'] as const)(
     'knows %s',
     (section) => {
       expect(settingsSectionFrom(section)).toBe(section);

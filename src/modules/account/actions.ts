@@ -11,6 +11,7 @@ import { LocaleInput, type SettingsPatch } from './core/settings';
 import { localeCookie, settingsCookies } from './core/settings-cookies';
 import { toNextPath } from './core/sign-in-paths';
 import { updateSettings } from './domain/commands';
+import { createToken, revokeToken } from './domain/tokens';
 
 export async function answerPasskeyOffer(next: string) {
   (await cookies()).set(PASSKEY_OFFER_COOKIE);
@@ -29,3 +30,7 @@ export const updateSettingsAction = defineAction(
     return settings;
   },
 );
+
+export const createTokenAction = defineAction(createToken);
+
+export const revokeTokenAction = defineAction(revokeToken);

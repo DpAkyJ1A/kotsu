@@ -7,6 +7,7 @@ import {
   FingerprintPatternIcon,
   HardDriveIcon,
   PaletteIcon,
+  SparklesIcon,
 } from '@/ui/icons';
 
 import { type Account, displayName } from '../core/account';
@@ -72,6 +73,16 @@ export function SettingsList({ account, settings }: SettingsListProps) {
           >
             <FingerprintPatternIcon className="text-muted-foreground" />
             <span className="flex-1">{t('sections.security.title')}</span>
+            <ChevronRightIcon className="text-muted-foreground" />
+          </Link>
+        </li>
+        <li>
+          <Link
+            href={settingsPagePath('assistants')}
+            className={cn(ROW_CLASS_NAME, 'h-12')}
+          >
+            <SparklesIcon className="text-muted-foreground" />
+            <span className="flex-1">{t('sections.assistants.title')}</span>
             <ChevronRightIcon className="text-muted-foreground" />
           </Link>
         </li>

@@ -19,3 +19,11 @@ export const updateSettingsAction = fn<typeof actions.updateSettingsAction>(
       },
     }),
 );
+
+export const createTokenAction = fn<typeof actions.createTokenAction>(() =>
+  Promise.resolve({ ok: false, error: { code: 'INTERNAL' } }),
+);
+
+export const revokeTokenAction = fn<typeof actions.revokeTokenAction>(() =>
+  Promise.resolve({ ok: true, data: undefined }),
+);
