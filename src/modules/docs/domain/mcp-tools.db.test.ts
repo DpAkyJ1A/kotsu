@@ -7,6 +7,7 @@ import { createUser } from '@/server/auth/testing';
 import { ctxOf } from '@/server/ctx/testing';
 import type { Db } from '@/server/db/client';
 import { card } from '@/server/db/schema/cards';
+import { item } from '@/server/db/schema/shelves';
 import { dbTest as test } from '@/server/db/testing';
 import { callTool, connectAs } from '@/server/mcp/testing';
 
@@ -147,6 +148,24 @@ describe('create_doc', () => {
     });
   });
 
+  test('a card left open is refused, and no doc is made', async ({ db }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const shelf = await createShelf(ada, { name: 'Spanish' });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+
+    const refused = await callTool(client, 'create_doc', {
+      shelfId: shelf.id,
+      title: 'Words',
+      markdown: '<details>\n<summary>hablo</summary>\n\nI speak\n',
+    });
+
+    expect(refused).toEqual({
+      isError: true,
+      text: expect.stringContaining('A card is left open') as string,
+    });
+    expect(await db.select().from(item)).toEqual([]);
+  });
+
   test("another user's shelf is NOT_FOUND", async ({ db }) => {
     const ada = await signIn(db, 'ada@example.com');
     const bob = await signIn(db, 'bob@example.com');
@@ -206,6 +225,31 @@ describe('append_to_doc and create_cards', () => {
         '</details>',
         '',
       ].join('\n'),
+    );
+  });
+
+  test('append_to_doc refuses a card left open and leaves the doc as it was', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const doc = await createDocFromMarkdown(ada, {
+      shelfId: (await createShelf(ada, { name: 'Spanish' })).id,
+      title: 'Verbs',
+      markdown: '# Verbs\n',
+    });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+
+    const refused = await callTool(client, 'append_to_doc', {
+      id: doc.id,
+      markdown: '<details><summary>hablo</summary>I speak',
+    });
+
+    expect(refused).toEqual({
+      isError: true,
+      text: expect.stringContaining('A card is left open') as string,
+    });
+    expect((await callTool(client, 'read_doc', { id: doc.id })).text).toBe(
+      '# Verbs\n',
     );
   });
 

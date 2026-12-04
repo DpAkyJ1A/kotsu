@@ -249,6 +249,50 @@ describe('markdownToDoc', () => {
     );
   });
 
+  test('a card closes where the last line of its answer ends in </details>', () => {
+    readsAs(
+      '<details><summary>cześć</summary>**hi**\n\n[cheshch]</details>\n\n<details><summary>tak</summary>yes</details>\n',
+      docOf(
+        card(
+          [text('cześć')],
+          paragraph(text('hi', BOLD)),
+          paragraph('[cheshch]'),
+        ),
+        card([text('tak')], paragraph('yes')),
+      ),
+    );
+  });
+
+  test('fifty cards, each closed at the end of its answer, are fifty cards', () => {
+    const fifty = Array.from(
+      { length: 50 },
+      (_, index) =>
+        `<details><summary>word ${String(index)}</summary>**meaning**\n\n[sound]</details>`,
+    ).join('\n\n');
+    const cards = read(fifty).content?.filter(({ type }) => type === 'details');
+    expect(cards).toHaveLength(50);
+  });
+
+  test('a list item ending in </details> closes the card', () => {
+    readsAs(
+      '<details>\n<summary>q</summary>\n\n- a\n- b</details>\n\nafter\n',
+      docOf(
+        card(
+          [text('q')],
+          listOf('bulletList', [paragraph('a')], [paragraph('b')]),
+        ),
+        paragraph('after'),
+      ),
+    );
+  });
+
+  test('a </details> inside a code block stays code and closes nothing', () => {
+    readsAs(
+      '<details>\n<summary>q</summary>\n\n```\n</details>\n```\n\n</details>\n\nafter\n',
+      docOf(card([text('q')], codeBlock('</details>')), paragraph('after')),
+    );
+  });
+
   test('a card that is never closed runs to the end', () => {
     readsAs(
       '<details>\n<summary>q</summary>\n\na\n\nb\n',

@@ -7,12 +7,14 @@ export type CardToken = {
   raw: string;
   question: string;
   answer: MarkdownBlock[];
+  isClosed: boolean;
 };
 
 export type MarkdownBlock = MarkedToken | CardToken;
 
 const OPENING = /^\s*<details(?:\s[^>]*)?>/i;
 const CLOSING = /<\/details\s*>/i;
+const CLOSING_AT_END = /<\/details\s*>\s*$/i;
 const SUMMARY = /<summary(?:\s[^>]*)?>([\s\S]*?)<\/summary\s*>/i;
 
 export function withCards(tokens: MarkedToken[]): MarkdownBlock[] {
@@ -29,15 +31,19 @@ export function withCards(tokens: MarkedToken[]): MarkdownBlock[] {
     const { question, inside } = questionOf(token.raw);
     if (CLOSING.test(inside)) {
       const [answer = '', after = ''] = splitAtClosing(inside);
-      blocks.push(card(question, lexBlocks(answer), token.raw));
+      blocks.push(card(question, lexBlocks(answer), token.raw, true));
       blocks.push(...withCards(lexBlocks(after)));
       continue;
     }
     const end = closingIndex(tokens, index);
     const closing = tokens[end];
-    const answer = [...lexBlocks(inside), ...tokens.slice(index, end)];
-    blocks.push(card(question, answer, closing?.raw ?? ''));
-    const [, after = ''] = splitAtClosing(closing?.raw ?? '');
+    const [lastOfAnswer = '', after = ''] = splitAtClosing(closing?.raw ?? '');
+    const answer = [
+      ...lexBlocks(inside),
+      ...tokens.slice(index, end),
+      ...lexBlocks(lastOfAnswer),
+    ];
+    blocks.push(card(question, answer, closing?.raw ?? '', Boolean(closing)));
     blocks.push(...withCards(lexBlocks(after)));
     index = end + 1;
   }
@@ -49,7 +55,8 @@ function isOpening(token: MarkedToken) {
 }
 
 function isClosing(token: MarkedToken) {
-  return token.type === 'html' && CLOSING.test(token.raw);
+  if (token.type === 'html') return CLOSING.test(token.raw);
+  return token.type !== 'code' && CLOSING_AT_END.test(token.raw);
 }
 
 function questionOf(raw: string) {
@@ -83,6 +90,20 @@ function closingIndex(tokens: MarkedToken[], from: number) {
   return tokens.length;
 }
 
-function card(question: string, answer: MarkedToken[], raw: string): CardToken {
-  return { type: 'card', raw, question, answer: withCards(answer) };
+function card(
+  question: string,
+  answer: MarkedToken[],
+  raw: string,
+  isClosed: boolean,
+): CardToken {
+  return { type: 'card', raw, question, answer: withCards(answer), isClosed };
+}
+
+export function hasOpenCard(markdown: string) {
+  return withCards(lexBlocks(markdown)).some(isOrHoldsOpenCard);
+}
+
+function isOrHoldsOpenCard(block: MarkdownBlock): boolean {
+  if (block.type !== 'card') return false;
+  return !block.isClosed || block.answer.some(isOrHoldsOpenCard);
 }
