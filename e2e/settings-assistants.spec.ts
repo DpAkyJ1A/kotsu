@@ -14,6 +14,12 @@ const RAW_TOKEN = /^kotsu_[0-9A-Za-z]{43}$/;
 
 test.use({ locale: 'en-US', colorScheme: 'light' });
 
+test.skip(
+  ({ browserName, baseURL }) =>
+    browserName === 'webkit' && baseURL?.startsWith('http://') === true,
+  'WebKit drops the Secure session cookie on plain http, as the local and CI servers are',
+);
+
 test.beforeEach(async ({ page, visitor }) => {
   await signInWithCode(page, visitor);
   await expect(page).toHaveURL('/calendar');
