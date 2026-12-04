@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 
 import { Button } from '@/ui/button';
 import {
@@ -12,40 +12,35 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from '@/ui/dialog';
-import { IconButton } from '@/ui/icon-button';
-import { Trash2Icon } from '@/ui/icons';
 
-import type { ApiToken } from '../core/api-token';
 import { useRevokeToken } from '../hooks/use-revoke-token';
+import type { TokenDialogProps } from './token-dialog-props';
 
-type RevokeTokenDialogProps = { token: Pick<ApiToken, 'id' | 'name'> };
-
-export function RevokeTokenDialog({ token }: RevokeTokenDialogProps) {
+export function RevokeTokenDialog({
+  token,
+  isOpen,
+  onClose,
+  onCloseAutoFocus,
+}: TokenDialogProps) {
   const t = useTranslations('settings');
-  const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const revokeToken = useRevokeToken();
 
   function handleRevoke() {
     startTransition(async () => {
-      if (await revokeToken(token.id)) setIsOpen(false);
+      if (await revokeToken(token.id)) onClose();
     });
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <IconButton
-          label={t('assistants.revoke', { name: token.name })}
-          size="sm"
-          className="shrink-0 text-muted-foreground hover:text-destructive"
-        >
-          <Trash2Icon />
-        </IconButton>
-      </DialogTrigger>
-      <DialogContent>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>
             {t('assistants.revokeTitle', { name: token.name })}

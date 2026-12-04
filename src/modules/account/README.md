@@ -36,7 +36,9 @@ and answers whether this call did it.
 MCP tokens: `createToken` gives the raw token once (`kotsu_` and 43 base62 characters, 256 random bits) and keeps
 only its SHA-256 hash, so a leaked database lets no one in, and its first 12 characters to tell tokens apart. A token
 can read, or read and write; a person holds up to 20 (`LIMIT` after that), and they don't expire. `listTokens` lists
-the newest first, `revokeToken` deletes one. `verifyToken` takes what a client sends, finds the token by its hash,
+the newest first, `renameToken` changes the name, `regenerateToken` swaps the secret for a new one shown once (same
+name and access; the old one stops working at once, and «last used» starts over), `revokeToken` deletes one. Access
+can't change on a live token. `verifyToken` takes what a client sends, finds the token by its hash,
 marks it as used now and answers with its owner and scope, or `null` for anything else: a revoked token, a typo, a
 string that isn't a token at all (refused without a query).
 
@@ -44,7 +46,13 @@ The AI assistants section shows the MCP server address (`/api/mcp` on the page's
 setup for Claude Code and Cursor (`core/mcp-setup.ts`). The window lives in the layout, so the tokens load only when
 the section opens: `useTokens` is a small store that asks `GET /api/tokens` when the first reader mounts and forgets
 the list when the last one leaves, and creating or revoking a token reloads it. «New token» shows the raw token once,
-with the setup filled in; after that only the name and the first 12 characters are left.
+with the setup filled in, under an amber warning that it won't be seen again; after that only the name and the first
+12 characters are left. A row shows a tile for the access (a violet pencil for read and write, a grey eye for read only), the name (cut with
+an ellipsis when long, whole on hover) with the six random characters of the prefix next to it (`tokenTag`: `kotsu_` is
+the same for all), and below them when the token was last used (a green dot for the last week, grey for older, a ring
+for never, `core/token-activity.ts`) and the access in words, on one line where there is room; its ⋯ menu starts with when it was made and renames, regenerates (a confirmation, then the new token as after creating one) or revokes it. A copy
+button says Copied (or Couldn't copy) on itself for two seconds instead of a toast; in a narrow field (a phone) it is an icon only. While the tokens or the passkeys
+load, two skeleton rows stand in for them (`ListSkeleton`).
 
 - **Writes:** `user_settings` (updates; `src/server` creates the row), `api_token`, `mcp_rate_limit`.
   Better Auth writes its own tables.

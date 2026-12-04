@@ -1,16 +1,40 @@
-import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
 
-import { toast } from '@/ui/toast';
+export type CopyState = 'idle' | 'copied' | 'failed';
+
+const SHOWS_THE_RESULT_FOR_MS = 2000;
 
 export function useCopyText() {
-  const t = useTranslations('settings.assistants');
+  const [state, setState] = useState<CopyState>('idle');
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  return (text: string) => {
+  useEffect(
+    () => () => {
+      clearTimeout(resetTimer.current);
+    },
+    [],
+  );
+
+  function show(result: CopyState) {
+    setState(result);
+    clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => {
+      setState('idle');
+    }, SHOWS_THE_RESULT_FOR_MS);
+  }
+
+  function copy(text: string) {
     void Promise.resolve()
       .then(() => navigator.clipboard.writeText(text))
       .then(
-        () => toast(t('copied')),
-        () => toast.error(t('copyFailed')),
+        () => {
+          show('copied');
+        },
+        () => {
+          show('failed');
+        },
       );
-  };
+  }
+
+  return { state, copy };
 }

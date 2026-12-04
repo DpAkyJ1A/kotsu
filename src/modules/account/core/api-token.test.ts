@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { looksLikeToken } from './api-token';
+import { looksLikeToken, tokenTag } from './api-token';
 
 const RANDOM_PART = 'aZ09'.repeat(10) + 'xyz';
 
@@ -18,5 +18,11 @@ describe('looksLikeToken', () => {
     ['the bearer word', `Bearer kotsu_${RANDOM_PART}`],
   ])('refuses %s', (_, raw) => {
     expect(looksLikeToken(raw)).toBe(false);
+  });
+});
+
+describe('tokenTag', () => {
+  test('keeps the random part of the prefix, without the kotsu_ every token starts with', () => {
+    expect(tokenTag('kotsu_no0PxY')).toBe('no0PxY…');
   });
 });

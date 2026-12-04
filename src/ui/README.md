@@ -36,6 +36,9 @@ of them picked (Radix's toggle group, one value): the arrows, Home and End move 
 click picks, a screen reader hears "Red, radio button, checked"; a swatch draws only the ring of the picked one and its
 own focus outline, and its look comes from what it holds.
 
+`Skeleton` is a grey block that pulses (still with reduced motion) where content is still loading; a list draws
+rows of them in the shape of its own rows.
+
 `WorkInProgress` holds the place of a section that is still being built: a meadow where the bee (`KotsuBee`) works,
 then a title, a sentence and the list of what the section will hold, all passed in by the page. The scene is one SVG
 moved by CSS alone (`work-in-progress.css`, imported from `globals.css`): in a 10 s loop the bee sits on each of the

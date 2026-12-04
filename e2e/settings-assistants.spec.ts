@@ -42,6 +42,14 @@ function sha256(raw: string) {
   return createHash('sha256').update(raw).digest();
 }
 
+async function pickAction(page: Page, token: string, action: string) {
+  await page
+    .getByRole('region', { name: 'Tokens' })
+    .getByRole('button', { name: `Actions for ${token}` })
+    .click();
+  await page.getByRole('menuitem', { name: new RegExp(`^${action}`) }).click();
+}
+
 async function createToken(page: Page, name: string, scope?: string) {
   await page.getByRole('button', { name: 'New token' }).click();
   const form = page.getByRole('dialog', { name: 'New token' });
@@ -93,14 +101,16 @@ test.describe('on a wide screen', () => {
       created.getByRole('figure', { name: /^Cursor/ }),
     ).toContainText(`"Authorization": "Bearer ${raw}"`);
     await created.getByRole('button', { name: 'Copy Token' }).click();
-    await expect(page.getByText('Copied.')).toBeVisible();
+    await expect(
+      created.getByRole('button', { name: 'Copied Token' }),
+    ).toBeVisible();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(raw);
     await created.getByRole('button', { name: 'Done' }).click();
     await expect(created).toBeHidden();
 
     await expect(tokens.getByRole('listitem')).toHaveText(
       new RegExp(
-        `^Claude Code · MacBook${raw.slice(0, 12)}… · Read & writeCreated \\w{3} \\d{1,2}, \\d{4} · Never used$`,
+        `^Claude Code · MacBook${raw.slice(6, 12)}…Never usedRead & write$`,
       ),
     );
     await expect(dialog.getByText(raw)).toHaveCount(0);
@@ -113,9 +123,7 @@ test.describe('on a wide screen', () => {
       },
     ]);
 
-    await tokens
-      .getByRole('button', { name: 'Revoke Claude Code · MacBook' })
-      .click();
+    await pickAction(page, 'Claude Code · MacBook', 'Revoke');
     await page
       .getByRole('dialog', { name: 'Revoke “Claude Code · MacBook”?' })
       .getByRole('button', { name: 'Revoke' })
@@ -123,6 +131,61 @@ test.describe('on a wide screen', () => {
 
     await expect(tokens.getByText(/^No tokens yet/)).toBeVisible();
     expect(await tokensOf(db, visitor.email)).toEqual([]);
+  });
+});
+
+test.describe('a token made earlier', () => {
+  test.skip(
+    ({ isMobile }) => isMobile,
+    'The phone test below covers the menu on a page',
+  );
+
+  test('is renamed, and regenerated into a new secret shown once that replaces the old one', async ({
+    page,
+    visitor,
+    db,
+  }) => {
+    await page.goto('/calendar?settings=assistants');
+    const { created, raw: oldRaw } = await createToken(page, 'Cursor');
+    await created.getByRole('button', { name: 'Done' }).click();
+    const tokens = page.getByRole('region', { name: 'Tokens' });
+
+    await pickAction(page, 'Cursor', 'Rename');
+    const rename = page.getByRole('dialog', { name: 'Rename token' });
+    await rename.getByLabel('Name').fill('Cursor · iMac');
+    await rename.getByRole('button', { name: 'Save' }).click();
+    await expect(rename).toBeHidden();
+    await expect(tokens.getByRole('listitem')).toContainText('Cursor · iMac');
+
+    await pickAction(page, 'Cursor · iMac', 'Regenerate');
+    await page
+      .getByRole('dialog', { name: 'Regenerate “Cursor · iMac”?' })
+      .getByRole('button', { name: 'Regenerate' })
+      .click();
+    const regenerated = page.getByRole('dialog', { name: 'Token regenerated' });
+    const newRaw =
+      (await regenerated
+        .getByRole('figure', { name: 'Token' })
+        .locator('pre')
+        .textContent()) ?? '';
+
+    expect(newRaw).toMatch(RAW_TOKEN);
+    expect(newRaw).not.toBe(oldRaw);
+    await expect(
+      regenerated.getByText("Copy it now. You won't see it again."),
+    ).toBeVisible();
+    await regenerated.getByRole('button', { name: 'Done' }).click();
+    await expect(tokens.getByRole('listitem')).toContainText(
+      `${newRaw.slice(6, 12)}…`,
+    );
+    expect(await tokensOf(db, visitor.email)).toEqual([
+      {
+        name: 'Cursor · iMac',
+        scope: 'read_write',
+        prefix: newRaw.slice(0, 12),
+        tokenHash: sha256(newRaw),
+      },
+    ]);
   });
 });
 
@@ -150,7 +213,7 @@ test.describe('on a phone', () => {
       { name: 'Cursor', scope: 'read' },
     ]);
 
-    await tokens.getByRole('button', { name: 'Revoke Cursor' }).click();
+    await pickAction(page, 'Cursor', 'Revoke');
     await page
       .getByRole('dialog', { name: 'Revoke “Cursor”?' })
       .getByRole('button', { name: 'Revoke' })

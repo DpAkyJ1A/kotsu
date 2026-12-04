@@ -1,9 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, mocked, screen, spyOn, waitFor } from 'storybook/test';
+import { expect, mocked, screen, spyOn, waitFor, within } from 'storybook/test';
 
 import { toast, Toaster } from '@/ui/toast';
 
-import { createTokenAction, revokeTokenAction } from '../actions';
+import {
+  createTokenAction,
+  regenerateTokenAction,
+  renameTokenAction,
+  revokeTokenAction,
+} from '../actions';
 import type { ApiToken } from '../core/api-token';
 import { AssistantsSettings } from './assistants-settings';
 
@@ -80,15 +85,38 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   play: async ({ canvas }) => {
     const rows = await canvas.findAllByRole('listitem');
-    await expect(rows[0]).toHaveTextContent(
-      'Cursorkotsu_Ab3dEf… · Read onlyCreated Dec 1, 2026 · Never used',
-    );
+    await expect(rows[0]).toHaveTextContent('CursorAb3dEf…Never usedRead only');
     await expect(rows[1]).toHaveTextContent(
-      'Claude Code · MacBookkotsu_7Hq2bX… · Read & writeCreated Nov 28, 2026 · Last used 2 hours ago',
+      'Claude Code · MacBook7Hq2bX…Last used 2 hours agoRead & write',
     );
     await expect(
       canvas.getByRole('figure', { name: 'Server URL' }),
     ).toHaveTextContent(`${window.location.origin}/api/mcp`);
+  },
+};
+
+export const AVeryLongName: Story = {
+  beforeEach: () => {
+    answers = [
+      listing([
+        {
+          ...CLAUDE_CODE,
+          name: 'Claude Code · the work MacBook Pro in the office on the 3rd',
+        },
+        CURSOR,
+      ]),
+    ];
+  },
+  play: async ({ canvas }) => {
+    const [row] = await canvas.findAllByRole('listitem');
+
+    await expect(row).toHaveTextContent('7Hq2bX…');
+    await expect(
+      canvas.getByText(/^Claude Code · the work MacBook Pro/),
+    ).toHaveAttribute(
+      'title',
+      'Claude Code · the work MacBook Pro in the office on the 3rd',
+    );
   },
 };
 
@@ -217,14 +245,42 @@ export const SaysWhenThereAreTooManyTokens: Story = {
   },
 };
 
+async function pickAction(
+  canvas: Parameters<NonNullable<Story['play']>>[0]['canvas'],
+  userEvent: Parameters<NonNullable<Story['play']>>[0]['userEvent'],
+  token: string,
+  action: string,
+) {
+  await userEvent.click(
+    await canvas.findByRole('button', { name: `Actions for ${token}` }),
+  );
+  await userEvent.click(
+    await screen.findByRole('menuitem', { name: new RegExp(`^${action}`) }),
+  );
+}
+
+export const TheMenuSaysWhenTheTokenWasMade: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Actions for Cursor' }),
+    );
+
+    const menu = await screen.findByRole('menu', {
+      name: 'Actions for Cursor',
+    });
+    await expect(menu).toHaveTextContent(/^Created Dec 1, 2026Rename/);
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(menu).not.toBeInTheDocument());
+  },
+};
+
 export const RevokesAToken: Story = {
   beforeEach: () => {
     answers = [listing([CURSOR, CLAUDE_CODE]), listing([CLAUDE_CODE])];
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(
-      await canvas.findByRole('button', { name: 'Revoke Cursor' }),
-    );
+    await pickAction(canvas, userEvent, 'Cursor', 'Revoke');
     const confirm = await screen.findByRole('dialog', {
       name: 'Revoke “Cursor”?',
     });
@@ -233,5 +289,83 @@ export const RevokesAToken: Story = {
     await expect(revokeTokenAction).toHaveBeenCalledWith({ id: CURSOR.id });
     await waitFor(() => expect(confirm).not.toBeInTheDocument());
     await expect(await canvas.findAllByRole('listitem')).toHaveLength(1);
+  },
+};
+
+export const RenamesAToken: Story = {
+  beforeEach: () => {
+    answers = [
+      listing([CURSOR]),
+      listing([{ ...CURSOR, name: 'Cursor · iMac' }]),
+    ];
+    mocked(renameTokenAction).mockResolvedValue({
+      ok: true,
+      data: { ...CURSOR, name: 'Cursor · iMac' },
+    });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await pickAction(canvas, userEvent, 'Cursor', 'Rename');
+    const name = await screen.findByLabelText('Name');
+    await expect(name).toHaveValue('Cursor');
+    await userEvent.clear(name);
+    await userEvent.type(name, 'Cursor · iMac');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await expect(renameTokenAction).toHaveBeenCalledWith({
+      id: CURSOR.id,
+      name: 'Cursor · iMac',
+    });
+    await expect(await canvas.findByText('Cursor · iMac')).toBeVisible();
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', { name: 'Actions for Cursor · iMac' }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
+export const RegeneratesAToken: Story = {
+  beforeEach: () => {
+    mocked(regenerateTokenAction).mockResolvedValue({
+      ok: true,
+      data: { token: CURSOR, raw: RAW },
+    });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await pickAction(canvas, userEvent, 'Cursor', 'Regenerate');
+    await screen.findByRole('dialog', { name: 'Regenerate “Cursor”?' });
+    await userEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
+
+    await expect(regenerateTokenAction).toHaveBeenCalledWith({
+      id: CURSOR.id,
+    });
+    await screen.findByRole('dialog', { name: 'Token regenerated' });
+    await expect(
+      screen.getByRole('figure', { name: 'Token' }),
+    ).toHaveTextContent(RAW);
+    await expect(
+      screen.getByText("Copy it now. You won't see it again."),
+    ).toBeVisible();
+  },
+};
+
+export const ShowsCopiedOnTheButton: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const written = spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const serverUrl = await canvas.findByRole('figure', { name: 'Server URL' });
+    const copy = within(serverUrl).getByRole('button', {
+      name: 'Copy Server URL',
+    });
+
+    await userEvent.click(copy);
+
+    await expect(copy).toHaveAccessibleName('Copied Server URL');
+    await expect(written).toHaveBeenCalledWith(
+      `${window.location.origin}/api/mcp`,
+    );
+    await waitFor(() => expect(copy).toHaveAccessibleName('Copy Server URL'), {
+      timeout: 3000,
+    });
+    written.mockRestore();
   },
 };

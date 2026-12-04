@@ -12,12 +12,19 @@ const RAW_TOKEN = new RegExp(
   `^${TOKEN_START}[0-9A-Za-z]{${String(TOKEN_RANDOM_LENGTH)}}$`,
 );
 
+const TokenName = z.string().trim().min(1).max(TOKEN_NAME_MAX_LENGTH);
+
 export const CreateTokenInput = z.strictObject({
-  name: z.string().trim().min(1).max(TOKEN_NAME_MAX_LENGTH),
+  name: TokenName,
   scope: z.enum(TOKEN_SCOPES),
 });
 
-export const RevokeTokenInput = z.strictObject({ id: z.uuid() });
+export const RenameTokenInput = z.strictObject({
+  id: z.uuid(),
+  name: TokenName,
+});
+
+export const TokenIdInput = z.strictObject({ id: z.uuid() });
 
 const ApiToken = z.object({
   id: z.string(),
@@ -34,4 +41,8 @@ export const ApiTokenList = z.array(ApiToken);
 
 export function looksLikeToken(raw: string) {
   return RAW_TOKEN.test(raw);
+}
+
+export function tokenTag(prefix: string) {
+  return `${prefix.slice(TOKEN_START.length)}…`;
 }

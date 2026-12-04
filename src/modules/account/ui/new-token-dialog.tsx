@@ -27,8 +27,7 @@ import { SegmentedControl, SegmentedControlItem } from '@/ui/segmented-control';
 
 import { TOKEN_NAME_MAX_LENGTH } from '../core/api-token';
 import { useCreateToken } from '../hooks/use-create-token';
-import { AssistantSetup } from './assistant-setup';
-import { CopyField } from './copy-field';
+import { CreatedToken } from './created-token';
 
 export function NewTokenDialog() {
   const t = useTranslations('settings.assistants');
@@ -53,7 +52,7 @@ export function NewTokenDialog() {
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         {raw ? (
-          <CreatedToken raw={raw} />
+          <CreatedToken title={t('createdTitle')} raw={raw} />
         ) : (
           <NewTokenForm
             isCreating={isCreating}
@@ -153,25 +152,5 @@ function NewTokenForm({
         </Button>
       </DialogFooter>
     </form>
-  );
-}
-
-function CreatedToken({ raw }: { raw: string }) {
-  const t = useTranslations('settings.assistants');
-
-  return (
-    <div className="grid min-w-0 gap-5">
-      <DialogHeader>
-        <DialogTitle>{t('createdTitle')}</DialogTitle>
-        <DialogDescription>{t('createdDescription')}</DialogDescription>
-      </DialogHeader>
-      <CopyField label={t('token')} value={raw} />
-      <AssistantSetup token={raw} />
-      <DialogFooter>
-        <DialogClose asChild>
-          <Button>{t('done')}</Button>
-        </DialogClose>
-      </DialogFooter>
-    </div>
   );
 }
