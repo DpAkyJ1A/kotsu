@@ -5,16 +5,21 @@ import {
   StreamableHTTPClientTransport,
 } from '@modelcontextprotocol/client';
 
+import type { TokenScope } from '@/lib/token-scopes';
+
 import type { Ctx } from '../ctx/load-ctx';
 import { createMcpRoute } from './create-mcp-route';
 import type { McpTool } from './define-tool';
 
 const MCP_URL = 'http://kotsu.test/api/mcp';
 
-export async function connectAs(ctx: Ctx, tools: McpTool[]) {
+export async function connectAs(
+  ctx: Ctx,
+  tools: McpTool[],
+  scope: TokenScope = 'read',
+) {
   const route = createMcpRoute({
-    authenticate: () =>
-      Promise.resolve({ status: 'allowed', ctx, scope: 'read' }),
+    authenticate: () => Promise.resolve({ status: 'allowed', ctx, scope }),
     tools,
   });
   const client = new Client({ name: 'test', version: '1.0.0' });

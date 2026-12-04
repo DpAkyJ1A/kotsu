@@ -39,7 +39,10 @@ stay. Deleting a doc or a shelf takes it out of the presets by cascade; a preset
 
 The doors: `actions.ts` makes Server Actions of `startSession`, the session commands and the four preset commands, `loaders.ts` gives pages `loadSetup` and `loadSession`,
 `index.ts` gives them `PracticeSetup` (the Practice tab), `SessionScreen` (a session), `PracticeDocButton` and
-`PracticeShelfButton` (below). On the set-up screen `useSelection` keeps the chosen sets in the order they were added, with `core/selection.ts`
+`PracticeShelfButton` (below), and `mcp.ts` gives `/api/mcp` `create_practice_preset` (task 2.5, `domain/mcp-tools.ts`):
+`savePreset` without the `id`, so an assistant only ever adds a preset (up to `MOST_SETS_PER_PRESET`, 50 sets, for the
+UI too), with Mix and Favour weak on unless it says
+otherwise (`FIRST_OPTIONS`). On the set-up screen `useSelection` keeps the chosen sets in the order they were added, with `core/selection.ts`
 for the rules: Add takes `FIRST_COUNT` cards or all of a smaller set, a count stops at the set's cards (and
 `MAX_CARDS_PER_SET`), a count under one drops the set, and the total counts no card twice when a doc and its shelf are
 both chosen. Mix and Favour weak live in `localStorage` (`usePracticeOptions`, both on until changed).

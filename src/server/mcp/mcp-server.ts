@@ -5,6 +5,7 @@ import { type CallToolResult, McpServer } from '@modelcontextprotocol/server';
 import type { Ctx } from '../ctx/load-ctx';
 import { errorCode } from '../domain';
 import type { McpTool } from './define-tool';
+import { toolErrorText } from './tool-error-text';
 
 const SERVER_INFO = { name: 'kotsu', version: '1.0.0' };
 
@@ -35,7 +36,7 @@ async function callTool(
   try {
     return text(await tool.call(ctx, input));
   } catch (error) {
-    return { ...text(errorCode(error)), isError: true };
+    return { ...text(toolErrorText(errorCode(error))), isError: true };
   }
 }
 

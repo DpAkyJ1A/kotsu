@@ -4,7 +4,9 @@ import { z } from 'zod';
 
 import { defineTool } from '@/server/mcp/define-tool';
 
+import { CreateShelfInput } from '../core/shelf';
 import { shelfTree } from '../core/shelf-tree';
+import { createShelf } from './commands';
 import { getNavigation } from './queries';
 
 export const listShelvesTool = defineTool({
@@ -15,4 +17,14 @@ export const listShelvesTool = defineTool({
   readOnly: true,
   run: getNavigation,
   format: (navigation) => JSON.stringify(shelfTree(navigation)),
+});
+
+export const createShelfTool = defineTool({
+  name: 'create_shelf',
+  description:
+    "Creates a shelf at the end of the user's shelves and answers it as JSON with its id, which create_doc takes. Without a color it gets the one the user's shelves use least.",
+  input: CreateShelfInput.omit({ id: true }),
+  readOnly: false,
+  run: createShelf,
+  format: (shelf) => JSON.stringify(shelf),
 });

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { Source } from './source';
 
 export const PRESET_NAME_MAX_LENGTH = 60;
+export const MOST_SETS_PER_PRESET = 50;
 
 const PresetId = z.uuid();
 const PresetName = z.string().trim().min(1).max(PRESET_NAME_MAX_LENGTH);
@@ -10,7 +11,7 @@ const PresetName = z.string().trim().min(1).max(PRESET_NAME_MAX_LENGTH);
 export const SavePresetInput = z.strictObject({
   id: z.uuidv7().optional(),
   name: PresetName,
-  sources: z.array(Source).min(1),
+  sources: z.array(Source).min(1).max(MOST_SETS_PER_PRESET),
   mix: z.boolean(),
   favourWeak: z.boolean(),
 });

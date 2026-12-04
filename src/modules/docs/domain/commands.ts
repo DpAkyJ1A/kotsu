@@ -2,23 +2,28 @@ import 'server-only';
 
 import { randomUUID } from 'node:crypto';
 
+import type { JSONContent } from '@tiptap/core';
 import { and, eq, sql } from 'drizzle-orm';
 
 import { syncCards } from '@/modules/cards/api';
 import { createItem, hasRoomForBody, type Item } from '@/modules/shelves/api';
 import type { Ctx } from '@/server/ctx/load-ctx';
-import { FIRST_ITEM_VERSION, item } from '@/server/db/schema/shelves';
+import { item } from '@/server/db/schema/shelves';
 import { AppError, command } from '@/server/domain';
 
+import { withBlocksAppended } from '../core/append-blocks';
 import { byteLengthOf } from '../core/byte-length';
-import { cardsInDoc } from '../core/cards-in-doc';
+import { cardNodesIn, cardsInDoc } from '../core/cards-in-doc';
 import {
+  type Appended,
+  AppendMarkdownInput,
+  CreateCardsInput,
   CreateDocFromMarkdownInput,
   type DocSave,
   type SavedDoc,
   SaveDocInput,
 } from '../core/doc';
-import { markdownToDoc } from '../core/markdown/markdown-to-doc';
+import { cardBlocks, markdownToDoc } from '../core/markdown/markdown-to-doc';
 import { plainTextOf } from '../core/plain-text';
 import { LARGEST_DOC_BYTES } from '../core/save-limits';
 import { ownDoc } from './own-doc';
@@ -41,16 +46,50 @@ export const saveDoc = command.tx(
 
 export const createDocFromMarkdown = command.tx(
   CreateDocFromMarkdownInput,
-  async (ctx, { shelfId, title, markdown }): Promise<Item> => {
+  async (ctx, { shelfId, title, markdown }): Promise<Item & Appended> => {
     const doc = await createItem(ctx, { shelfId, kind: 'doc', title });
-    await saveDoc(ctx, {
-      id: doc.id,
-      version: FIRST_ITEM_VERSION,
-      content: markdownToDoc(markdown, { newId: randomUUID }),
-    });
-    return doc;
+    const appended = await appendBlocks(ctx, doc.id, blocksOf(markdown));
+    return { ...doc, ...appended };
   },
 );
+
+export const appendMarkdown = command.tx(
+  AppendMarkdownInput,
+  async (ctx, { id, markdown }): Promise<Appended> =>
+    appendBlocks(ctx, id, blocksOf(markdown)),
+);
+
+export const createCards = command.tx(
+  CreateCardsInput,
+  async (ctx, { itemId, cards }): Promise<Appended> =>
+    appendBlocks(ctx, itemId, cardBlocks(cards, { newId: randomUUID })),
+);
+
+function blocksOf(markdown: string) {
+  return markdownToDoc(markdown, { newId: randomUUID }).content ?? [];
+}
+
+async function appendBlocks(
+  ctx: Ctx,
+  id: string,
+  blocks: JSONContent[],
+): Promise<Appended> {
+  const [doc] = await ctx.db
+    .select({
+      content: sql<JSONContent | null>`${item.content}`,
+      version: item.version,
+    })
+    .from(item)
+    .where(ownDoc(ctx, id))
+    .for('update');
+  if (!doc) throw new AppError('NOT_FOUND');
+  await saveDoc(ctx, {
+    id,
+    version: doc.version,
+    content: withBlocksAppended(doc.content, blocks),
+  });
+  return { cards: cardNodesIn({ type: 'doc', content: blocks }).length };
+}
 
 async function writeBody(
   ctx: Ctx,

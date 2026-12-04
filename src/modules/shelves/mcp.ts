@@ -1,3 +1,3 @@
 import 'server-only';
 
-export { listShelvesTool } from './domain/mcp-tools';
+export { createShelfTool, listShelvesTool } from './domain/mcp-tools';

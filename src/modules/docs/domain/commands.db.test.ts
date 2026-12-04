@@ -11,8 +11,14 @@ import { card } from '@/server/db/schema/cards';
 import { item } from '@/server/db/schema/shelves';
 import { dbTest as test } from '@/server/db/testing';
 
+import { LONGEST_MARKDOWN } from '../core/doc';
 import { LARGEST_DOC_BYTES } from '../core/save-limits';
-import { createDocFromMarkdown, saveDoc } from './commands';
+import {
+  appendMarkdown,
+  createCards,
+  createDocFromMarkdown,
+  saveDoc,
+} from './commands';
 import { getDoc } from './queries';
 
 const NOW = new Date('2026-11-22T09:00:00Z');
@@ -451,6 +457,8 @@ function sizeOf(content: JSONContent) {
   return new TextEncoder().encode(JSON.stringify(content)).byteLength;
 }
 
+const MANY_LIST_ITEMS = '- a\n'.repeat(LONGEST_MARKDOWN / 4);
+
 function bodyOfDifferentWords(bytes: number) {
   const room = bytes - sizeOf(docOf(paragraph('')));
   const words: string[] = [];
@@ -499,7 +507,7 @@ describe('createDocFromMarkdown', () => {
       markdown: VERBS_MARKDOWN,
     });
 
-    expect(verbs).toMatchObject({ shelfId: shelf.id, kind: 'doc' });
+    expect(verbs).toMatchObject({ shelfId: shelf.id, kind: 'doc', cards: 1 });
     expect(await titlesOn(db, shelf.id)).toEqual(['Nouns', 'Verbs']);
     expect(await rowOf(db, verbs.id)).toMatchObject({
       plainText: 'Verbs\nser\nto be',
@@ -522,7 +530,7 @@ describe('createDocFromMarkdown', () => {
     ]);
   });
 
-  test('a body longer than a doc may be leaves no doc behind', async ({
+  test('Markdown that makes a body longer than a doc may be leaves no doc behind', async ({
     db,
   }) => {
     const ada = await signIn(db, 'ada@example.com');
@@ -532,10 +540,195 @@ describe('createDocFromMarkdown', () => {
       createDocFromMarkdown(ada, {
         shelfId: shelf.id,
         title: 'Verbs',
-        markdown: 'a'.repeat(LARGEST_DOC_BYTES),
+        markdown: MANY_LIST_ITEMS,
       }),
     ).rejects.toMatchObject({ code: 'LIMIT' });
 
     expect(await titlesOn(db, shelf.id)).toEqual([]);
+  });
+});
+
+describe('appendMarkdown', () => {
+  const VERBS_MARKDOWN =
+    '## Verbs\n\n<details>\n<summary>ser</summary>\n\nto be\n\n</details>\n';
+
+  async function cardsOf(db: Db, itemId: string) {
+    return db
+      .select({ front: card.front, status: card.status })
+      .from(card)
+      .where(eq(card.itemId, itemId))
+      .orderBy(card.position);
+  }
+
+  async function verbsDoc(ctx: Ctx) {
+    const shelf = await createShelf(ctx, { name: 'Spanish' });
+    return createDocFromMarkdown(ctx, {
+      shelfId: shelf.id,
+      title: 'Verbs',
+      markdown: VERBS_MARKDOWN,
+    });
+  }
+
+  test('adds the blocks after the ones the doc has, its cards new, and answers how many cards it added', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const verbs = await verbsDoc(ada);
+
+    const appended = await appendMarkdown(ada, {
+      id: verbs.id,
+      markdown:
+        'More:\n\n<details><summary>estar</summary>to be</details>\n\n<details><summary>tener</summary>to have</details>\n',
+    });
+
+    expect(appended).toEqual({ cards: 2 });
+    expect(await rowOf(db, verbs.id)).toMatchObject({
+      plainText: 'Verbs\nser\nto be\nMore:\nestar\nto be\ntener\nto have',
+      version: 3,
+    });
+    expect(await cardsOf(db, verbs.id)).toEqual([
+      { front: 'ser', status: 'new' },
+      { front: 'estar', status: 'new' },
+      { front: 'tener', status: 'new' },
+    ]);
+  });
+
+  test('keeps the status of the cards the doc had, and a card written again is a new one', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const verbs = await verbsDoc(ada);
+    await db
+      .update(card)
+      .set({ status: 'got_it' })
+      .where(eq(card.itemId, verbs.id));
+
+    await appendMarkdown(ada, {
+      id: verbs.id,
+      markdown:
+        '<details data-status="got_it"><summary>ser</summary>to be</details>',
+    });
+
+    expect(await cardsOf(db, verbs.id)).toEqual([
+      { front: 'ser', status: 'got_it' },
+      { front: 'ser', status: 'new' },
+    ]);
+  });
+
+  test("answers NOT_FOUND for another user's doc, a missing one and a sheet, and writes nothing", async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const bob = await signIn(db, 'bob@example.com');
+    const bobs = await verbsDoc(bob);
+    const sheet = await insertItem(ada, 'sheet');
+
+    for (const id of [bobs.id, MISSING_ID, sheet]) {
+      await expect(
+        appendMarkdown(ada, { id, markdown: 'hablo' }),
+      ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    }
+    expect(await rowOf(db, bobs.id)).toMatchObject({ version: 2 });
+  });
+
+  test('answers LIMIT when the doc would grow longer than a doc may be, and keeps what is there', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const verbs = await verbsDoc(ada);
+
+    await expect(
+      appendMarkdown(ada, {
+        id: verbs.id,
+        markdown: MANY_LIST_ITEMS,
+      }),
+    ).rejects.toMatchObject({ code: 'LIMIT' });
+    expect(await rowOf(db, verbs.id)).toMatchObject({ version: 2 });
+  });
+
+  test('answers STORAGE_FULL when the user has no room for it', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const verbs = await verbsDoc(ada);
+    const [row] = await db
+      .select({ sizeBytes: item.sizeBytes })
+      .from(item)
+      .where(eq(item.id, verbs.id));
+    const full = await withStorageQuota(
+      ada,
+      (row?.sizeBytes ?? 0) + 2 * ITEM_ROW_BYTES,
+    );
+
+    await expect(
+      appendMarkdown(full, { id: verbs.id, markdown: 'hablo '.repeat(400) }),
+    ).rejects.toMatchObject({ code: 'STORAGE_FULL' });
+  });
+
+  test('refuses empty Markdown, and Markdown longer than LONGEST_MARKDOWN, which takes too long to read', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const verbs = await verbsDoc(ada);
+
+    for (const markdown of ['', 'a'.repeat(LONGEST_MARKDOWN + 1)]) {
+      await expect(
+        appendMarkdown(ada, { id: verbs.id, markdown }),
+      ).rejects.toMatchObject({ code: 'VALIDATION' });
+    }
+  });
+});
+
+describe('createCards', () => {
+  test('adds a card for each at the end of the doc, new, with its back as Markdown', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const shelf = await createShelf(ada, { name: 'Spanish' });
+    const verbs = await createDocFromMarkdown(ada, {
+      shelfId: shelf.id,
+      title: 'Verbs',
+      markdown: '## Verbs\n',
+    });
+
+    const created = await createCards(ada, {
+      itemId: verbs.id,
+      cards: [
+        { front: 'ser', back: 'to be\n\n- soy\n- eres' },
+        { front: '*hablar*', back: 'to speak' },
+      ],
+    });
+
+    expect(created).toEqual({ cards: 2 });
+    expect(
+      await db
+        .select({ front: card.front, back: card.back, status: card.status })
+        .from(card)
+        .where(eq(card.itemId, verbs.id))
+        .orderBy(card.position),
+    ).toEqual([
+      { front: 'ser', back: 'to be\n\n- soy\n- eres\n', status: 'new' },
+      { front: 'hablar', back: 'to speak\n', status: 'new' },
+    ]);
+    expect(await rowOf(db, verbs.id)).toMatchObject({
+      plainText: 'Verbs\nser\nto be\nsoy\neres\nhablar\nto speak',
+    });
+  });
+
+  test("answers NOT_FOUND for another user's doc", async ({ db }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const bob = await signIn(db, 'bob@example.com');
+    const bobs = await createDocFromMarkdown(bob, {
+      shelfId: (await createShelf(bob, { name: 'Mine' })).id,
+      title: 'Secrets',
+      markdown: 'mine\n',
+    });
+
+    await expect(
+      createCards(ada, {
+        itemId: bobs.id,
+        cards: [{ front: 'ser', back: 'to be' }],
+      }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 });
