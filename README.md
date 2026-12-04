@@ -104,7 +104,9 @@ Docker Compose command starts the app with its database (see [Self-hosting](#sel
 `/privacy` opens without an account, in English and Russian, and the sign-in page links to it. Settings → AI assistants (MCP)
 makes personal tokens for Claude Code, Cursor and other assistants, and one connected with a token can search your
 shelves, docs and cards, list your shelves and cards (with each card's status and when you last practised it) and read a
-doc as Markdown.
+doc as Markdown. A read and write token also lets it build for you: make a shelf, a doc from Markdown (its `<details>`
+blocks become cards), add text or cards at the end of a doc, and save a practice preset. It can't delete or change what
+is already there.
 
 ## Tech stack
 

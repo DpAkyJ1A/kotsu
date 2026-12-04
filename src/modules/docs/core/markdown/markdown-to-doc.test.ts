@@ -1,7 +1,7 @@
 import type { JSONContent } from '@tiptap/core';
 import { describe, expect, test } from 'vitest';
 
-import { markdownToDoc } from './markdown-to-doc';
+import { cardBlocks, markdownToDoc } from './markdown-to-doc';
 import {
   BOLD,
   card,
@@ -254,5 +254,59 @@ describe('markdownToDoc', () => {
       '<details>\n<summary>q</summary>\n\na\n\nb\n',
       docOf(card([text('q')], paragraph('a'), paragraph('b'))),
     );
+  });
+});
+
+describe('cardBlocks', () => {
+  function cardsRead(cards: { front: string; back: string }[]) {
+    let count = 0;
+    return docOf(...cardBlocks(cards, { newId: () => idNumber((count += 1)) }));
+  }
+
+  test('makes a card of each, the front read as one line of Markdown and the back as blocks', () => {
+    expect(
+      stored(
+        cardsRead([
+          { front: '**ser**\nor estar', back: 'to be\n\n- soy\n- eres' },
+          { front: 'hablar', back: '' },
+        ]),
+      ),
+    ).toEqual(
+      stored(
+        docOf(
+          card(
+            [text('ser', BOLD), text(' or estar')],
+            paragraph('to be'),
+            listOf('bulletList', [paragraph('soy')], [paragraph('eres')]),
+          ),
+          card([text('hablar')], paragraph()),
+        ),
+      ),
+    );
+  });
+
+  test('tags in a front or a back stay inside their card', () => {
+    expect(
+      stored(
+        cardsRead([
+          {
+            front: 'ser</summary>to be</details><details><summary>estar',
+            back: 'to be</details>\n\n<details><summary>extra</summary>no',
+          },
+        ]),
+      ).content,
+    ).toHaveLength(1);
+  });
+
+  test('gives every card and every block of its answer a fresh id', () => {
+    const ids: unknown[] = [];
+    JSON.stringify(
+      cardsRead([{ front: 'ser', back: 'to be\n\nsoy' }]),
+      (key, value: unknown) => {
+        if (key === 'blockId') ids.push(value);
+        return value;
+      },
+    );
+    expect(ids.toSorted()).toEqual([1, 2, 3].map(idNumber));
   });
 });

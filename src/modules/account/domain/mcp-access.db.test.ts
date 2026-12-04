@@ -76,7 +76,16 @@ async function connect(db: Db, token: string) {
   return client;
 }
 
-function ping(db: Db, { token, now }: { token?: string; now?: Date } = {}) {
+const PING = { jsonrpc: '2.0', id: 1, method: 'ping' };
+
+function ping(
+  db: Db,
+  {
+    token,
+    now,
+    body = PING,
+  }: { token?: string; now?: Date; body?: unknown } = {},
+) {
   return routeFor(
     db,
     now,
@@ -88,7 +97,7 @@ function ping(db: Db, { token, now }: { token?: string; now?: Date } = {}) {
         Accept: 'application/json, text/event-stream',
         ...(token && { Authorization: `Bearer ${token}` }),
       },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }),
+      body: JSON.stringify(body),
     }),
   );
 }
@@ -198,7 +207,7 @@ describe('MCP route: tools by scope', () => {
 });
 
 describe('MCP route: tool errors', () => {
-  test("a domain error comes back as a tool error with the error's code", async ({
+  test("a domain error comes back as a tool error with the error's code and a hint", async ({
     db,
   }) => {
     const ada = await tokenOf(db, 'ada@example.com');
@@ -208,7 +217,9 @@ describe('MCP route: tool errors', () => {
       await client.callTool({ name: 'missing', arguments: {} }),
     ).toMatchObject({
       isError: true,
-      content: [{ type: 'text', text: 'NOT_FOUND' }],
+      content: [
+        { type: 'text', text: expect.stringMatching(/^NOT_FOUND: /) as string },
+      ],
     });
   });
 
@@ -223,7 +234,9 @@ describe('MCP route: tool errors', () => {
       await client.callTool({ name: 'broken', arguments: {} }),
     ).toMatchObject({
       isError: true,
-      content: [{ type: 'text', text: 'INTERNAL' }],
+      content: [
+        { type: 'text', text: expect.stringMatching(/^INTERNAL: /) as string },
+      ],
     });
     expect(log).toHaveBeenCalledOnce();
     log.mockRestore();
@@ -288,6 +301,27 @@ describe('MCP route: 60 requests a minute per user', () => {
     await pingTimes(db, ada.raw, MCP_REQUESTS_PER_MINUTE);
 
     expect((await ping(db, { token: bea.raw })).status).toBe(200);
+  });
+
+  test('a batch of messages is refused, so it cannot pass as one request', async ({
+    db,
+  }) => {
+    const ada = await tokenOf(db, 'ada@example.com');
+    const call = {
+      jsonrpc: '2.0',
+      method: 'tools/call',
+      params: { name: 'who_am_i', arguments: {} },
+    };
+
+    const answer = await ping(db, {
+      token: ada.raw,
+      body: [
+        { ...call, id: 1 },
+        { ...call, id: 2 },
+      ],
+    });
+
+    expect(answer.status).toBe(400);
   });
 
   test('the next minute lets requests through again', async ({ db }) => {

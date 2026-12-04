@@ -59,15 +59,29 @@ when the doc is missing, a sheet or another user's (`domain/own-doc.ts`), `CONFL
 otherwise `STORAGE_FULL`.
 
 `createDocFromMarkdown({ shelfId, title, markdown })` makes a doc in one transaction: `createItem` from `shelves` puts it
-at the end of the shelf, and `saveDoc` writes the body read with `markdownToDoc` (block ids from `randomUUID`) on top
-of the first version (`FIRST_ITEM_VERSION`, the column's default), so every check of a save applies and its cards
-start `new`; a body over the cap answers `LIMIT` and leaves no doc behind. Onboarding makes a template's docs with it,
-and MCP will (stage 4).
+at the end of the shelf, and the body read with `markdownToDoc` (block ids from `randomUUID`) is appended to it as
+below, so every check of a save applies and its cards start `new`; a body over the cap answers `LIMIT` and leaves no
+doc behind. It answers the item and `cards`, how many cards the Markdown made. Onboarding makes a template's docs with
+it, and so does MCP.
+
+Two commands add to the end of a doc (task 2.5, for MCP): `appendMarkdown({ id, markdown })` and `createCards({ itemId,
+cards })`, each card `{ front, back }` in Markdown (`cardBlocks` builds the card nodes straight from the two strings, so a
+`</details>` in either stays text inside its card; the front is folded to one line). Both lock the doc's row
+(`select … for update`), put the new blocks after the old ones (`core/append-blocks.ts`: empty lines at the end of the
+doc go first, so a fresh doc's one empty line doesn't stay on top) and save through `saveDoc` from the version they
+read, so the size cap, the quota and the card sync are the same as for the editor; the old cards keep their status and
+every new card starts `new`. They answer `{ cards }`, how many cards were added. A tab that has the doc open with
+unsaved edits meets `CONFLICT` at its next save: «Reload» takes the assistant's text, «Keep mine» writes over it. Input
+is capped before it is read: Markdown at `LONGEST_MARKDOWN` (50 000 characters; marked takes quadratic time on runs of
+`*a`, about 0.35 s at that length, 35 s at 500 000), a card's front at 500 and back at 5 000 characters, 200 cards a
+call.
 
 The doors: `api.ts` gives other modules' domain code `createDocFromMarkdown` and `cardCountOf(markdown)`, the number of
 cards Markdown makes (onboarding shows it on a template's tile); `loaders.ts` gives the doc page `loadDoc`, which turns `NOT_FOUND` and `VALIDATION` into the not-found page;
 `mcp.ts` gives `/api/mcp` the `read_doc` tool (task 2.4, `domain/mcp-tools.ts`: `getDoc`, then `docToMarkdown` with the
-card statuses; another user's doc or a sheet is `NOT_FOUND`); `actions.ts` gives the editor `saveDocAction`; `routes.ts` gives `src/app/api/docs/save` the save a closing tab sends
+card statuses; another user's doc or a sheet is `NOT_FOUND`) and the write tools `create_doc`, `append_to_doc` and
+`create_cards` (task 2.5, JSON answers with ids and card counts; `create_doc` checks the title with `ItemTitle` from
+`shelves`, so a blank one is refused by the SDK with the field named); `actions.ts` gives the editor `saveDocAction`; `routes.ts` gives `src/app/api/docs/save` the save a closing tab sends
 (below) and `src/app/api/docs/[itemId]/anchors` a doc's headings and cards and one of its blocks (below); and `index.ts` gives Settings → Storage `DocCeiling` (below) and the page `DocEditor`: the doc bar (below: `DocBreadcrumb` from `shelves`, drawn from the
 doc and shelf the page passes in, the formatting toolbar, the save status and the outline), then the title from `shelves`
 (`DocTitle`) above the body in a column; `DocEditor` draws both, since only it holds the editor that Enter in the title

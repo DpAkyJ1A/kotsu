@@ -2,6 +2,7 @@ import type { JSONContent } from '@tiptap/core';
 import type { Token, Tokens } from 'marked';
 
 import { ANSWER, ANSWER_BLOCKS, CARD, QUESTION } from '../card-parts';
+import type { CardMarkdown } from '../doc';
 import { BLOCKS_WITH_AN_ID, HEADING_LEVELS } from '../doc-kit';
 import {
   type CardToken,
@@ -22,6 +23,27 @@ export function markdownToDoc(
 ): JSONContent {
   const content = blocksOf(withCards(lexBlocks(markdown)));
   return withBlockIds({ type: 'doc', content: orAnEmptyLine(content) }, newId);
+}
+
+export function cardBlocks(
+  cards: readonly CardMarkdown[],
+  { newId }: MarkdownToDocOptions,
+): JSONContent[] {
+  return cards.map(({ front, back }) =>
+    withBlockIds(
+      card({
+        type: 'card',
+        raw: '',
+        question: oneLine(front),
+        answer: withCards(lexBlocks(back)),
+      }),
+      newId,
+    ),
+  );
+}
+
+function oneLine(markdown: string) {
+  return markdown.replaceAll(/\s*\n\s*/g, ' ');
 }
 
 function blocksOf(tokens: MarkdownBlock[]): JSONContent[] {

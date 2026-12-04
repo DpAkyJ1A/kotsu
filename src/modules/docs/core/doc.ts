@@ -29,8 +29,34 @@ export const SaveDocInput = z.strictObject({
 
 export type DocSave = z.input<typeof SaveDocInput>;
 
+export const LONGEST_MARKDOWN = 50_000;
+export const LONGEST_CARD_FRONT = 500;
+export const LONGEST_CARD_BACK = 5_000;
+export const MOST_CARDS_AT_ONCE = 200;
+
+const Markdown = z.string().max(LONGEST_MARKDOWN);
+
 export const CreateDocFromMarkdownInput = z.strictObject({
   shelfId: z.uuid(),
   title: z.string(),
-  markdown: z.string(),
+  markdown: Markdown,
 });
+
+export const AppendMarkdownInput = z.strictObject({
+  id: z.uuid(),
+  markdown: Markdown.min(1),
+});
+
+export const CardMarkdown = z.strictObject({
+  front: z.string().trim().min(1).max(LONGEST_CARD_FRONT),
+  back: z.string().max(LONGEST_CARD_BACK),
+});
+
+export type CardMarkdown = z.output<typeof CardMarkdown>;
+
+export const CreateCardsInput = z.strictObject({
+  itemId: z.uuid(),
+  cards: z.array(CardMarkdown).min(1).max(MOST_CARDS_AT_ONCE),
+});
+
+export type Appended = { cards: number };

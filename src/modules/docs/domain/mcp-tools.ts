@@ -1,10 +1,24 @@
 import 'server-only';
 
+import { ItemTitle } from '@/modules/shelves/api';
 import { defineTool } from '@/server/mcp/define-tool';
 
-import { GetDocInput } from '../core/doc';
+import {
+  AppendMarkdownInput,
+  CreateCardsInput,
+  CreateDocFromMarkdownInput,
+  GetDocInput,
+  LONGEST_CARD_BACK,
+  LONGEST_CARD_FRONT,
+  LONGEST_MARKDOWN,
+  MOST_CARDS_AT_ONCE,
+} from '../core/doc';
 import { docToMarkdown } from '../core/markdown/doc-to-markdown';
+import { appendMarkdown, createCards, createDocFromMarkdown } from './commands';
 import { getDoc } from './queries';
+
+const CARD_IN_MARKDOWN =
+  'A question-and-answer card is written as read_doc writes it, without the status: <details><summary>question</summary>answer</details>, the answer in Markdown (paragraphs and lists)';
 
 export const readDocTool = defineTool({
   name: 'read_doc',
@@ -15,4 +29,32 @@ export const readDocTool = defineTool({
   run: getDoc,
   format: ({ content, cardStatuses }) =>
     content ? docToMarkdown(content, cardStatuses) : '',
+});
+
+export const createDocTool = defineTool({
+  name: 'create_doc',
+  description: `Creates a doc at the end of a shelf (shelfId from list_shelves or create_shelf) with a body written in Markdown, up to ${String(LONGEST_MARKDOWN)} characters (add more with append_to_doc). ${CARD_IN_MARKDOWN}; each one becomes a new card the user can practise. Answers JSON with the doc's id and how many cards were made.`,
+  input: CreateDocFromMarkdownInput.extend({ title: ItemTitle }),
+  readOnly: false,
+  run: createDocFromMarkdown,
+  format: ({ id, shelfId, title, cards }) =>
+    JSON.stringify({ id, shelfId, title, cards }),
+});
+
+export const appendToDocTool = defineTool({
+  name: 'append_to_doc',
+  description: `Adds Markdown at the end of one of the user's docs (id from list_shelves, search or create_doc), after what is there; the text already in the doc stays as it is. Up to ${String(LONGEST_MARKDOWN)} characters a call: add a long text in parts. ${CARD_IN_MARKDOWN}; each one becomes a new card, new even when it repeats a card the doc has. Answers JSON with how many cards were added.`,
+  input: AppendMarkdownInput,
+  readOnly: false,
+  run: appendMarkdown,
+  format: (appended) => JSON.stringify(appended),
+});
+
+export const createCardsTool = defineTool({
+  name: 'create_cards',
+  description: `Adds up to ${String(MOST_CARDS_AT_ONCE)} question-and-answer cards at the end of one of the user's docs (itemId from list_shelves, search or create_doc). Each card has a front, the question (one line of Markdown up to ${String(LONGEST_CARD_FRONT)} characters; a line break becomes a space), and a back, the answer (Markdown up to ${String(LONGEST_CARD_BACK)} characters: paragraphs and lists). New cards start as new. Answers JSON with how many cards were added.`,
+  input: CreateCardsInput,
+  readOnly: false,
+  run: createCards,
+  format: (appended) => JSON.stringify(appended),
 });

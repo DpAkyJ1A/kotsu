@@ -8,7 +8,7 @@ import { callTool, connectAs } from '@/server/mcp/testing';
 
 import { createShelf } from './commands';
 import { createItem } from './item-commands';
-import { listShelvesTool } from './mcp-tools';
+import { createShelfTool, listShelvesTool } from './mcp-tools';
 
 const NOW = new Date('2026-12-04T09:00:00Z');
 
@@ -68,5 +68,50 @@ describe('list_shelves', () => {
         { id: expect.any(String) as string, name: 'Empty', items: [] },
       ],
     });
+  });
+});
+
+describe('create_shelf', () => {
+  test('puts a shelf after the others, in the colour least used without one, and answers it', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    await createShelf(ada, { name: 'Spanish', color: 'violet' });
+    const client = await connectAs(
+      ada,
+      [createShelfTool, listShelvesTool],
+      'read_write',
+    );
+
+    const created = await callTool(client, 'create_shelf', { name: 'Guitar' });
+    const teal = await callTool(client, 'create_shelf', {
+      name: 'Running',
+      color: 'teal',
+    });
+
+    expect(JSON.parse(created.text)).toMatchObject({
+      name: 'Guitar',
+      color: 'blue',
+    });
+    expect(JSON.parse(teal.text)).toMatchObject({ color: 'teal' });
+    const listed = await callTool(client, 'list_shelves');
+    expect(
+      (JSON.parse(listed.text) as { shelves: { name: string }[] }).shelves.map(
+        ({ name }) => name,
+      ),
+    ).toEqual(['Spanish', 'Guitar', 'Running']);
+  });
+
+  test('takes no id, so it never writes over a shelf', async ({ db }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const spanish = await createShelf(ada, { name: 'Spanish' });
+    const client = await connectAs(ada, [createShelfTool], 'read_write');
+
+    const refused = await callTool(client, 'create_shelf', {
+      id: spanish.id,
+      name: 'Guitar',
+    });
+
+    expect(refused.isError).toBe(true);
   });
 });

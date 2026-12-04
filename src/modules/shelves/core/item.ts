@@ -13,7 +13,7 @@ export const ITEM_TITLE_MAX_LENGTH = 200;
 
 const ItemId = z.uuid();
 const ShelfId = z.uuid();
-const ItemTitle = z.string().trim().min(1).max(ITEM_TITLE_MAX_LENGTH);
+export const ItemTitle = z.string().trim().min(1).max(ITEM_TITLE_MAX_LENGTH);
 
 export const CreateItemInput = z.strictObject({
   id: z.uuidv7().optional(),

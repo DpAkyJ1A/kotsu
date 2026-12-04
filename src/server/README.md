@@ -11,11 +11,13 @@ answered as `INTERNAL`). `answer()` in the same file answers the same way withou
 (which can't refresh a page) that has to stand in for an action, as the save a closing tab sends with `keepalive` does.
 `mcp/` serves MCP: `createMcpRoute({ authenticate, tools })` asks `authenticate` about each request first (401 with
 a `Bearer` challenge, 429 with `Retry-After`) and then answers it with a fresh server holding only the tools the token's
-scope allows: a read token doesn't see the write tools at all. Nothing is kept between requests. `defineTool()` makes a
+scope allows: a read token doesn't see the write tools at all. Nothing is kept between requests. A JSON-RPC batch (an array body, which the SDK still serves for 2025 clients) is
+refused with 400, so a hundred calls can't pass the rate limit as one request (task 2.5). `defineTool()` makes a
 tool of a name, a description, a Zod input, `readOnly` (which also gives its MCP annotations) and a domain call with a
-`format` for its text; an `AppError` comes back as a tool error with its code, anything else is logged and answered as
+`format` for its text; an `AppError` comes back as a tool error with its code and a one-line hint for the assistant
+(`mcp/tool-error-text.ts`, task 2.5: `NOT_FOUND: No such shelf, doc or card…`), anything else is logged and answered as
 `INTERNAL` (`errorCode()` in `domain.ts`, shared with the actions). The app wires the account's `mcpAccess` and the
-modules' tools into the route. Tests call a tool as a client would with `connectAs(ctx, tools)` and `callTool(client, name,
+modules' tools into the route. Tests call a tool as a client would with `connectAs(ctx, tools, scope?)` (a read token unless told otherwise) and `callTool(client, name,
 args)` from `mcp/testing.ts`, which skip the token.
 `storageQuotaOf()` in `storage-quota.ts` gives a user's storage quota in bytes: their own
 (`user_settings.storage_quota_bytes`, for a plan with more room later), else `STORAGE_QUOTA_MB` megabytes of a

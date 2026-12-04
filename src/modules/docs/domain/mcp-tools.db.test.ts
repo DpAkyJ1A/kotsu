@@ -11,7 +11,12 @@ import { dbTest as test } from '@/server/db/testing';
 import { callTool, connectAs } from '@/server/mcp/testing';
 
 import { createDocFromMarkdown } from './commands';
-import { readDocTool } from './mcp-tools';
+import {
+  appendToDocTool,
+  createCardsTool,
+  createDocTool,
+  readDocTool,
+} from './mcp-tools';
 
 const NOW = new Date('2026-12-04T09:00:00Z');
 const MISSING_ID = '019a9c3e-0000-7000-8000-000000000000';
@@ -89,8 +94,148 @@ describe('read_doc', () => {
     for (const id of [bobs.id, MISSING_ID]) {
       expect(await callTool(client, 'read_doc', { id })).toEqual({
         isError: true,
-        text: 'NOT_FOUND',
+        text: expect.stringMatching(/^NOT_FOUND: /) as string,
       });
     }
+  });
+});
+
+const WRITE_TOOLS = [
+  createDocTool,
+  appendToDocTool,
+  createCardsTool,
+  readDocTool,
+];
+
+describe('create_doc', () => {
+  test('makes a doc on the shelf from Markdown, its cards new, and answers its id and how many cards it made', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const shelf = await createShelf(ada, { name: 'Spanish' });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+
+    const created = await callTool(client, 'create_doc', {
+      shelfId: shelf.id,
+      title: 'Words',
+      markdown: words('<details>', '<details>'),
+    });
+    const { id, ...rest } = JSON.parse(created.text) as { id: string };
+
+    expect(created.isError).toBe(false);
+    expect(rest).toEqual({ shelfId: shelf.id, title: 'Words', cards: 2 });
+    expect(await callTool(client, 'read_doc', { id })).toEqual({
+      isError: false,
+      text: words('<details data-status="new">', '<details data-status="new">'),
+    });
+  });
+
+  test('a blank title is refused before the doc is made', async ({ db }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const shelf = await createShelf(ada, { name: 'Spanish' });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+
+    const refused = await callTool(client, 'create_doc', {
+      shelfId: shelf.id,
+      title: '  ',
+      markdown: 'hablo',
+    });
+
+    expect(refused).toEqual({
+      isError: true,
+      text: expect.stringContaining('title') as string,
+    });
+  });
+
+  test("another user's shelf is NOT_FOUND", async ({ db }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const bob = await signIn(db, 'bob@example.com');
+    const bobs = await createShelf(bob, { name: 'Mine' });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+
+    expect(
+      await callTool(client, 'create_doc', {
+        shelfId: bobs.id,
+        title: 'Words',
+        markdown: 'hablo',
+      }),
+    ).toEqual({
+      isError: true,
+      text: expect.stringMatching(/^NOT_FOUND: /) as string,
+    });
+  });
+});
+
+describe('append_to_doc and create_cards', () => {
+  test('add Markdown and cards at the end of the doc and answer how many cards they added', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const doc = await createDocFromMarkdown(ada, {
+      shelfId: (await createShelf(ada, { name: 'Spanish' })).id,
+      title: 'Verbs',
+      markdown: '# Verbs\n',
+    });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+
+    const appended = await callTool(client, 'append_to_doc', {
+      id: doc.id,
+      markdown: 'Present tense:\n\n- hablo\n- hablas\n',
+    });
+    const created = await callTool(client, 'create_cards', {
+      itemId: doc.id,
+      cards: [{ front: 'hablar', back: 'to speak' }],
+    });
+
+    expect(appended).toEqual({ isError: false, text: '{"cards":0}' });
+    expect(created).toEqual({ isError: false, text: '{"cards":1}' });
+    expect((await callTool(client, 'read_doc', { id: doc.id })).text).toBe(
+      [
+        '# Verbs',
+        '',
+        'Present tense:',
+        '',
+        '- hablo',
+        '- hablas',
+        '',
+        '<details data-status="new">',
+        '<summary>hablar</summary>',
+        '',
+        'to speak',
+        '',
+        '</details>',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  test("another user's doc is NOT_FOUND", async ({ db }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const bob = await signIn(db, 'bob@example.com');
+    const bobs = await createDocFromMarkdown(bob, {
+      shelfId: (await createShelf(bob, { name: 'Mine' })).id,
+      title: 'Secrets',
+      markdown: 'mine\n',
+    });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+
+    for (const [name, args] of [
+      ['append_to_doc', { id: bobs.id, markdown: 'hablo' }],
+      ['create_cards', { itemId: bobs.id, cards: [{ front: 'a', back: 'b' }] }],
+    ] as const) {
+      expect(await callTool(client, name, args)).toEqual({
+        isError: true,
+        text: expect.stringMatching(/^NOT_FOUND: /) as string,
+      });
+    }
+  });
+
+  test('a read token sees none of the write tools', async ({ db }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const client = await connectAs(ada, WRITE_TOOLS, 'read');
+
+    const { tools } = await client.listTools();
+
+    expect(tools.map((tool) => tool.name)).toEqual(['read_doc']);
   });
 });

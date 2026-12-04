@@ -26,6 +26,9 @@ export function createMcpRoute({ authenticate, tools }: McpRouteOptions) {
           'Retry-After': String(access.retryAfterSeconds),
         });
       case 'allowed': {
+        if (await isBatch(request)) {
+          return refusal(400, 'Batches are not supported', {});
+        }
         const allowedTools = toolsFor(access.scope, tools);
         const handler = createMcpHandler(() =>
           mcpServer(access.ctx, allowedTools),
@@ -36,6 +39,15 @@ export function createMcpRoute({ authenticate, tools }: McpRouteOptions) {
         return access satisfies never;
     }
   };
+}
+
+async function isBatch(request: Request) {
+  if (request.method !== 'POST') return false;
+  const body: unknown = await request
+    .clone()
+    .json()
+    .catch(() => null);
+  return Array.isArray(body);
 }
 
 function toolsFor(scope: TokenScope, tools: McpTool[]) {

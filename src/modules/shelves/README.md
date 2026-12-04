@@ -19,7 +19,9 @@ body, so a rename never conflicts with an open editor. Another user's shelf or i
 on another shelf, answers `NOT_FOUND`.
 
 The `mcp.ts` door gives `/api/mcp` the `list_shelves` tool (task 2.4, `domain/mcp-tools.ts`): `getNavigation` as JSON,
-each shelf with its items under it (`core/shelf-tree.ts`), only ids, names, kinds and titles.
+each shelf with its items under it (`core/shelf-tree.ts`), only ids, names, kinds and titles. And `create_shelf` (task
+2.5): `createShelf` without the `id`, so an assistant can't write over a shelf, answered as JSON with the new id.
+`api.ts` also gives `ItemTitle`, the schema of an item's title, for tools that name a new item.
 
 The doors: `api.ts` gives other modules' domain code `createShelf` (onboarding makes a template's shelves with it),
 `createItem` and the `Item` it answers (a doc made from Markdown starts with it),

@@ -1,3 +1,8 @@
 import 'server-only';
 
-export { readDocTool } from './domain/mcp-tools';
+export {
+  appendToDocTool,
+  createCardsTool,
+  createDocTool,
+  readDocTool,
+} from './domain/mcp-tools';
