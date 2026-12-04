@@ -67,6 +67,7 @@ const meta = {
     ),
   ],
   beforeEach: () => {
+    localStorage.removeItem('kotsu.account.assistant');
     answers = [listing([CURSOR, CLAUDE_CODE])];
     const fetched = spyOn(window, 'fetch').mockImplementation(
       () => (answers.length > 1 ? answers.shift() : answers[0])?.() ?? never(),
@@ -187,7 +188,7 @@ export const ShowsANewTokenOnce: Story = {
       screen.getByRole('figure', { name: 'Token' }),
     ).toHaveTextContent(RAW);
     await expect(
-      screen.getByRole('figure', { name: /^Claude Code/ }),
+      screen.getByRole('figure', { name: 'Run in a terminal' }),
     ).toHaveTextContent(`Authorization: Bearer ${RAW}`);
 
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));
@@ -366,6 +367,49 @@ export const ShowsCopiedOnTheButton: Story = {
     await waitFor(() => expect(copy).toHaveAccessibleName('Copy Server URL'), {
       timeout: 3000,
     });
+    written.mockRestore();
+  },
+};
+
+export const SwitchesTheAssistant: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const assistants = await canvas.findByRole('radiogroup', {
+      name: 'Assistant',
+    });
+    await expect(
+      within(assistants).getByRole('radio', { name: 'Claude Code' }),
+    ).toBeChecked();
+
+    await userEvent.click(
+      within(assistants).getByRole('radio', { name: 'Codex' }),
+    );
+
+    await expect(
+      canvas.getByRole('figure', {
+        name: 'Add to ~/.codex/config.toml',
+      }),
+    ).toHaveTextContent(
+      'http_headers = { Authorization = "Bearer <your-token>" }',
+    );
+    await expect(
+      canvas.queryByRole('figure', { name: 'Run in a terminal' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const KeepsTheCopyButtonWidthWhenCopied: Story = {
+  play: async ({ canvas, userEvent }) => {
+    const written = spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
+    const setup = await canvas.findByRole('figure', {
+      name: 'Run in a terminal',
+    });
+    const copy = within(setup).getByRole('button', { name: /^Copy/ });
+    const widthBefore = copy.getBoundingClientRect().width;
+
+    await userEvent.click(copy);
+
+    await expect(copy).toHaveAccessibleName(/^Copied/);
+    await expect(copy.getBoundingClientRect().width).toBe(widthBefore);
     written.mockRestore();
   },
 };

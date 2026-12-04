@@ -102,7 +102,8 @@ offers it in the address bar, an iPhone adds it with Share → Add to Home Scree
 without the browser's bars, its title bar in the colours of the theme you picked. And it runs on your own server: one
 Docker Compose command starts the app with its database (see [Self-hosting](#self-hosting)). The privacy policy at
 `/privacy` opens without an account, in English and Russian, and the sign-in page links to it. Settings → AI assistants (MCP)
-makes personal tokens for Claude Code, Cursor and other assistants, and one connected with a token can search your
+makes personal tokens and shows how to connect Claude Code, Codex, Cursor, VS Code, Gemini CLI and Devin, and an
+assistant connected with a token can search your
 shelves, docs and cards, list your shelves and cards (with each card's status and when you last practised it) and read a
 doc as Markdown. A read and write token also lets it build for you: make a shelf, a doc from Markdown (its `<details>`
 blocks become cards), add text or cards at the end of a doc, and save a practice preset. It can't delete or change what
@@ -111,7 +112,7 @@ is already there. What it makes shows up in an open Kotsu tab as soon as you com
 ## Tech stack
 
 Next.js 16 (App Router, React Compiler) · React 19 · TypeScript 6 · Tailwind CSS 4 · shadcn/ui on Radix ·
-Sonner · cmdk · dnd-kit · Tiptap · next-intl · Lucide icons · Storybook 10 · Postgres 18 (Neon) · Drizzle ORM · Better Auth ·
+Sonner · cmdk · dnd-kit · Tiptap · next-intl · Lucide icons · Lobe Icons · Storybook 10 · Postgres 18 (Neon) · Drizzle ORM · Better Auth ·
 Resend · pnpm · Docker
 
 ## Architecture

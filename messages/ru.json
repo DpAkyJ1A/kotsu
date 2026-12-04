@@ -670,8 +670,9 @@
       "done": "Готово",
       "setup": "Подключить ассистента",
       "setupHint": "Замени {placeholder} на свой токен. Новый токен покажет эти команды уже с ним.",
-      "claudeCode": "Claude Code · выполни в терминале",
-      "cursor": "Cursor · добавь в ~/.cursor/mcp.json",
+      "assistant": "Ассистент",
+      "runInTerminal": "Выполни в терминале",
+      "addToFile": "Добавь в {file}",
       "copyStates": {
         "idle": "Копировать",
         "copied": "Скопировано",

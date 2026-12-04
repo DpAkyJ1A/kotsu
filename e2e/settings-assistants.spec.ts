@@ -93,13 +93,16 @@ test.describe('on a wide screen', () => {
 
     expect(raw).toMatch(RAW_TOKEN);
     await expect(
-      created.getByRole('figure', { name: /^Claude Code/ }),
+      created.getByRole('figure', { name: 'Run in a terminal' }),
     ).toContainText(
       `claude mcp add --transport http kotsu ${serverUrl} --header "Authorization: Bearer ${raw}"`,
     );
+    await created.getByRole('radio', { name: 'Codex' }).click();
     await expect(
-      created.getByRole('figure', { name: /^Cursor/ }),
-    ).toContainText(`"Authorization": "Bearer ${raw}"`);
+      created.getByRole('figure', {
+        name: 'Add to ~/.codex/config.toml',
+      }),
+    ).toContainText(`http_headers = { Authorization = "Bearer ${raw}" }`);
     await created.getByRole('button', { name: 'Copy Token' }).click();
     await expect(
       created.getByRole('button', { name: 'Copied Token' }),

@@ -670,8 +670,9 @@
       "done": "Done",
       "setup": "Set up an assistant",
       "setupHint": "Replace {placeholder} with your token. A new token shows these with it filled in.",
-      "claudeCode": "Claude Code · run in a terminal",
-      "cursor": "Cursor · add to ~/.cursor/mcp.json",
+      "assistant": "Assistant",
+      "runInTerminal": "Run in a terminal",
+      "addToFile": "Add to {file}",
       "copyStates": {
         "idle": "Copy",
         "copied": "Copied",
