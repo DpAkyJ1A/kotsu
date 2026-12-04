@@ -78,7 +78,7 @@ function followThePage(queue: SaveQueue, router: Router) {
 
   function handleVisibilityChange() {
     if (document.visibilityState === 'hidden') leave();
-    else catchUp();
+    else queue.retry();
   }
 
   function handleBeforeUnload(event: BeforeUnloadEvent) {

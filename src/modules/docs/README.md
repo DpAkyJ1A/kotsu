@@ -377,10 +377,10 @@ the action as the tab hides. The «Leave page?» question comes only
 when that can't save the edits: the browser is offline, the last save failed or met a conflict, a save is still on its
 way with newer edits behind it, or the doc is over 64 KB.
 
-A tab that comes back into view, or back online, with nothing unsaved asks the server for the doc (`router.refresh()`),
-and a newer version replaces the text silently, outside the undo history (⌘Z doesn't bring the old text back). With
-unsaved edits it leaves the server's doc alone, and its next save meets `CONFLICT`: a dialog (`ui/conflict-dialog.tsx`,
-an `alertdialog`) asks what to keep. «Reload» takes the server's version; «Keep mine», the primary, fetches it only for
+A tab that comes back into view tries a failed save again, and the app's layout asks the server for the page
+(`RefreshOnReturn` from `src/ui`); a tab back online does both itself. With nothing unsaved, a newer version replaces
+the text silently, outside the undo history (⌘Z doesn't bring the old text back). With unsaved edits it leaves the
+server's doc alone, and its next save meets `CONFLICT`: a dialog (`ui/conflict-dialog.tsx`, an `alertdialog`) asks what to keep. «Reload» takes the server's version; «Keep mine», the primary, fetches it only for
 its version and saves this tab's text over it. Escape or a click outside puts the choice off: the status says «Not
 saved», no save goes, the tab asks before it closes, and the next edit asks again. The dialog itself takes the focus,
 not a button, so keys typed on as it opens choose nothing. Edges left: a doc left for another page of the app while

@@ -106,7 +106,7 @@ makes personal tokens for Claude Code, Cursor and other assistants, and one conn
 shelves, docs and cards, list your shelves and cards (with each card's status and when you last practised it) and read a
 doc as Markdown. A read and write token also lets it build for you: make a shelf, a doc from Markdown (its `<details>`
 blocks become cards), add text or cards at the end of a doc, and save a practice preset. It can't delete or change what
-is already there.
+is already there. What it makes shows up in an open Kotsu tab as soon as you come back to it.
 
 ## Tech stack
 

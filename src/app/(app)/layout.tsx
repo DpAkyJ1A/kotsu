@@ -38,6 +38,7 @@ import {
   SearchIcon,
 } from '@/ui/icons';
 import { PageCommandsProvider } from '@/ui/page-commands';
+import { RefreshOnReturn } from '@/ui/refresh-on-return';
 import { isApplePlatform } from '@/ui/shortcut';
 import {
   Sidebar,
@@ -168,6 +169,7 @@ export default async function AppLayout({ children }: LayoutProps<'/'>) {
         storage={<StorageUsage storage={storage} docCeiling={<DocCeiling />} />}
       />
       <SessionRefresh />
+      <RefreshOnReturn />
       <Toaster />
     </TooltipProvider>
   );

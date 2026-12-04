@@ -24,10 +24,13 @@ items that close it as they run (`CommandPaletteLink` goes to a page). A page ad
 at once, without the colours drifting through their transitions, and tells which theme is on the page (`useAppliedTheme`
 follows `data-theme` on `<html>`). What counts as a shortcut press and whether to show ⌘ or Ctrl lives in `shortcut.ts`,
 and `shortcutKeys` writes a binding for the platform (`Mod-Alt-2` is ⌘⌥2 on Apple devices, Ctrl Alt 2 elsewhere);
-`useShortcut` binds one to the document. `RadioCards` picks one value out of a few shown as pictures (the theme previews
-in Settings, the templates at onboarding); a picker that needs another picture size sets it on
-`data-slot="radio-card-picture"`. `useActionMutation` wraps a Server Action for a component: it runs it, when it fails
-shows the error code's message (`errors.*`) in a toast, and answers whether it went through. `useMediaQuery` follows a
+`useShortcut` binds one to the document. `RefreshOnReturn` asks the server for the page again (`router.refresh()`) when
+the tab comes back into view or the window takes the focus back (a window beside another one never hides), at most
+once every 10 s, so what an assistant made through MCP meanwhile shows without a reload. `RadioCards` picks one value
+out of a few shown as pictures (the theme previews in Settings, the templates at onboarding); a picker that needs
+another picture size sets it on `data-slot="radio-card-picture"`. `useActionMutation` wraps a Server Action for a
+component: it runs it, when it fails shows the error code's message (`errors.*`) in a toast, and answers whether it
+went through. `useMediaQuery` follows a
 CSS media query (false on the server); the queries the modules share sit beside it (`WIDE_SCREEN` from `md` up,
 `TOUCH_SCREEN`, `REDUCED_MOTION`). `Toolbar` is Radix's toolbar: one Tab stop, and the arrows, Home and End move
 along its buttons and pass the disabled ones by; `ToolbarSeparator` splits them into groups, and `ToolbarButton` is a

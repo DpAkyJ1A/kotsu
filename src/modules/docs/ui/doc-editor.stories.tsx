@@ -1669,20 +1669,29 @@ export const SavesAtOnceWithKeepaliveWhenThePageIsHidden: Story = {
   },
 };
 
-export const LooksForANewerVersionWhenThePageComesBackWithNothingUnsaved: Story =
-  {
-    play: async ({ canvas, userEvent }) => {
-      await openedWithTheCaretAtTheEnd(canvas);
+export const LooksForANewerVersionWhenBackOnlineWithNothingUnsaved: Story = {
+  play: async ({ canvas, userEvent }) => {
+    await openedWithTheCaretAtTheEnd(canvas);
 
-      showThePage('hidden');
-      showThePage('visible');
-      await expect(getRouter().refresh).toHaveBeenCalledOnce();
+    window.dispatchEvent(new Event('online'));
+    await expect(getRouter().refresh).toHaveBeenCalledOnce();
 
-      await userEvent.keyboard(' Hablaré.');
-      showThePage('visible');
-      await expect(getRouter().refresh).toHaveBeenCalledOnce();
-    },
-  };
+    await userEvent.keyboard(' Hablaré.');
+    window.dispatchEvent(new Event('online'));
+    await expect(getRouter().refresh).toHaveBeenCalledOnce();
+  },
+};
+
+export const LeavesTheNewerVersionToTheAppWhenThePageComesBack: Story = {
+  play: async ({ canvas }) => {
+    await openedWithTheCaretAtTheEnd(canvas);
+
+    showThePage('hidden');
+    showThePage('visible');
+
+    await expect(getRouter().refresh).not.toHaveBeenCalled();
+  },
+};
 
 function colouredText(
   value: string,
