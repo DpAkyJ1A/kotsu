@@ -36,6 +36,15 @@ of them picked (Radix's toggle group, one value): the arrows, Home and End move 
 click picks, a screen reader hears "Red, radio button, checked"; a swatch draws only the ring of the picked one and its
 own focus outline, and its look comes from what it holds.
 
+`WorkInProgress` holds the place of a section that is still being built: a meadow where the bee (`KotsuBee`) works,
+then a title, a sentence and the list of what the section will hold, all passed in by the page. The scene is one SVG
+moved by CSS alone (`work-in-progress.css`, imported from `globals.css`): in a 10 s loop the bee sits on each of the
+three flowers for 1.4 s and hops on to the next, a flower nods when it lands and sheds pollen when it leaves, and
+from the last flower the bee loops back high to the first. Its coordinates are the scene's own SVG units: the bee is
+70 units and sits at (flower x − 36, flower top − 74). The flowers share one nod and one pollen loop, started 3 s apart.
+The bee's wings are the `data-slot="bee-wings"` group of `KotsuBee`. Every animation is `motion-safe:`, so with reduced
+motion the scene keeps its still pose from the SVG's own `transform` attributes: the bee on the middle flower.
+
 Every component has a `*.stories.tsx` next to it; `pnpm storybook` shows them, with the tokens and icons
 under Foundations. Its behaviour (keyboard, focus, disabled) is tested in the stories' `play` functions.
 

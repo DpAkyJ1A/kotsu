@@ -118,6 +118,12 @@
   --color-heat-3: var(--heat-3);
   --color-heat-4: var(--heat-4);
 
+  --color-petal-pink: var(--petal-pink);
+  --color-petal-violet: var(--petal-violet);
+  --color-petal-amber: var(--petal-amber);
+  --color-flower-heart: var(--flower-heart);
+  --color-stem: var(--stem);
+
   --color-violet: var(--violet);
   --color-violet-foreground: var(--violet-foreground);
   --color-blue: var(--blue);
@@ -287,6 +293,12 @@
     --heat-2: light-dark(#94dbae, #22603a);
     --heat-3: light-dark(#4cc27d, #2f9157);
     --heat-4: light-dark(#22a55b, #4ade80);
+
+    --petal-pink: light-dark(#f59ab8, #f08bb0);
+    --petal-violet: light-dark(#b9a6fb, #a996ff);
+    --petal-amber: light-dark(#fbc37a, #f5b867);
+    --flower-heart: light-dark(#f59e0b, #ffc98f);
+    --stem: light-dark(#7cc49a, #4f9c6f);
 
     /* `palette_color` from the database: a pastel fill and the text on it */
     --violet: light-dark(#f1eafe, #251c3f);

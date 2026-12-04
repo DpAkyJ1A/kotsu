@@ -397,6 +397,28 @@
     "contents": "{docs, plural, one {# doc} other {# docs}} · {cards, plural, one {# card} other {# cards}}",
     "continue": "Continue"
   },
+  "workInProgress": {
+    "calendar": {
+      "title": "Calendar is still being built",
+      "description": "The bee is on it. Your schedule will live here: daily habits and done ticks.",
+      "plans": {
+        "views": "Day, week, month and year",
+        "habits": "Repeating habits and events",
+        "minimum": "A daily minimum and a streak",
+        "heatmap": "Your year as a heatmap"
+      }
+    },
+    "clock": {
+      "title": "Clock is still being built",
+      "description": "The bee is on it. This is where you'll time your focus sessions.",
+      "plans": {
+        "timer": "Timer: 25, 50, 90 min or your own",
+        "stopwatch": "Stopwatch and clock",
+        "fullScreen": "Full screen, the screen stays on",
+        "fromEvent": "Start right from an event"
+      }
+    }
+  },
   "ui": {
     "close": "Close",
     "notifications": "Notifications",
