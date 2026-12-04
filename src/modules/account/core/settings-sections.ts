@@ -2,6 +2,7 @@ export const SETTINGS_SECTIONS = [
   'account',
   'appearance',
   'security',
+  'assistants',
   'storage',
 ] as const;
 

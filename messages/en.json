@@ -559,6 +559,10 @@
         "title": "Sign-in & passkeys",
         "description": "Sign in with Touch ID, Face ID or your screen lock instead of an email code."
       },
+      "assistants": {
+        "title": "AI assistants (MCP)",
+        "description": "Let Claude Code, Cursor and other assistants read your shelves and docs and add to them. They never get a way to delete."
+      },
       "storage": {
         "title": "Storage",
         "description": "How much room your shelves and docs take."
@@ -588,6 +592,48 @@
       "removeFromPasswordManager": "Your password manager keeps it until you delete it there too.",
       "removeConfirm": "Remove",
       "notRemoved": "The passkey wasn't removed. Try again."
+    },
+    "assistants": {
+      "serverUrl": "Server URL",
+      "tokens": "Tokens",
+      "loading": "Loading your tokens…",
+      "loadFailed": "Couldn't load your tokens.",
+      "tryAgain": "Try again",
+      "empty": "No tokens yet. Create one for each assistant you connect.",
+      "scopes": {
+        "read": "Read only",
+        "read_write": "Read & write"
+      },
+      "scopeHints": {
+        "read": "The assistant can search and read your shelves, docs and cards.",
+        "read_write": "The assistant can also add shelves, docs and cards. It can't delete anything."
+      },
+      "identity": "<prefixFont>{prefix}…</prefixFont> · {scope}",
+      "usage": "Created {date, date, monthDayYear} · {lastUsed}",
+      "lastUsed": "Last used {when}",
+      "neverUsed": "Never used",
+      "newToken": "New token",
+      "newTokenTitle": "New token",
+      "newTokenDescription": "Name it after the assistant and the device, so you know which one to revoke later.",
+      "namePlaceholder": "Claude Code · MacBook",
+      "access": "Access",
+      "create": "Create token",
+      "tooManyTokens": "You already have {max, number} tokens. Revoke one you don't use to create another.",
+      "createdTitle": "Token created",
+      "createdDescription": "Copy it now. You won't see it again.",
+      "token": "Token",
+      "done": "Done",
+      "setup": "Set up an assistant",
+      "setupHint": "Replace {placeholder} with your token. A new token shows these with it filled in.",
+      "claudeCode": "Claude Code · run in a terminal",
+      "cursor": "Cursor · add to ~/.cursor/mcp.json",
+      "copy": "Copy {what}",
+      "copied": "Copied.",
+      "copyFailed": "Couldn't copy. Select the text and copy it yourself.",
+      "revoke": "Revoke {name}",
+      "revokeTitle": "Revoke “{name}”?",
+      "revokeDescription": "Assistants using this token lose access at once. This can't be undone.",
+      "revokeConfirm": "Revoke"
     },
     "confirm": {
       "title": "Confirm it's you",

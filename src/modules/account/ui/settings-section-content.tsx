@@ -6,6 +6,7 @@ import type { Settings } from '../core/settings';
 import type { SettingsSection } from '../core/settings-sections';
 import { AccountSection } from './account-section';
 import { AppearanceSection } from './appearance-section';
+import { AssistantsSettings } from './assistants-settings';
 import { GoogleLinkSettings } from './google-link-settings';
 import { PasskeysSettings } from './passkeys-settings';
 
@@ -38,6 +39,8 @@ export function SettingsSectionContent({
           )}
         </div>
       );
+    case 'assistants':
+      return <AssistantsSettings />;
     case 'storage':
       return storage;
   }
