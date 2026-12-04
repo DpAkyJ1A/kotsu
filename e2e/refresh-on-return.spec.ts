@@ -14,7 +14,7 @@ import { signInWithCode, test, userIdOf } from './fixtures';
 const BASE62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const TOKEN_RANDOM_LENGTH = 43;
 const TOKEN_PREFIX_LENGTH = 12;
-const MIN_GAP_BETWEEN_REFRESHES_MS = 10_000;
+const MIN_GAP_BETWEEN_REFRESHES_MS = 3_000;
 
 test.use({ locale: 'en-US' });
 
@@ -129,9 +129,34 @@ test('a shelf made in another window shows once this window takes the focus back
 
   await createShelfThroughMcp(baseURL ?? '', token, 'Made beside');
   await leaveTheLastRefreshBehind(page);
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('blur'));
+    window.dispatchEvent(new Event('focus'));
+  });
 
   await expect(
     sidebar.getByRole('link', { name: 'Made beside' }),
+  ).toBeVisible();
+});
+
+test('a look back soon after the last refresh still shows what the assistant made meanwhile', async ({
+  page,
+  baseURL,
+  db,
+  visitor,
+}) => {
+  const token = await createWriteToken(db, visitor.email);
+  const sidebar = sidebarShelvesOf(page);
+  await expect(sidebar).toBeVisible();
+  await leaveTheLastRefreshBehind(page);
+  await hideAndShow(page);
+
+  await createShelfThroughMcp(baseURL ?? '', token, 'Made while you looked');
+  await page.clock.fastForward(1_000);
+  await hideAndShow(page);
+  await page.clock.fastForward(MIN_GAP_BETWEEN_REFRESHES_MS);
+
+  await expect(
+    sidebar.getByRole('link', { name: 'Made while you looked' }),
   ).toBeVisible();
 });
