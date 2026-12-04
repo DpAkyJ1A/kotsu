@@ -114,7 +114,9 @@ style is read once, and it slides back (`useSlideBack`). With reduced motion not
 fade. The screen carries `data-no-swipe-back`, which turns off the browser's back swipe (`theme.css`:
 `overscroll-behavior-x: none`).
 
-Each decision replaces one toast with Undo (`useDecisionToast`). After the last card the screen shows the summary
+Each decision replaces one toast with Undo (`useDecisionToast`): it closes the previous toast and opens a new one with
+its own id. Sonner removes a closing toast by id 0.2 s later, so reusing one id lost the toast of an answer given just
+after an Undo or an auto-close. After the last card the screen shows the summary
 (`SessionDone`), counted from the deck itself (`core/summary.ts`), so Undo still works on it: Got it, Review and Skipped,
 the minutes from the start to the last answer, and each doc's got-it share when the deck came from more than one.
 Done calls `finishSession` and goes back to the Practice tab; Repeat the N (only with cards to review) calls

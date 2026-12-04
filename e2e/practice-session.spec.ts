@@ -171,6 +171,14 @@ function questionOf(page: Page) {
   return page.getByRole('main').getByRole('heading', { level: 2 });
 }
 
+function undoInTheToast(page: Page, decided: string) {
+  return page
+    .getByRole('region', { name: 'Notifications' })
+    .getByRole('listitem')
+    .filter({ hasText: decided })
+    .getByRole('button', { name: 'Undo' });
+}
+
 test('answers with the keys, turns the card with Space or a click to its coloured answer, and steps back with ⌘Z', async ({
   page,
   db,
@@ -247,20 +255,14 @@ test('answers with the buttons, undoes from the toast, even mid-flight, and fini
   await expect(page.getByText('the kitchen')).toBeVisible();
   await page.getByRole('button', { name: 'Review' }).click();
   await expect(questionOf(page)).toHaveText('el horno');
-  await page
-    .getByRole('region', { name: 'Notifications' })
-    .getByRole('button', { name: 'Undo' })
-    .click();
+  await undoInTheToast(page, 'Review · la cocina').click();
   await expect(questionOf(page)).toHaveText('la cocina');
   await expect
     .poll(() => answerOf(db, sessionId, 0))
     .toEqual({ result: null, status: 'new' });
 
   await page.getByRole('button', { name: 'Got it' }).click();
-  await page
-    .getByRole('region', { name: 'Notifications' })
-    .getByRole('button', { name: 'Undo' })
-    .dispatchEvent('click');
+  await undoInTheToast(page, 'Got it · la cocina').dispatchEvent('click');
   await expect(questionOf(page)).toHaveText('la cocina');
   await expect(topCardOf(page)).toHaveCSS('rotate', '0deg');
 
