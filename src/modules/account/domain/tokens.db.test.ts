@@ -8,6 +8,7 @@ import { dbTest as test } from '@/server/db/testing';
 import { AppError } from '@/server/domain';
 
 import { MAX_TOKENS } from '../core/api-token';
+import { recordTokenUse } from './record-token-use';
 import { NOW, signIn } from './testing';
 import {
   createToken,
@@ -16,7 +17,6 @@ import {
   renameToken,
   revokeToken,
 } from './tokens';
-import { verifyToken } from './verify-token';
 
 describe('createToken', () => {
   test('gives the raw token once and lists it by name, prefix and scope', async ({
@@ -185,7 +185,7 @@ describe('regenerateToken', () => {
   }) => {
     const ada = await signIn(db, 'ada@example.com');
     const old = await createToken(ada, { name: 'Cursor', scope: 'read' });
-    await verifyToken({ db, now: NOW }, old.raw);
+    await recordTokenUse({ db, now: NOW }, old.raw);
 
     const { token, raw } = await regenerateToken(ada, { id: old.token.id });
 
@@ -196,8 +196,8 @@ describe('regenerateToken', () => {
       prefix: raw.slice(0, 12),
       lastUsedAt: null,
     });
-    expect(await verifyToken({ db, now: NOW }, old.raw)).toBeNull();
-    expect(await verifyToken({ db, now: NOW }, raw)).toMatchObject({
+    expect(await recordTokenUse({ db, now: NOW }, old.raw)).toBeNull();
+    expect(await recordTokenUse({ db, now: NOW }, raw)).toMatchObject({
       userId: ada.userId,
       scope: 'read',
     });
@@ -216,7 +216,7 @@ describe('regenerateToken', () => {
     await expect(regenerateToken(bea, { id: token.id })).rejects.toEqual(
       new AppError('NOT_FOUND'),
     );
-    expect(await verifyToken({ db, now: NOW }, raw)).toMatchObject({
+    expect(await recordTokenUse({ db, now: NOW }, raw)).toMatchObject({
       userId: ada.userId,
     });
   });

@@ -1,0 +1,50 @@
+import 'server-only';
+
+import { createMcpHandler } from '@modelcontextprotocol/server';
+
+import type { TokenScope } from '@/lib/token-scopes';
+
+import type { McpTool } from './define-tool';
+import type { McpAccess } from './mcp-access';
+import { mcpServer } from './mcp-server';
+
+type McpRouteOptions = {
+  authenticate: (request: Request) => Promise<McpAccess>;
+  tools: McpTool[];
+};
+
+export function createMcpRoute({ authenticate, tools }: McpRouteOptions) {
+  return async (request: Request) => {
+    const access = await authenticate(request);
+    switch (access.status) {
+      case 'unauthenticated':
+        return refusal(401, 'Missing or unknown token', {
+          'WWW-Authenticate': 'Bearer',
+        });
+      case 'rate_limited':
+        return refusal(429, 'Too many requests', {
+          'Retry-After': String(access.retryAfterSeconds),
+        });
+      case 'allowed': {
+        const allowedTools = toolsFor(access.scope, tools);
+        const handler = createMcpHandler(() =>
+          mcpServer(access.ctx, allowedTools),
+        );
+        return handler.fetch(request);
+      }
+      default:
+        return access satisfies never;
+    }
+  };
+}
+
+function toolsFor(scope: TokenScope, tools: McpTool[]) {
+  return scope === 'read_write' ? tools : tools.filter((tool) => tool.readOnly);
+}
+
+function refusal(status: number, message: string, headers: HeadersInit) {
+  return Response.json(
+    { jsonrpc: '2.0', error: { code: -32000, message }, id: null },
+    { status, headers },
+  );
+}

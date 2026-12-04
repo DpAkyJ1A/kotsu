@@ -9,6 +9,13 @@ Action that takes the user from the session, refreshes the page after a write an
 (`{ ok: true, data }`, or `{ ok: false, error: { code } }` with an `AppError` code; any other failure is logged and
 answered as `INTERNAL`). `answer()` in the same file answers the same way without the refresh, for a route handler
 (which can't refresh a page) that has to stand in for an action, as the save a closing tab sends with `keepalive` does.
+`mcp/` serves MCP: `createMcpRoute({ authenticate, tools })` asks `authenticate` about each request first (401 with
+a `Bearer` challenge, 429 with `Retry-After`) and then answers it with a fresh server holding only the tools the token's
+scope allows: a read token doesn't see the write tools at all. Nothing is kept between requests. `defineTool()` makes a
+tool of a name, a description, a Zod input, `readOnly` (which also gives its MCP annotations) and a domain call with a
+`format` for its text; an `AppError` comes back as a tool error with its code, anything else is logged and answered as
+`INTERNAL` (`errorCode()` in `domain.ts`, shared with the actions). The app wires the account's `mcpAccess` and the
+modules' tools into the route.
 `storageQuotaOf()` in `storage-quota.ts` gives a user's storage quota in bytes: their own
 (`user_settings.storage_quota_bytes`, for a plan with more room later), else `STORAGE_QUOTA_MB` megabytes of a
 million bytes, else `null`, no limit, as on a server of your own.
