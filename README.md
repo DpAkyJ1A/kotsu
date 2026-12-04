@@ -11,7 +11,10 @@ Early days. The repository holds the project skeleton, the design tokens (light 
 the basic UI kit (buttons, fields, select, switch, checkbox, segmented control, radio cards, chips, tooltips) with its
 overlays (dialog, drawer, popover, dropdown menu, toasts with Undo) and the ⌘K command palette, shown in
 Storybook (`pnpm storybook`). The interface speaks English and Russian: the browser's language picks one until
-the user does, from the sign-in page on. Signing in works: enter your email, type the 6-digit code from the email
+the user does, from the sign-in page on. A guest at `/` sees a one-screen landing: the headline, Sign in, the code on
+GitHub and a desk of pieces drawn by status, from one list in code: what works is a small live UI, what is being built
+is a blueprint, what comes next is a pencil sketch; a piece can be dragged around and a tap plays it. Someone signed in
+goes from `/` straight to the calendar. Signing in works: enter your email, type the 6-digit code from the email
 (the first code creates the account), and private pages open; sessions live in Postgres. Continue with Google does the same in one step, and
 lands in the account of the same email if it was made with a code. On a device with Touch ID, Face ID or a screen
 lock, Kotsu then offers that device a passkey once, and the next sign-in picks it from the email field's

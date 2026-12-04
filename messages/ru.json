@@ -419,6 +419,51 @@
       }
     }
   },
+  "landing": {
+    "description": "Заметки, карточки, привычки и фокус в одном спокойном месте, и твой ИИ рядом.",
+    "heading": "Тренируй что угодно, каждый день.",
+    "signIn": "Войти",
+    "github": "GitHub",
+    "openSource": "Открытый код на GitHub",
+    "freeAndOpenSource": "бесплатно, открытый код",
+    "tryMoving": "подвигай их",
+    "tapToTry": "нажми и попробуй",
+    "featuresHeading": "Что умеет Kotsu",
+    "featureStatus": "{feature}: {status}",
+    "features": {
+      "docs": "Доки и карточки",
+      "practice": "Тренировка",
+      "search": "Поиск",
+      "assistant": "ИИ-ассистент",
+      "calendar": "Календарь",
+      "clock": "Часы для фокуса",
+      "sheets": "Таблицы"
+    },
+    "status": {
+      "ready": "Готово",
+      "building": "В работе",
+      "next": "Дальше"
+    },
+    "samples": {
+      "docTitle": "Неправильные глаголы",
+      "docCounts": "3 карточки, 1 на повтор",
+      "firstQuestion": "ser или estar?",
+      "firstAnswer": "ser\u00a0— что это, estar\u00a0— какое",
+      "secondQuestion": "tener → tuve",
+      "reviewStatus": "Повторить",
+      "newStatus": "Новая",
+      "practiceSet": "Испанский, кухня",
+      "practiceWord": "la cocina",
+      "practiceAnswer": "кухня",
+      "searchQuery": "неправ прош",
+      "searchGroup": "Доки",
+      "firstResult": "<mark>Неправ</mark>ильные глаголы в <mark>прош</mark>едшем",
+      "secondResult": "pasado\u00a0— <mark>прош</mark>лое",
+      "assistantPrompt": "Добавь 5 карточек про еду",
+      "assistantResult": "+5 карточек",
+      "sheetsColumn": "Неделя"
+    }
+  },
   "ui": {
     "close": "Закрыть",
     "notifications": "Уведомления",
