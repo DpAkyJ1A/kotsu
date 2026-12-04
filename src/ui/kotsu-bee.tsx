@@ -41,14 +41,16 @@ export function KotsuBee({ size }: { size: number }) {
         </clipPath>
       </defs>
       <g transform="translate(-28 -70) scale(.9)">
-        <path
-          fill="url(#kotsu-bee-wing-right)"
-          d="M524 392C552 319 609 268 675 268C734 262 786 302 805 361C830 443 766 529 674 563C616 584 551 553 526 487C510 448 510 426 524 392Z"
-        />
-        <path
-          fill="url(#kotsu-bee-wing-left)"
-          d="M198 374C222 293 293 252 379 253C483 248 561 332 591 431C609 490 606 548 584 563C524 610 444 635 377 623C270 604 191 519 195 419C195 403 196 389 198 374Z"
-        />
+        <g data-slot="bee-wings">
+          <path
+            fill="url(#kotsu-bee-wing-right)"
+            d="M524 392C552 319 609 268 675 268C734 262 786 302 805 361C830 443 766 529 674 563C616 584 551 553 526 487C510 448 510 426 524 392Z"
+          />
+          <path
+            fill="url(#kotsu-bee-wing-left)"
+            d="M198 374C222 293 293 252 379 253C483 248 561 332 591 431C609 490 606 548 584 563C524 610 444 635 377 623C270 604 191 519 195 419C195 403 196 389 198 374Z"
+          />
+        </g>
         <g fill="none" stroke="#7151e6" strokeLinecap="round" strokeWidth={43}>
           <path d="M725 600C726 520 747 490 785 452" />
           <path d="M858 600C871 520 900 488 940 460" />

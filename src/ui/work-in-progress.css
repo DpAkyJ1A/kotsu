@@ -1,0 +1,145 @@
+@theme {
+  --animate-bee-wings: bee-wings 110ms ease-in-out infinite alternate;
+  --animate-bee-hover: bee-hover 1.1s ease-in-out infinite alternate;
+  --animate-meadow-bee-x: meadow-bee-x 10s infinite;
+  --animate-meadow-bee-y: meadow-bee-y 10s infinite;
+  --animate-meadow-bee-turn: meadow-bee-turn 10s infinite;
+  --animate-meadow-nod-1: meadow-nod 10s infinite;
+  --animate-meadow-nod-2: meadow-nod 10s 3s infinite;
+  --animate-meadow-nod-3: meadow-nod 10s 6s infinite;
+  --animate-meadow-pollen-1: meadow-pollen 10s infinite;
+  --animate-meadow-pollen-2: meadow-pollen 10s 3s infinite;
+  --animate-meadow-pollen-3: meadow-pollen 10s 6s infinite;
+
+  @keyframes bee-wings {
+    to {
+      transform: scaleY(0.55) rotate(-5deg);
+    }
+  }
+  @keyframes bee-hover {
+    to {
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes meadow-bee-x {
+    0%,
+    14% {
+      transform: translateX(54px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+    }
+    30%,
+    44% {
+      transform: translateX(204px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+    }
+    60%,
+    74% {
+      transform: translateX(354px);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+    }
+    85% {
+      transform: translateX(250px);
+      animation-timing-function: linear;
+    }
+    93% {
+      transform: translateX(-20px);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+    }
+    100% {
+      transform: translateX(54px);
+    }
+  }
+  @keyframes meadow-bee-y {
+    0%,
+    14% {
+      transform: translateY(76px);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+    }
+    22% {
+      transform: translateY(-2px);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+    }
+    30%,
+    44% {
+      transform: translateY(36px);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+    }
+    52% {
+      transform: translateY(20px);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+    }
+    60%,
+    74% {
+      transform: translateY(91px);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+    }
+    85% {
+      transform: translateY(-20px);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+    }
+    93% {
+      transform: translateY(20px);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+    }
+    100% {
+      transform: translateY(76px);
+    }
+  }
+  @keyframes meadow-bee-turn {
+    0%,
+    74% {
+      transform: scaleX(1);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+    }
+    76.2%,
+    93% {
+      transform: scaleX(-1);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+    }
+    95.2%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes meadow-nod {
+    0% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+    }
+    2.5% {
+      transform: rotate(5deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+    }
+    10%,
+    14% {
+      transform: rotate(0deg);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+    }
+    16% {
+      transform: rotate(-3deg);
+      animation-timing-function: cubic-bezier(0.45, 0, 0.35, 1);
+    }
+    22%,
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+  @keyframes meadow-pollen {
+    0%,
+    13.5% {
+      opacity: 0;
+      transform: translateY(0);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+    }
+    15% {
+      opacity: 1;
+      transform: translateY(-2px);
+      animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+    }
+    25%,
+    100% {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+  }
+}
