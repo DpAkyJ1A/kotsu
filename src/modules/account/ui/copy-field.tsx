@@ -4,7 +4,7 @@ import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
-import { Button } from '@/ui/button';
+import { IconButton } from '@/ui/icon-button';
 import { CheckIcon, CopyIcon, XIcon } from '@/ui/icons';
 
 import { type CopyState, useCopyText } from '../hooks/use-copy-text';
@@ -15,7 +15,7 @@ export function CopyField({ label, value, isSecret = false }: CopyFieldProps) {
   const labelId = useId();
 
   return (
-    <figure aria-labelledby={labelId} className="@container grid gap-1.5">
+    <figure aria-labelledby={labelId} className="grid gap-1.5">
       <figcaption id={labelId} className="text-sm font-semibold">
         {label}
       </figcaption>
@@ -51,23 +51,16 @@ function CopyButton({ label, value }: Omit<CopyFieldProps, 'isSecret'>) {
 
   return (
     <>
-      <Button
-        variant="ghost"
+      <IconButton
         size="sm"
-        className={cn(
-          'size-8 shrink-0 gap-1.5 px-0 @sm:w-auto @sm:px-2.5',
-          STATE_LOOK[state],
-        )}
+        label={`${t(`copyStates.${state}`)} ${label}`}
+        className={cn('shrink-0', STATE_LOOK[state])}
         onClick={() => {
           copy(value);
         }}
       >
         <CopyStateIcon state={state} />
-        <span className="sr-only @sm:not-sr-only">
-          {t(`copyStates.${state}`)}
-        </span>
-        <span className="sr-only">{` ${label}`}</span>
-      </Button>
+      </IconButton>
       <span role="status" className="sr-only">
         {state === 'copied' && t('copied')}
         {state === 'failed' && t('copyFailed')}
