@@ -15,6 +15,9 @@ updates:
     groups:
       better-auth:
         patterns: ['better-auth', '@better-auth/*']
+      # Storybook's packages share one version and work only together, majors included
+      storybook:
+        patterns: ['storybook', '@storybook/*', 'eslint-plugin-storybook']
       # Majors come one per PR: they are the ones that break
       minor-and-patch:
         update-types: [minor, patch]
