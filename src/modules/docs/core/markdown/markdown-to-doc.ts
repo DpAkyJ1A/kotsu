@@ -36,6 +36,7 @@ export function cardBlocks(
         raw: '',
         question: oneLine(front),
         answer: withCards(lexBlocks(back)),
+        isClosed: true,
       }),
       newId,
     ),
