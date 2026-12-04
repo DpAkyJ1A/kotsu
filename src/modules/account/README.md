@@ -38,9 +38,15 @@ only its SHA-256 hash, so a leaked database lets no one in, and its first 12 cha
 can read, or read and write; a person holds up to 20 (`LIMIT` after that), and they don't expire. `listTokens` lists
 the newest first, `renameToken` changes the name, `regenerateToken` swaps the secret for a new one shown once (same
 name and access; the old one stops working at once, and «last used» starts over), `revokeToken` deletes one. Access
-can't change on a live token. `verifyToken` takes what a client sends, finds the token by its hash,
-marks it as used now and answers with its owner and scope, or `null` for anything else: a revoked token, a typo, a
-string that isn't a token at all (refused without a query).
+can't change on a live token. `recordTokenUse` takes what a client sends and, in one statement, finds the token by its
+hash, marks it as used now and counts the request in its owner's minute (`mcp_rate_limit`, one counter per person
+whatever the token); it answers with the owner, the scope and the requests this minute, or `null` for anything else: a
+revoked token, a typo, a string that isn't a token at all (refused without a query).
+
+MCP access: the `mcp.ts` door gives the `/api/mcp` route `mcpAccess`, which reads the `Authorization: Bearer` header
+and answers `unauthenticated` (no token, or one `recordTokenUse` doesn't know), `rate_limited` from the 61st request
+of a minute with the seconds until the next one, or `allowed` with the owner's `Ctx` and the token's scope. Every
+request counts, connecting and listing tools too.
 
 The AI assistants section shows the MCP server address (`/api/mcp` on the page's own origin), the tokens and the
 setup for Claude Code and Cursor (`core/mcp-setup.ts`). The window lives in the layout, so the tokens load only when

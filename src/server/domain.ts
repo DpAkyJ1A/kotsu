@@ -23,6 +23,12 @@ export class AppError extends Error {
   }
 }
 
+export function errorCode(error: unknown): AppErrorCode {
+  if (error instanceof AppError) return error.code;
+  console.error(error);
+  return 'INTERNAL';
+}
+
 export function query<Input extends z.ZodType, Result>(
   schema: Input,
   run: (ctx: Ctx, input: z.output<Input>) => Promise<Result>,

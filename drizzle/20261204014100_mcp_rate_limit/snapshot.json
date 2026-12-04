@@ -1,0 +1,155 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "cba3b1f6-cb64-4c1c-83b6-81d1a5227f45",
+  "prevIds": [
+    "3fc3f069-ceee-4acd-94a3-82e88fab7638"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "mcp_rate_limit"
+      ],
+      "writes": [
+        "s|tbl|public.mcp_rate_limit",
+        "n|tbl|public.mcp_rate_limit",
+        "e|tbl|public.mcp_rate_limit",
+        "n|rel|public.mcp_rate_limit",
+        "n|type|public.mcp_rate_limit",
+        "n|rel|public.mcp_rate_limit_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "mcp_rate_limit"
+      ],
+      "writes": [
+        "s|fk|public.mcp_rate_limit.mcp_rate_limit_user_id_user_id_fkey",
+        "n|fk|public.mcp_rate_limit.mcp_rate_limit_user_id_user_id_fkey",
+        "e|fk|public.mcp_rate_limit.mcp_rate_limit_user_id_user_id_fkey",
+        "n|con|public.mcp_rate_limit.mcp_rate_limit_user_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.mcp_rate_limit",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.mcp_rate_limit.user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "mcp_rate_limit",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mcp_rate_limit",
+        "name": "user_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mcp_rate_limit",
+        "name": "window_start",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mcp_rate_limit",
+        "name": "count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mcp_rate_limit",
+        "name": "mcp_rate_limit_user_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mcp_rate_limit",
+        "name": "mcp_rate_limit_pkey",
+        "columns": [
+          "user_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mcp_rate_limit",
+        "name": "mcp_rate_limit_count_positive",
+        "value": "\"count\" > 0",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

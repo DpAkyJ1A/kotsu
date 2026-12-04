@@ -5,7 +5,7 @@ import { unstable_rethrow } from 'next/navigation';
 
 import { getCtx } from './ctx/get-ctx';
 import type { Ctx } from './ctx/load-ctx';
-import { AppError, type AppErrorCode } from './domain';
+import { type AppErrorCode, errorCode } from './domain';
 
 export type ActionResult<Result> =
   { ok: true; data: Result } | { ok: false; error: { code: AppErrorCode } };
@@ -29,12 +29,6 @@ export async function answer<Input, Result>(
     return { ok: true, data: await run(ctx, input) };
   } catch (error) {
     unstable_rethrow(error);
-    return { ok: false, error: { code: codeOf(error) } };
+    return { ok: false, error: { code: errorCode(error) } };
   }
-}
-
-function codeOf(error: unknown): AppErrorCode {
-  if (error instanceof AppError) return error.code;
-  console.error(error);
-  return 'INTERNAL';
 }
