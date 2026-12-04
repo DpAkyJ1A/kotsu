@@ -21,7 +21,9 @@ that came in; attribute values, of nodes and of marks alike, are checked against
 the root must be a `doc`.
 
 Docs go to and from Markdown through `core/markdown/`, for MCP, export and the answers in the card index:
-`docToMarkdown(doc)` and `markdownToDoc(markdown, { newId })`, both pure (the caller passes `newId`, a uuid maker).
+`docToMarkdown(doc, cardStatuses?)` and `markdownToDoc(markdown, { newId })`, both pure (the caller passes `newId`, a uuid maker).
+Given the statuses of the doc's cards (by block id), `docToMarkdown` marks each card `<details data-status="review">`
+(`new` when it has none); `markdownToDoc` drops any attribute of `<details>`, so that Markdown can come back as it went.
 Reading uses the lexer of `marked` and the rest is Kotsu's own ([ADR 0005](../../../docs/adr/0005-own-markdown-converter.md)).
 The Markdown is CommonMark with GitHub's strikethrough and checklists, plain wherever Markdown can say it: `#` to
 `###`, `**bold**`, `_italic_`, `~~strike~~`, `` `code` ``, `-` and `1.` lists, `- [x]`, `>` quotes, fenced code and
@@ -64,7 +66,8 @@ and MCP will (stage 4).
 
 The doors: `api.ts` gives other modules' domain code `createDocFromMarkdown` and `cardCountOf(markdown)`, the number of
 cards Markdown makes (onboarding shows it on a template's tile); `loaders.ts` gives the doc page `loadDoc`, which turns `NOT_FOUND` and `VALIDATION` into the not-found page;
-`actions.ts` gives the editor `saveDocAction`; `routes.ts` gives `src/app/api/docs/save` the save a closing tab sends
+`mcp.ts` gives `/api/mcp` the `read_doc` tool (task 2.4, `domain/mcp-tools.ts`: `getDoc`, then `docToMarkdown` with the
+card statuses; another user's doc or a sheet is `NOT_FOUND`); `actions.ts` gives the editor `saveDocAction`; `routes.ts` gives `src/app/api/docs/save` the save a closing tab sends
 (below) and `src/app/api/docs/[itemId]/anchors` a doc's headings and cards and one of its blocks (below); and `index.ts` gives Settings → Storage `DocCeiling` (below) and the page `DocEditor`: the doc bar (below: `DocBreadcrumb` from `shelves`, drawn from the
 doc and shelf the page passes in, the formatting toolbar, the save status and the outline), then the title from `shelves`
 (`DocTitle`) above the body in a column; `DocEditor` draws both, since only it holds the editor that Enter in the title

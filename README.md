@@ -101,7 +101,10 @@ into a new order too, by mouse, by a long press on a phone, or from the keyboard
 offers it in the address bar, an iPhone adds it with Share → Add to Home Screen, and it opens in a window of its own,
 without the browser's bars, its title bar in the colours of the theme you picked. And it runs on your own server: one
 Docker Compose command starts the app with its database (see [Self-hosting](#self-hosting)). The privacy policy at
-`/privacy` opens without an account, in English and Russian, and the sign-in page links to it.
+`/privacy` opens without an account, in English and Russian, and the sign-in page links to it. Settings → AI assistants (MCP)
+makes personal tokens for Claude Code, Cursor and other assistants, and one connected with a token can search your
+shelves, docs and cards, list your shelves and cards (with each card's status and when you last practised it) and read a
+doc as Markdown.
 
 ## Tech stack
 

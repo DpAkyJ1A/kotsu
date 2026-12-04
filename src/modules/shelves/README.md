@@ -18,6 +18,9 @@ removes it, and deleting a shelf removes its items. Renaming and moving leave `v
 body, so a rename never conflicts with an open editor. Another user's shelf or item, or an item to go after that sits
 on another shelf, answers `NOT_FOUND`.
 
+The `mcp.ts` door gives `/api/mcp` the `list_shelves` tool (task 2.4, `domain/mcp-tools.ts`): `getNavigation` as JSON,
+each shelf with its items under it (`core/shelf-tree.ts`), only ids, names, kinds and titles.
+
 The doors: `api.ts` gives other modules' domain code `createShelf` (onboarding makes a template's shelves with it),
 `createItem` and the `Item` it answers (a doc made from Markdown starts with it),
 `hasRoomForBody` (the doc save adds it to its `update … where`, so it only fits a statement on `item`) and

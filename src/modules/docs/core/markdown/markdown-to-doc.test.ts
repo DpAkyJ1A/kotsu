@@ -201,6 +201,13 @@ describe('markdownToDoc', () => {
     );
   });
 
+  test('a card keeps no attributes of its details tag, so a doc read with its card statuses can be written back', () => {
+    readsAs(
+      '<details data-status="review">\n<summary>¿ser?</summary>\n\nto be\n\n</details>\n',
+      docOf(card([text('¿ser?')], paragraph('to be'))),
+    );
+  });
+
   test('a card with no summary has an empty question', () => {
     readsAs(
       '<details>\n\nto be\n\n</details>\n',

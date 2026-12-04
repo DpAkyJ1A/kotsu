@@ -22,3 +22,9 @@ new row, and one back after more than seven days is new again. Readers see only 
 `domain/live-cards.ts`, and other modules through `api.ts` (`getShelf` in `shelves` counts a shelf's cards with it);
 `cardStatusesIn(ctx, itemId)` gives the statuses of a doc's live cards by block id.
 `setCardStatus(ctx, id, status)` is how practice records an answer.
+
+`listCards(ctx, { shelfId?, itemId?, status?, offset })` (task 2.4) lists live cards in the order they stand on the
+shelves (shelf, doc, card), `CARDS_PER_PAGE` (200) at a time, with `total` and `nextOffset` (`null` on the last page),
+each with its question as plain text, its answer as Markdown, its status and `lastSeen`, the latest `answered_at` of it in
+`practice_session_card` (`null` if never answered). The `mcp.ts` door gives `/api/mcp` the `list_cards` tool over it
+(`domain/mcp-tools.ts`), answering the list as JSON.
