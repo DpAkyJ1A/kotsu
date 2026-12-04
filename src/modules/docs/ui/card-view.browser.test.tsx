@@ -110,6 +110,10 @@ function hideAnswer(index = 0) {
   return page.getByRole('button', { name: 'Hide answer' }).nth(index);
 }
 
+function touch(target: Locator) {
+  target.element().dispatchEvent(new Event('touchstart', { bubbles: true }));
+}
+
 function answerOf(body: Locator, index = 0) {
   return body.element().querySelectorAll('[data-type=detailsContent]')[index];
 }
@@ -329,6 +333,55 @@ describe('opening and closing', () => {
     expect(editorOf(body).state.selection.from).toBe(
       positionOf(body, 'Intro') + 'Intro'.length,
     );
+  });
+
+  test.each([
+    ['arrow', () => showAnswer()],
+    ['status chip', () => page.getByText('New', { exact: true })],
+  ])(
+    'a touch on the %s takes the focus out of the text, so a phone neither shows the keyboard nor scrolls to the caret',
+    async (_, target) => {
+      const body = await renderDoc(
+        docOf(
+          paragraph('Intro'),
+          card('Why?', [paragraph('To grow')], CARD_ID),
+        ),
+      );
+      await caretAfter(body, 'Intro');
+
+      touch(target());
+
+      await expect.element(body).not.toHaveFocus();
+    },
+  );
+
+  test.each([
+    ['arrow', () => showAnswer()],
+    ['status chip', () => page.getByText('New', { exact: true })],
+  ])(
+    'a press on the %s does not take the focus from the text',
+    async (_, target) => {
+      await renderDoc(docOf(card('Why?', [paragraph('To grow')], CARD_ID)));
+      const press = new MouseEvent('mousedown', {
+        bubbles: true,
+        cancelable: true,
+      });
+
+      target().element().dispatchEvent(press);
+
+      expect(press.defaultPrevented).toBe(true);
+    },
+  );
+
+  test('a touch on the question keeps the focus in the text', async () => {
+    const body = await renderDoc(
+      docOf(paragraph('Intro'), card('Why?', [paragraph('To grow')], CARD_ID)),
+    );
+    await caretAfter(body, 'Intro');
+
+    touch(body.getByText('Why?'));
+
+    await expect.element(body).toHaveFocus();
   });
 
   test('⌘⇧Enter closes the card around the caret and takes the caret to its question', async () => {

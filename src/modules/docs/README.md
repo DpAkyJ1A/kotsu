@@ -269,7 +269,10 @@ Details' own view, its open attribute and two of its keys are replaced:
 - **The view** (`ui/card-view.tsx`, a React node view redrawn whenever its decorations change, since Tiptap's skips a
   redraw when only they do): the arrow (a button with a tooltip, «Show answer ⌘⇧↵» / «Hide answer», and
   `aria-expanded`), the card icon, the question with a «Question» hint while it is empty, and the status chip. The
-  arrow toggles the card and leaves the caret where it was.
+  arrow toggles the card and leaves the caret where it was. A touch on the card off its text (the arrow, the icon, the
+  chip) takes the focus out of the text first: while the text has the focus, Chrome on Android shows the keyboard on
+  any tap and scrolls back to the caret, wherever it is, even when the tap is cancelled. A mouse press there does not take
+  the focus either, so a click leaves the caret in the text.
 - **The keys** (`core/card-commands.ts`): Enter in the question opens the card and moves the caret to the start of the
   answer, adding nothing; Enter on the empty last line of an answer that has more leaves the
   card for the line under it (Details' own check never matches, because UniqueID gives that line an id);
