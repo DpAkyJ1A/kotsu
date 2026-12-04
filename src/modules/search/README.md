@@ -21,6 +21,11 @@ and sheets (at most 10) and live cards (at most 10).
   `MAX_LEAD` characters, from a word start, after a "…": `ts_headline` counts a long link as one word, and a few of
   them would push the match out of the two lines the results show. An item found by its title alone has no snippet.
 
+## Over MCP
+
+The `mcp.ts` door gives `/api/mcp` the `search` tool (task 2.4, `domain/mcp-tools.ts`): the same `search({ q })`, answered as
+JSON, a snippet joined into one line of text without its marks.
+
 ## In the app
 
 - **`GET /api/search?q=`** (`routes.ts`) answers `search` for the signed-in person.

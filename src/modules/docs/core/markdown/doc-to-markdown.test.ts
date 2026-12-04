@@ -189,6 +189,41 @@ describe('docToMarkdown', () => {
     );
   });
 
+  test('with the statuses of its cards, a doc marks each card with its status, new when it has none yet', () => {
+    const HOUSE = '0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f01';
+    const DOG = '0e5a8a34-6f0e-4f5c-9a46-0b1d3c2e9f02';
+    const doc = docOf(
+      {
+        ...card([text('la casa')], paragraph('the house')),
+        attrs: { blockId: HOUSE },
+      },
+      {
+        ...card([text('el perro')], paragraph('the dog')),
+        attrs: { blockId: DOG },
+      },
+    );
+
+    expect(docToMarkdown(doc, { [HOUSE]: 'review' })).toBe(
+      [
+        '<details data-status="review">',
+        '<summary>la casa</summary>',
+        '',
+        'the house',
+        '',
+        '</details>',
+        '',
+        '<details data-status="new">',
+        '<summary>el perro</summary>',
+        '',
+        'the dog',
+        '',
+        '</details>',
+        '',
+      ].join('\n'),
+    );
+    expect(docToMarkdown(doc)).not.toContain('data-status');
+  });
+
   test('an empty doc is an empty string', () => {
     expect(docToMarkdown(docOf(paragraph()))).toBe('');
   });

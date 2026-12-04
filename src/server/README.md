@@ -15,7 +15,8 @@ scope allows: a read token doesn't see the write tools at all. Nothing is kept b
 tool of a name, a description, a Zod input, `readOnly` (which also gives its MCP annotations) and a domain call with a
 `format` for its text; an `AppError` comes back as a tool error with its code, anything else is logged and answered as
 `INTERNAL` (`errorCode()` in `domain.ts`, shared with the actions). The app wires the account's `mcpAccess` and the
-modules' tools into the route.
+modules' tools into the route. Tests call a tool as a client would with `connectAs(ctx, tools)` and `callTool(client, name,
+args)` from `mcp/testing.ts`, which skip the token.
 `storageQuotaOf()` in `storage-quota.ts` gives a user's storage quota in bytes: their own
 (`user_settings.storage_quota_bytes`, for a plan with more room later), else `STORAGE_QUOTA_MB` megabytes of a
 million bytes, else `null`, no limit, as on a server of your own.
