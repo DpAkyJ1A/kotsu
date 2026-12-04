@@ -29,6 +29,7 @@ export const MODULE_DEPENDENCIES: Record<string, readonly string[]> = {
     'practice',
   ],
   clock: [],
+  landing: [],
 };
 
 const MODULE_FOLDERS = ['core', 'domain', 'ui', 'hooks'];

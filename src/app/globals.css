@@ -1,3 +1,4 @@
 @import 'tailwindcss';
 @import '../ui/theme.css';
 @import '../ui/work-in-progress.css';
+@import '../modules/landing/ui/landing.css';

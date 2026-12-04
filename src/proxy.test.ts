@@ -54,7 +54,7 @@ describe('proxy', () => {
     expect(getRedirectUrl(response)).toBeNull();
   });
 
-  test.each(['/sign-in', '/sign-in/code', '/privacy'])(
+  test.each(['/', '/sign-in', '/sign-in/code', '/privacy'])(
     'lets anyone open %s',
     (path) => {
       expect(getRedirectUrl(visit(path))).toBeNull();

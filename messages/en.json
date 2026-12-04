@@ -419,6 +419,51 @@
       }
     }
   },
+  "landing": {
+    "description": "Notes, flashcards, habits and focus in one calm place, with your AI alongside.",
+    "heading": "Practise anything, every day.",
+    "signIn": "Sign in",
+    "github": "GitHub",
+    "openSource": "Open source on GitHub",
+    "freeAndOpenSource": "free and open source",
+    "tryMoving": "try moving these",
+    "tapToTry": "tap to try",
+    "featuresHeading": "What Kotsu does",
+    "featureStatus": "{feature}: {status}",
+    "features": {
+      "docs": "Docs & cards",
+      "practice": "Practice",
+      "search": "Search",
+      "assistant": "AI assistant",
+      "calendar": "Calendar",
+      "clock": "Focus clock",
+      "sheets": "Sheets"
+    },
+    "status": {
+      "ready": "Ready",
+      "building": "Building now",
+      "next": "Next"
+    },
+    "samples": {
+      "docTitle": "Irregular verbs",
+      "docCounts": "3 cards, 1 to review",
+      "firstQuestion": "ser or estar?",
+      "firstAnswer": "ser for what it is, estar for how",
+      "secondQuestion": "tener → tuve",
+      "reviewStatus": "Review",
+      "newStatus": "New",
+      "practiceSet": "Spanish, kitchen",
+      "practiceWord": "la cocina",
+      "practiceAnswer": "the kitchen",
+      "searchQuery": "irreg pas",
+      "searchGroup": "Docs",
+      "firstResult": "<mark>Irreg</mark>ular verbs in the <mark>pas</mark>t",
+      "secondResult": "<mark>pas</mark>ado, the <mark>pas</mark>t",
+      "assistantPrompt": "Add 5 food cards to Spanish",
+      "assistantResult": "+5 cards",
+      "sheetsColumn": "Week"
+    }
+  },
   "ui": {
     "close": "Close",
     "notifications": "Notifications",
