@@ -7,7 +7,7 @@ import {
 } from '@tiptap/react';
 import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
-import { type MouseEvent, use } from 'react';
+import { type MouseEvent, type TouchEvent, use } from 'react';
 
 import type { CardStatus } from '@/lib/card-statuses';
 import { Chip } from '@/ui/chip';
@@ -60,6 +60,10 @@ export function CardView({
     if (position !== undefined) toggleTheCard(editor, position);
   };
 
+  const blurOnATapOffTheText = ({ target }: TouchEvent) => {
+    if (isOffTheText(target)) editor.view.dom.blur();
+  };
+
   const copyTheLink = () => {
     const position = getPos();
     const anchor =
@@ -76,6 +80,8 @@ export function CardView({
         'group/card',
         isOpen ? 'bg-background shadow-xs' : 'bg-sidebar',
       )}
+      onTouchStart={blurOnATapOffTheText}
+      onMouseDown={ignoreThePressOffTheText}
     >
       <Tooltip>
         <TooltipTrigger asChild>
@@ -85,7 +91,6 @@ export function CardView({
             label={label}
             aria-expanded={isOpen}
             className="text-muted-foreground"
-            onMouseDown={keepTheFocusInTheEditor}
             onClick={toggle}
           >
             <ChevronRightIcon
@@ -128,7 +133,6 @@ export function CardView({
                 size="sm"
                 label={t('copyLink')}
                 className="size-7 text-muted-foreground opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100"
-                onMouseDown={keepTheFocusInTheEditor}
                 onClick={copyTheLink}
               >
                 <Link2Icon />
@@ -145,6 +149,14 @@ export function CardView({
   );
 }
 
-function keepTheFocusInTheEditor(event: MouseEvent) {
-  event.preventDefault();
+function ignoreThePressOffTheText(event: MouseEvent) {
+  if (isOffTheText(event.target)) event.preventDefault();
+}
+
+function isOffTheText(target: EventTarget) {
+  return (
+    target instanceof Element &&
+    target.closest('[contenteditable]')?.getAttribute('contenteditable') ===
+      'false'
+  );
 }
