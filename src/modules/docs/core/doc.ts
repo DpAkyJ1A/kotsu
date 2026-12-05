@@ -4,6 +4,7 @@ import { z } from 'zod';
 import type { CardStatuses } from './card-status';
 import { DocBody } from './doc-body';
 import { hasOpenCard } from './markdown/cards-in-markdown';
+import { MarkdownTooDeep } from './markdown/too-deep';
 
 export type Doc = {
   id: string;
@@ -37,10 +38,24 @@ export const MOST_CARDS_AT_ONCE = 200;
 
 const Markdown = z.string().max(LONGEST_MARKDOWN, { abort: true });
 
+const OPEN_CARD = 'A card is left open: close every <details> with </details>.';
+const TOO_DEEP =
+  'The Markdown nests too deep to read: flatten its quotes and lists.';
+
 function withClosedCards(markdown: z.ZodString) {
-  return markdown.refine((value) => !hasOpenCard(value), {
-    error: 'A card is left open: close every <details> with </details>.',
+  return markdown.superRefine((value, ctx) => {
+    const problem = cardProblemOf(value);
+    if (problem) ctx.addIssue({ code: 'custom', message: problem });
   });
+}
+
+function cardProblemOf(markdown: string) {
+  try {
+    return hasOpenCard(markdown) ? OPEN_CARD : null;
+  } catch (error) {
+    if (error instanceof MarkdownTooDeep) return TOO_DEEP;
+    throw error;
+  }
 }
 
 export const CreateDocFromMarkdownInput = z.strictObject({

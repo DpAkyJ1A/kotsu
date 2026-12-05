@@ -7,6 +7,7 @@ import {
   card,
   codeBlock,
   colour,
+  DEEPER_THAN_THE_STACK,
   docOf,
   heading,
   ITALIC,
@@ -17,6 +18,7 @@ import {
   STRIKE,
   text,
 } from './testing';
+import { MarkdownTooDeep } from './too-deep';
 
 function idNumber(count: number) {
   return `00000000-0000-4000-8000-${String(count).padStart(12, '0')}`;
@@ -168,6 +170,22 @@ describe('markdownToDoc', () => {
     readsAs(html, docOf(paragraph(html)));
   });
 
+  test('drops the spaces at the edges of a line, as Markdown does, and keeps the ones written as &#32;', () => {
+    readsAs(
+      ' hablo \n\n- yo \n\n&#32;tú&#32;\n\nyo &amp; tú \n',
+      docOf(
+        paragraph('hablo'),
+        listOf('bulletList', [paragraph('yo')]),
+        paragraph(' tú '),
+        paragraph('yo & tú'),
+      ),
+    );
+  });
+
+  test('Markdown nested deeper than the stack can hold is MarkdownTooDeep', () => {
+    expect(() => read(`${DEEPER_THAN_THE_STACK}x`)).toThrow(MarkdownTooDeep);
+  });
+
   test('an empty checklist line is a checklist item', () => {
     readsAs(
       '- [ ]\n- [x] done\n- plain\n',
@@ -293,6 +311,16 @@ describe('markdownToDoc', () => {
     );
   });
 
+  test('a card drops the spaces before </summary> and </details>, so read_doc writes no &#32;', () => {
+    readsAs(
+      '<details><summary> ser </summary>to be </details>\n\n<details><summary>tú</summary>\n\nyou \n\n</details>\n',
+      docOf(
+        card([text('ser')], paragraph('to be')),
+        card([text('tú')], paragraph('you')),
+      ),
+    );
+  });
+
   test('a card that is never closed runs to the end', () => {
     readsAs(
       '<details>\n<summary>q</summary>\n\na\n\nb\n',
@@ -340,6 +368,12 @@ describe('cardBlocks', () => {
         ]),
       ).content,
     ).toHaveLength(1);
+  });
+
+  test('a back nested deeper than the stack can hold is MarkdownTooDeep', () => {
+    expect(() =>
+      cardsRead([{ front: 'ser', back: `${DEEPER_THAN_THE_STACK}x` }]),
+    ).toThrow(MarkdownTooDeep);
   });
 
   test('gives every card and every block of its answer a fresh id', () => {

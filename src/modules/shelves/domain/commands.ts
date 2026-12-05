@@ -7,6 +7,7 @@ import { keyToMove } from '@/lib/order-key';
 import type { Ctx } from '@/server/ctx/load-ctx';
 import { shelf } from '@/server/db/schema/shelves';
 import { AppError, command } from '@/server/domain';
+import { lockUserWrites } from '@/server/lock-user-writes';
 
 import { leastUsedColor } from '../core/least-used-color';
 import {
@@ -18,9 +19,10 @@ import {
 } from '../core/shelf';
 import { shelfDto } from './dto';
 
-export const createShelf = command(
+export const createShelf = command.tx(
   CreateShelfInput,
   async (ctx, { id, name, color }): Promise<Shelf> => {
+    await lockUserWrites(ctx);
     const shelves = await ctx.db
       .select({ color: shelf.color, position: shelf.position })
       .from(shelf)

@@ -28,8 +28,9 @@ and when the session started.
 
 A preset is a saved set-up: its name, Mix, Favour weak and the sets in order. `savePreset` creates one at the end of
 the chips, under the id the browser made if it sent one, or, given the id of an existing one, rewrites its name,
-switches and sets whole and keeps its place; a set over `MAX_CARDS_PER_SET` answers `LIMIT`, another user's doc or
-shelf `NOT_FOUND`. `renamePreset` changes the name, `movePreset` puts it after another one or first (the key from
+switches and sets whole and keeps its place; a set over `MAX_CARDS_PER_SET` answers `LIMIT`, a sheet or another
+user's doc or shelf `NOT_FOUND`. It takes the user's write lock (`lockUserWrites` from `src/server`), so two presets
+saved at once never share a place. `renamePreset` changes the name, `movePreset` puts it after another one or first (the key from
 `keyToMove` in `src/lib/order-key.ts`), and `deletePreset` first clears it from the sessions started from it, so they
 stay. Deleting a doc or a shelf takes it out of the presets by cascade; a preset that lost every set stays, empty.
 `getSetup` gives the presets in order, each with its sets.

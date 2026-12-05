@@ -12,6 +12,7 @@ import {
 } from '@/server/db/schema/practice';
 import { item, shelf } from '@/server/db/schema/shelves';
 import { AppError, command } from '@/server/domain';
+import { lockUserWrites } from '@/server/lock-user-writes';
 
 import {
   DeletePresetInput,
@@ -28,6 +29,7 @@ export const savePreset = command.tx(
       throw new AppError('LIMIT');
     }
     if (!(await ownsSets(ctx, sources))) throw new AppError('NOT_FOUND');
+    await lockUserWrites(ctx);
 
     const [saved] = await ctx.db
       .insert(practicePreset)
@@ -137,7 +139,13 @@ async function ownsSets(ctx: Ctx, sources: readonly Source[]) {
   const items = await ctx.db
     .select({ id: item.id })
     .from(item)
-    .where(and(eq(item.userId, ctx.userId), inArray(item.id, [...itemIds])));
+    .where(
+      and(
+        eq(item.userId, ctx.userId),
+        eq(item.kind, 'doc'),
+        inArray(item.id, [...itemIds]),
+      ),
+    );
   const shelves = await ctx.db
     .select({ id: shelf.id })
     .from(shelf)

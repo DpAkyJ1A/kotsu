@@ -9,8 +9,10 @@ import {
   type MarkdownBlock,
   withCards,
 } from './cards-in-markdown';
+import { withoutEdgeSpaces } from './edge-spaces';
 import { inlineFromMarkdown } from './inline-from-markdown';
 import { asMarkedTokens, lexBlocks, lexInline } from './lexer';
+import { readingNested } from './too-deep';
 
 type MarkdownToDocOptions = { newId: () => string };
 
@@ -21,24 +23,31 @@ export function markdownToDoc(
   markdown: string,
   { newId }: MarkdownToDocOptions,
 ): JSONContent {
-  const content = blocksOf(withCards(lexBlocks(markdown)));
-  return withBlockIds({ type: 'doc', content: orAnEmptyLine(content) }, newId);
+  return readingNested(() => {
+    const content = blocksOf(withCards(lexBlocks(markdown)));
+    return withBlockIds(
+      { type: 'doc', content: orAnEmptyLine(content) },
+      newId,
+    );
+  });
 }
 
 export function cardBlocks(
   cards: readonly CardMarkdown[],
   { newId }: MarkdownToDocOptions,
 ): JSONContent[] {
-  return cards.map(({ front, back }) =>
-    withBlockIds(
-      card({
-        type: 'card',
-        raw: '',
-        question: oneLine(front),
-        answer: withCards(lexBlocks(back)),
-        isClosed: true,
-      }),
-      newId,
+  return readingNested(() =>
+    cards.map(({ front, back }) =>
+      withBlockIds(
+        card({
+          type: 'card',
+          raw: '',
+          question: oneLine(front),
+          answer: withCards(lexBlocks(back)),
+          isClosed: true,
+        }),
+        newId,
+      ),
     ),
   );
 }
@@ -113,7 +122,7 @@ function blocksOfToken(token: MarkdownBlock): JSONContent[] {
 }
 
 function inlineOf(token: { tokens?: Token[] }) {
-  return inlineFromMarkdown(asMarkedTokens(token.tokens));
+  return inlineFromMarkdown(withoutEdgeSpaces(asMarkedTokens(token.tokens)));
 }
 
 function heading(token: Tokens.Heading): JSONContent {
@@ -211,7 +220,9 @@ function lines(text: string): JSONContent[] {
 }
 
 function card(token: CardToken): JSONContent {
-  const question = inlineFromMarkdown(lexInline(token.question)).map((node) =>
+  const question = inlineFromMarkdown(
+    withoutEdgeSpaces(lexInline(token.question)),
+  ).map((node) =>
     node.type === 'hardBreak' ? { type: 'text', text: ' ' } : node,
   );
   return {

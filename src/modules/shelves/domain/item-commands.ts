@@ -7,6 +7,7 @@ import { keyToMove } from '@/lib/order-key';
 import type { Ctx } from '@/server/ctx/load-ctx';
 import { item, shelf } from '@/server/db/schema/shelves';
 import { AppError, command } from '@/server/domain';
+import { lockUserWrites } from '@/server/lock-user-writes';
 import { storageQuotaOf } from '@/server/storage-quota';
 
 import {
@@ -20,9 +21,10 @@ import { fitsInQuota, ITEM_ROW_BYTES } from '../core/storage';
 import { itemDto } from './dto';
 import { usedBytes } from './storage';
 
-export const createItem = command(
+export const createItem = command.tx(
   CreateItemInput,
   async (ctx, { id, shelfId, kind, title }): Promise<Item> => {
+    await lockUserWrites(ctx);
     const { last, used } = await placeOn(ctx, shelfId);
     if (!fitsInQuota(used + ITEM_ROW_BYTES, storageQuotaOf(ctx.settings))) {
       throw new AppError('STORAGE_FULL');

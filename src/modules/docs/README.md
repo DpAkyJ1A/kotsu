@@ -36,7 +36,11 @@ longer than any run of backticks in the code, and two lists in a row change mark
 stay two lists. One blank line parts two blocks and each blank line more is an empty line in the doc (other renderers
 fold them away); empty lines at the start and end of a doc, a quote, a list item or an answer are left out. Not in the Markdown:
 block ids (reading gives every block a new one, so a card read from Markdown is a new card) and a numbered list's letter
-or roman style (Markdown has only numbers). Reading never refuses, and it keeps the words of what a doc can't hold:
+or roman style (Markdown has only numbers). Spaces at the start and end of a line go, as in Markdown
+(`core/markdown/edge-spaces.ts`; `&#32;` keeps one, as writing puts it). Reading refuses only Markdown nested deeper than
+the call stack holds, about 3 000 quotes in 6 KB: `MarkdownTooDeep` (`core/markdown/too-deep.ts`). The Markdown
+schemas of `createDocFromMarkdown` and `appendMarkdown` refuse it with a hint to flatten it (`VALIDATION`), and the domain
+answers it as `LIMIT` where it reads Markdown the schema didn't (a card's back). It keeps the words of what a doc can't hold:
 `####` and deeper become `###`, a link a doc can't follow (below) its text with the address in brackets (only the
 text when the text is the address), a picture its alt text, a table one line per row with `|` between the cells, `<b>`, `<i>` and `<del>` the
 marks, a colour outside the palette and any other HTML its text as written, `- [ ]` with nothing after it a checklist
@@ -66,8 +70,9 @@ it, and so does MCP.
 
 Two commands add to the end of a doc (task 2.5, for MCP): `appendMarkdown({ id, markdown })` and `createCards({ itemId,
 cards })`, each card `{ front, back }` in Markdown (`cardBlocks` builds the card nodes straight from the two strings, so a
-`</details>` in either stays text inside its card; the front is folded to one line). Both lock the doc's row
-(`select … for update`), put the new blocks after the old ones (`core/append-blocks.ts`: empty lines at the end of the
+`</details>` in either stays text inside its card; the front is folded to one line). Both take the user's write lock
+(`lockUserWrites` from `src/server`, which `saveDoc` takes too) and only then lock the doc's row (`select … for update`),
+so they can't deadlock with a save; then they put the new blocks after the old ones (`core/append-blocks.ts`: empty lines at the end of the
 doc go first, so a fresh doc's one empty line doesn't stay on top) and save through `saveDoc` from the version they
 read, so the size cap, the quota and the card sync are the same as for the editor; the old cards keep their status and
 every new card starts `new`. They answer `{ cards }`, how many cards were added. A tab that has the doc open with

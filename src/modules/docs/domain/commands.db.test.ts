@@ -5,10 +5,14 @@ import { describe, expect } from 'vitest';
 import { createShelf, ITEM_ROW_BYTES } from '@/modules/shelves/api';
 import { createUser } from '@/server/auth/testing';
 import type { Ctx } from '@/server/ctx/load-ctx';
-import { ctxOf, withStorageQuota } from '@/server/ctx/testing';
+import {
+  ctxOf,
+  isWriteLockTaken,
+  withStorageQuota,
+} from '@/server/ctx/testing';
 import type { Db } from '@/server/db/client';
 import { card } from '@/server/db/schema/cards';
-import { item } from '@/server/db/schema/shelves';
+import { item, shelf } from '@/server/db/schema/shelves';
 import { dbTest as test } from '@/server/db/testing';
 
 import { LONGEST_MARKDOWN } from '../core/doc';
@@ -64,12 +68,20 @@ async function signIn(db: Db, email: string) {
 }
 
 async function insertItem(ctx: Ctx, kind: 'doc' | 'sheet' = 'doc') {
-  const shelf = await createShelf(ctx, { name: 'Spanish' });
+  const [spanish] = await ctx.db
+    .insert(shelf)
+    .values({
+      userId: ctx.userId,
+      name: 'Spanish',
+      color: 'violet',
+      position: 'a0',
+    })
+    .returning({ id: shelf.id });
   const [inserted] = await ctx.db
     .insert(item)
     .values({
       userId: ctx.userId,
-      shelfId: shelf.id,
+      shelfId: spanish?.id ?? '',
       kind,
       title: 'Verbs',
       position: 'a0',
@@ -435,6 +447,18 @@ describe('saveDoc against the storage quota', () => {
     ).toEqual({ version: 2 });
   });
 
+  test("takes the user's write lock, so saves to different docs at once never overrun the quota together", async ({
+    db,
+    pool,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const id = await insertItem(ada);
+
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(false);
+    await saveDoc(ada, { id, version: 1, content: LONG });
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(true);
+  });
+
   test('answers CONFLICT, not STORAGE_FULL, for a save from a version the doc has moved past', async ({
     db,
   }) => {
@@ -568,6 +592,18 @@ describe('appendMarkdown', () => {
       markdown: VERBS_MARKDOWN,
     });
   }
+
+  test("takes the user's write lock before it locks the doc, so it can't deadlock with a save", async ({
+    db,
+    pool,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const id = await insertItem(ada);
+
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(false);
+    await appendMarkdown(ada, { id, markdown: 'hablo' });
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(true);
+  });
 
   test('adds the blocks after the ones the doc has, its cards new, and answers how many cards it added', async ({
     db,

@@ -3,6 +3,7 @@ import { v7 as uuidv7 } from 'uuid';
 import { describe, expect } from 'vitest';
 
 import type { Ctx } from '@/server/ctx/load-ctx';
+import { isWriteLockTaken } from '@/server/ctx/testing';
 import {
   practicePresetSource,
   practiceSession,
@@ -44,6 +45,18 @@ async function saveNamed(ctx: Ctx, name: string, itemId: string) {
 }
 
 describe('savePreset', () => {
+  test("takes the user's write lock, so two presets saved at once never share a place", async ({
+    db,
+    pool,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const { kitchen } = await spanishSets(ada);
+
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(false);
+    await saveNamed(ada, 'Daily mix', kitchen);
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(true);
+  });
+
   test('keeps the sets in their order with the options, and getSetup lists it', async ({
     db,
   }) => {
@@ -282,6 +295,31 @@ describe("another user's", () => {
     expect(await presetsOf(ada)).toEqual([
       expect.objectContaining({ id, name: 'Daily mix' }),
     ]);
+  });
+
+  test("a sheet can't be put in a preset, only a doc: NOT_FOUND", async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const spanish = await insertShelf(ada, 'Spanish');
+    const [sheet] = await db
+      .insert(item)
+      .values({
+        userId: ada.userId,
+        shelfId: spanish,
+        kind: 'sheet',
+        title: 'Applications',
+        position: 'a0',
+      })
+      .returning({ id: item.id });
+
+    await expect(
+      savePreset(ada, {
+        name: 'Sheets',
+        sources: [{ itemId: sheet?.id ?? '', count: 1 }],
+        ...PLAIN,
+      }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
   test("docs and shelves can't be put in a preset: NOT_FOUND", async ({

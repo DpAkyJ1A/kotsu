@@ -11,6 +11,8 @@ import { item } from '@/server/db/schema/shelves';
 import { dbTest as test } from '@/server/db/testing';
 import { callTool, connectAs } from '@/server/mcp/testing';
 
+import { LONGEST_CARD_BACK } from '../core/doc';
+import { DEEPER_THAN_THE_STACK } from '../core/markdown/testing';
 import { createDocFromMarkdown } from './commands';
 import {
   appendToDocTool,
@@ -21,6 +23,7 @@ import {
 
 const NOW = new Date('2026-12-04T09:00:00Z');
 const MISSING_ID = '019a9c3e-0000-7000-8000-000000000000';
+const QUOTES_AS_DEEP_AS_A_BACK_HOLDS = '>'.repeat(LONGEST_CARD_BACK - 1);
 
 function words(houseOpening: string, dogOpening: string) {
   return [
@@ -166,6 +169,26 @@ describe('create_doc', () => {
     expect(await db.select().from(item)).toEqual([]);
   });
 
+  test('Markdown nested too deep to read is refused with a hint to flatten it, and no doc is made', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const shelf = await createShelf(ada, { name: 'Spanish' });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+
+    const refused = await callTool(client, 'create_doc', {
+      shelfId: shelf.id,
+      title: 'Words',
+      markdown: `${DEEPER_THAN_THE_STACK}hablo`,
+    });
+
+    expect(refused).toEqual({
+      isError: true,
+      text: expect.stringContaining('nests too deep') as string,
+    });
+    expect(await db.select().from(item)).toEqual([]);
+  });
+
   test("another user's shelf is NOT_FOUND", async ({ db }) => {
     const ada = await signIn(db, 'ada@example.com');
     const bob = await signIn(db, 'bob@example.com');
@@ -247,6 +270,31 @@ describe('append_to_doc and create_cards', () => {
     expect(refused).toEqual({
       isError: true,
       text: expect.stringContaining('A card is left open') as string,
+    });
+    expect((await callTool(client, 'read_doc', { id: doc.id })).text).toBe(
+      '# Verbs\n',
+    );
+  });
+
+  test('create_cards answers LIMIT for a back nested too deep to read, and leaves the doc as it was', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const doc = await createDocFromMarkdown(ada, {
+      shelfId: (await createShelf(ada, { name: 'Spanish' })).id,
+      title: 'Verbs',
+      markdown: '# Verbs\n',
+    });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+
+    const refused = await callTool(client, 'create_cards', {
+      itemId: doc.id,
+      cards: [{ front: 'hablar', back: `${QUOTES_AS_DEEP_AS_A_BACK_HOLDS}x` }],
+    });
+
+    expect(refused).toEqual({
+      isError: true,
+      text: expect.stringMatching(/^LIMIT: /) as string,
     });
     expect((await callTool(client, 'read_doc', { id: doc.id })).text).toBe(
       '# Verbs\n',
