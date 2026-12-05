@@ -18,7 +18,7 @@ import { appendMarkdown, createCards, createDocFromMarkdown } from './commands';
 import { getDoc } from './queries';
 
 const CARD_IN_MARKDOWN =
-  'A question-and-answer card is written as read_doc writes it, without the status: <details><summary>question</summary>answer</details>, the answer in Markdown (paragraphs and lists). The closing </details> ends the last line of the answer or stands on a line of its own; a card left open is refused';
+  'A question-and-answer card is written as read_doc writes it, without the status: <details><summary>question</summary>answer</details>, the answer in Markdown (paragraphs and lists). The closing </details> ends the last line of the answer or stands on a line of its own; a card left open is refused. Cards do not nest: a card inside an answer becomes two plain lines of it, its question and its answer';
 
 export const readDocTool = defineTool({
   name: 'read_doc',

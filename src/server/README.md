@@ -19,6 +19,9 @@ tool of a name, a description, a Zod input, `readOnly` (which also gives its MCP
 `INTERNAL` (`errorCode()` in `domain.ts`, shared with the actions). The app wires the account's `mcpAccess` and the
 modules' tools into the route. Tests call a tool as a client would with `connectAs(ctx, tools, scope?)` (a read token unless told otherwise) and `callTool(client, name,
 args)` from `mcp/testing.ts`, which skip the token.
+`lockUserWrites(ctx)` in `lock-user-writes.ts` takes the user's write lock (`pg_advisory_xact_lock` on their id) until
+the transaction ends, so a write that counts the user's rows first (a place at the end of a list, the storage quota)
+can't run beside another such write of theirs; it belongs inside `command.tx()`, as the first statement that locks.
 `storageQuotaOf()` in `storage-quota.ts` gives a user's storage quota in bytes: their own
 (`user_settings.storage_quota_bytes`, for a plan with more room later), else `STORAGE_QUOTA_MB` megabytes of a
 million bytes, else `null`, no limit, as on a server of your own.

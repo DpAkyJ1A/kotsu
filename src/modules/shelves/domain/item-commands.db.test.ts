@@ -6,9 +6,13 @@ import { describe, expect } from 'vitest';
 
 import { createUser } from '@/server/auth/testing';
 import type { Ctx } from '@/server/ctx/load-ctx';
-import { ctxOf, withStorageQuota } from '@/server/ctx/testing';
+import {
+  ctxOf,
+  isWriteLockTaken,
+  withStorageQuota,
+} from '@/server/ctx/testing';
 import type { Db } from '@/server/db/client';
-import { item } from '@/server/db/schema/shelves';
+import { item, shelf } from '@/server/db/schema/shelves';
 import { dbTest as test } from '@/server/db/testing';
 
 import { ITEM_ROW_BYTES } from '../core/storage';
@@ -57,6 +61,26 @@ async function rowOf(db: Db, id: string) {
 }
 
 describe('createItem', () => {
+  test("takes the user's write lock, so docs made at once never share a place or overrun the quota together", async ({
+    db,
+    pool,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const [spanish] = await db
+      .insert(shelf)
+      .values({
+        userId: ada.userId,
+        name: 'Spanish',
+        color: 'violet',
+        position: 'a0',
+      })
+      .returning({ id: shelf.id });
+
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(false);
+    await createDoc(ada, spanish?.id ?? '', 'Verbs');
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(true);
+  });
+
   test('adds the item at the end of its shelf and returns it', async ({
     db,
   }) => {

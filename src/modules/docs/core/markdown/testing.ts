@@ -83,3 +83,5 @@ function withoutBlockIds(node: JSONContent): JSONContent {
     ...(node.content ? { content: node.content.map(withoutBlockIds) } : {}),
   };
 }
+
+export const DEEPER_THAN_THE_STACK = '> '.repeat(24_000);

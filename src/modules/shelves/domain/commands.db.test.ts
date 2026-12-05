@@ -6,7 +6,7 @@ import { describe, expect } from 'vitest';
 
 import { createUser } from '@/server/auth/testing';
 import type { Ctx } from '@/server/ctx/load-ctx';
-import { ctxOf } from '@/server/ctx/testing';
+import { ctxOf, isWriteLockTaken } from '@/server/ctx/testing';
 import type { Db } from '@/server/db/client';
 import { shelf } from '@/server/db/schema/shelves';
 import { dbTest as test } from '@/server/db/testing';
@@ -42,6 +42,17 @@ async function positionOf(db: Db, id: string) {
 }
 
 describe('createShelf', () => {
+  test("takes the user's write lock, so two shelves made at once never share a place", async ({
+    db,
+    pool,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(false);
+    await createShelf(ada, { name: 'Spanish' });
+    expect(await isWriteLockTaken(pool, ada.userId)).toBe(true);
+  });
+
   test('adds the shelf at the end of the list and returns it', async ({
     db,
   }) => {

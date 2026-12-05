@@ -10,6 +10,7 @@ import { createItem, hasRoomForBody, type Item } from '@/modules/shelves/api';
 import type { Ctx } from '@/server/ctx/load-ctx';
 import { item } from '@/server/db/schema/shelves';
 import { AppError, command } from '@/server/domain';
+import { lockUserWrites } from '@/server/lock-user-writes';
 
 import { withBlocksAppended } from '../core/append-blocks';
 import { byteLengthOf } from '../core/byte-length';
@@ -24,6 +25,7 @@ import {
   SaveDocInput,
 } from '../core/doc';
 import { cardBlocks, markdownToDoc } from '../core/markdown/markdown-to-doc';
+import { MarkdownTooDeep } from '../core/markdown/too-deep';
 import { plainTextOf } from '../core/plain-text';
 import { LARGEST_DOC_BYTES } from '../core/save-limits';
 import { ownDoc } from './own-doc';
@@ -37,6 +39,7 @@ export const saveDoc = command.tx(
     if (sizeBytes > LARGEST_DOC_BYTES) throw new AppError('LIMIT');
     const cards = cardsInDoc(save.content);
     if (!cards) throw new AppError('VALIDATION');
+    await lockUserWrites(ctx);
     const saved = await writeBody(ctx, save, sizeBytes);
     if (!saved) throw new AppError(await refusalOf(ctx, save));
     await syncCards(ctx, save.id, cards);
@@ -62,11 +65,28 @@ export const appendMarkdown = command.tx(
 export const createCards = command.tx(
   CreateCardsInput,
   async (ctx, { itemId, cards }): Promise<Appended> =>
-    appendBlocks(ctx, itemId, cardBlocks(cards, { newId: randomUUID })),
+    appendBlocks(
+      ctx,
+      itemId,
+      readOrLimit(() => cardBlocks(cards, { newId: randomUUID })),
+    ),
 );
 
 function blocksOf(markdown: string) {
-  return markdownToDoc(markdown, { newId: randomUUID }).content ?? [];
+  return readOrLimit(
+    () => markdownToDoc(markdown, { newId: randomUUID }).content ?? [],
+  );
+}
+
+function readOrLimit(read: () => JSONContent[]) {
+  try {
+    return read();
+  } catch (error) {
+    if (error instanceof MarkdownTooDeep) {
+      throw new AppError('LIMIT', { cause: error });
+    }
+    throw error;
+  }
 }
 
 async function appendBlocks(
@@ -74,6 +94,7 @@ async function appendBlocks(
   id: string,
   blocks: JSONContent[],
 ): Promise<Appended> {
+  await lockUserWrites(ctx);
   const [doc] = await ctx.db
     .select({
       content: sql<JSONContent | null>`${item.content}`,

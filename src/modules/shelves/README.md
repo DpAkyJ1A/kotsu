@@ -124,8 +124,9 @@ or the server's default (`STORAGE_QUOTA_MB`), and none on a server that sets nei
 them in Settings → Storage: a half-circle meter («32 MB of 50 MB»), calm below 80 %, amber «Running low» from 80 %,
 red «Almost full» from 95 % and «Full» at the quota, or just «12 MB used» without a quota; sizes in kB, MB and GB of
 a thousand. Under the lists it says what one doc holds, a line `docs` draws (`DocCeiling`) and the page passes in
-(`docCeiling`), since `shelves` can't import `docs`. Two saves at once can each pass the check and go a little over:
-the quota is soft by one save.
+(`docCeiling`), since `shelves` can't import `docs`. `createShelf` and `createItem` take the user's write lock first
+(`lockUserWrites` from `src/server`), as the doc save does, so two writes at once wait for each other: they never
+share a place in the list or pass the quota together (task 2.5c).
 
 - **Writes:** `shelf`; `item` except its body (`content`, `plain_text`, `version`, `size_bytes`).
 - **Depends on:** cards (`liveCards`, to count a shelf's cards).

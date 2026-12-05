@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 
 import { hasOpenCard } from './cards-in-markdown';
+import { DEEPER_THAN_THE_STACK } from './testing';
+import { MarkdownTooDeep } from './too-deep';
 
 describe('hasOpenCard', () => {
   test('cards closed on a line of their own, on one line or at the end of the answer are not open', () => {
@@ -37,6 +39,12 @@ describe('hasOpenCard', () => {
 
   test('a details tag inside a code block opens no card', () => {
     expect(hasOpenCard('```\n<details>\n```\n')).toBe(false);
+  });
+
+  test('Markdown nested deeper than the stack can hold is MarkdownTooDeep', () => {
+    expect(() => hasOpenCard(`${DEEPER_THAN_THE_STACK}x`)).toThrow(
+      MarkdownTooDeep,
+    );
   });
 
   test('text with no cards has none open', () => {

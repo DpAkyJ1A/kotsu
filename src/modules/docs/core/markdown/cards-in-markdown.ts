@@ -1,6 +1,7 @@
 import type { MarkedToken } from 'marked';
 
 import { lexBlocks } from './lexer';
+import { readingNested } from './too-deep';
 
 export type CardToken = {
   type: 'card';
@@ -100,7 +101,9 @@ function card(
 }
 
 export function hasOpenCard(markdown: string) {
-  return withCards(lexBlocks(markdown)).some(isOrHoldsOpenCard);
+  return readingNested(() =>
+    withCards(lexBlocks(markdown)).some(isOrHoldsOpenCard),
+  );
 }
 
 function isOrHoldsOpenCard(block: MarkdownBlock): boolean {
