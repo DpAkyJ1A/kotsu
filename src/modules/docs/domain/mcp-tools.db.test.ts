@@ -134,6 +134,33 @@ describe('create_doc', () => {
     });
   });
 
+  test('a Markdown table becomes a table read_doc writes back the same, its cells’ pipes escaped', async ({
+    db,
+  }) => {
+    const ada = await signIn(db, 'ada@example.com');
+    const shelf = await createShelf(ada, { name: 'Interviews' });
+    const client = await connectAs(ada, WRITE_TOOLS, 'read_write');
+    const plan = [
+      '| # | What | Share |',
+      '| --- | --- | --- |',
+      '| 1 | **Story**: why us<br>why now | 10 \\| 30 |',
+      '| 2 | Logistics |  |',
+      '',
+    ].join('\n');
+
+    const created = await callTool(client, 'create_doc', {
+      shelfId: shelf.id,
+      title: 'Plan',
+      markdown: plan,
+    });
+    const { id } = JSON.parse(created.text) as { id: string };
+
+    expect(await callTool(client, 'read_doc', { id })).toEqual({
+      isError: false,
+      text: plan,
+    });
+  });
+
   test('a blank title is refused before the doc is made', async ({ db }) => {
     const ada = await signIn(db, 'ada@example.com');
     const shelf = await createShelf(ada, { name: 'Spanish' });

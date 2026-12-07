@@ -145,6 +145,10 @@
         "label": "Код",
         "description": "Блок кода"
       },
+      "table": {
+        "label": "Таблица",
+        "description": "Простые строки и колонки"
+      },
       "horizontalRule": {
         "label": "Разделитель",
         "description": "Линия между частями"
@@ -268,6 +272,23 @@
       "previous": "Предыдущее совпадение",
       "next": "Следующее совпадение",
       "close": "Закрыть поиск"
+    },
+    "table": {
+      "addRow": "Добавить строку",
+      "addColumn": "Добавить колонку",
+      "rowMenu": "Действия со строкой",
+      "columnMenu": "Действия с колонкой",
+      "moveRowUp": "Переместить выше",
+      "moveRowDown": "Переместить ниже",
+      "moveColumnLeft": "Переместить левее",
+      "moveColumnRight": "Переместить правее",
+      "addRowBefore": "Добавить строку выше",
+      "addRowAfter": "Добавить строку ниже",
+      "addColumnBefore": "Добавить колонку слева",
+      "addColumnAfter": "Добавить колонку справа",
+      "deleteRow": "Удалить строку",
+      "deleteColumn": "Удалить колонку",
+      "deleteTable": "Удалить таблицу"
     },
     "card": {
       "question": "Вопрос",

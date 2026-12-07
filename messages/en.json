@@ -145,6 +145,10 @@
         "label": "Code",
         "description": "A block of code"
       },
+      "table": {
+        "label": "Table",
+        "description": "Simple rows and columns"
+      },
       "horizontalRule": {
         "label": "Divider",
         "description": "A line between parts"
@@ -268,6 +272,23 @@
       "previous": "Previous match",
       "next": "Next match",
       "close": "Close find"
+    },
+    "table": {
+      "addRow": "Add a row",
+      "addColumn": "Add a column",
+      "rowMenu": "Row actions",
+      "columnMenu": "Column actions",
+      "moveRowUp": "Move up",
+      "moveRowDown": "Move down",
+      "moveColumnLeft": "Move left",
+      "moveColumnRight": "Move right",
+      "addRowBefore": "Add a row above",
+      "addRowAfter": "Add a row below",
+      "addColumnBefore": "Add a column to the left",
+      "addColumnAfter": "Add a column to the right",
+      "deleteRow": "Delete the row",
+      "deleteColumn": "Delete the column",
+      "deleteTable": "Delete the table"
     },
     "card": {
       "question": "Question",

@@ -34,6 +34,19 @@ function card(question: JSONContent[], ...answer: JSONContent[]): JSONContent {
   };
 }
 
+function cell(type: string, ...content: JSONContent[]): JSONContent {
+  return { type, content };
+}
+
+function table(...rows: JSONContent[][]): JSONContent {
+  return {
+    type: 'table',
+    content: rows.map((content) => ({ type: 'tableRow', content })),
+  };
+}
+
+const ONE_CELL_TABLE = table([cell('tableCell', paragraph(text('a')))]);
+
 function docOf(...content: JSONContent[]): JSONContent {
   return { type: 'doc', content };
 }
@@ -87,6 +100,16 @@ const EVERY_BLOCK = docOf(
   { type: 'blockquote', content: [paragraph(text('Poco a poco.'))] },
   { type: 'codeBlock', content: [text('yo hablo\ntú hablas')] },
   { type: 'horizontalRule' },
+  table(
+    [
+      cell('tableHeader', paragraph(text('verb', ['bold']))),
+      cell('tableHeader', paragraph(text('yo'))),
+    ],
+    [
+      cell('tableCell', paragraph(text('ser'))),
+      cell('tableCell', paragraph(text('soy'), { type: 'hardBreak' })),
+    ],
+  ),
   paragraph(text('Line one'), { type: 'hardBreak' }, text('line two')),
   paragraph(
     text('See '),
@@ -144,6 +167,10 @@ test('builds the schema in Node, without a DOM, with the blocks and marks of Mar
     'listItem',
     'orderedList',
     'paragraph',
+    'table',
+    'tableCell',
+    'tableHeader',
+    'tableRow',
     'taskItem',
     'taskList',
     'text',
@@ -219,6 +246,29 @@ test.each<[string, JSONContent]>([
   [
     'a block in the question of a card',
     docOf(card([paragraph(text('¿Qué?'))], paragraph())),
+  ],
+  [
+    'a table in the answer of a card',
+    docOf(card([text('¿Qué?')], ONE_CELL_TABLE)),
+  ],
+  [
+    'a table in a list',
+    docOf({
+      type: 'bulletList',
+      content: [{ type: 'listItem', content: [paragraph(), ONE_CELL_TABLE] }],
+    }),
+  ],
+  [
+    'a table in a quote',
+    docOf({ type: 'blockquote', content: [ONE_CELL_TABLE] }),
+  ],
+  [
+    'a cell with two lines',
+    docOf(table([cell('tableCell', paragraph(), paragraph())])),
+  ],
+  [
+    'a heading in a cell',
+    docOf(table([cell('tableCell', { type: 'heading', attrs: { level: 2 } })])),
   ],
 ])('refuses %s', (_, json) => {
   expect(() => parse(json)).toThrow();

@@ -18,6 +18,7 @@ const ENGLISH: Record<SlashBlock, string> = {
   link: 'Link',
   blockquote: 'Quote',
   codeBlock: 'Code',
+  table: 'Table',
   horizontalRule: 'Divider',
 };
 
@@ -33,6 +34,7 @@ const RUSSIAN: Record<SlashBlock, string> = {
   link: 'Ссылка',
   blockquote: 'Цитата',
   codeBlock: 'Код',
+  table: 'Таблица',
   horizontalRule: 'Разделитель',
 };
 
@@ -65,6 +67,7 @@ describe('findSlashBlocks', () => {
       'taskList',
       'blockquote',
       'codeBlock',
+      'table',
       'horizontalRule',
       'link',
     ]);

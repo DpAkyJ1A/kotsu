@@ -19,6 +19,9 @@ const ATTRIBUTE_VALUES: Record<string, z.ZodType> = {
   color: z.enum(COLOURS).nullable(),
   backgroundColor: z.enum(COLOURS).nullable(),
   href: z.string().refine(isLinkHref),
+  colspan: z.literal(1),
+  rowspan: z.literal(1),
+  colwidth: z.null(),
 };
 
 export const DocBody = z

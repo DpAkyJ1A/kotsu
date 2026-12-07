@@ -12,10 +12,13 @@ import { blocksAt } from './blocks-at';
 import { ANSWER, CARD, QUESTION } from './card-parts';
 import { insertBlock } from './insert-block';
 import { toggleCard } from './open-cards';
+import {
+  type SelectedBlocks,
+  topBlocksOfTheSelection,
+} from './selected-blocks';
+import { TABLE } from './table-parts';
 
 const LINES = ['paragraph', 'heading'];
-
-type BlocksForACard = { from: number; to: number; blocks: Node[] };
 
 export function makeCard(editor: Editor) {
   const blocks = blocksForACard(editor.state);
@@ -41,10 +44,8 @@ export function canMakeCard(state: EditorState) {
   return blocksForACard(state) !== null || canPutACardUnderTheLine(state);
 }
 
-function blocksForACard({
-  selection,
-  doc,
-}: EditorState): BlocksForACard | null {
+function blocksForACard(state: EditorState): SelectedBlocks | null {
+  const { selection } = state;
   const { $from } = selection;
   if (isWithinALine(selection)) {
     const isTopLevelLine = $from.depth === 1 && isLine($from.parent);
@@ -52,18 +53,12 @@ function blocksForACard({
       ? { from: $from.before(1), to: $from.after(1), blocks: [$from.parent] }
       : null;
   }
-  const range = $from.blockRange(
-    lastSelectedIn(doc, selection),
-    (node) => node === doc,
-  );
-  if (!range) return null;
-  const blocks: Node[] = [];
-  for (let index = range.startIndex; index < range.endIndex; index += 1) {
-    blocks.push(doc.child(index));
-  }
-  return blocks.some(holdsACard) || !blocks.some(isContent)
+  const selected = topBlocksOfTheSelection(state);
+  if (!selected) return null;
+  const { blocks } = selected;
+  return blocks.some(holdsACardOrATable) || !blocks.some(isContent)
     ? null
-    : { from: range.start, to: range.end, blocks };
+    : selected;
 }
 
 export function turnTheLineIntoACard(
@@ -82,7 +77,7 @@ export function turnTheLineIntoACard(
   return true;
 }
 
-function turnIntoACard(tr: Transaction, { from, to, blocks }: BlocksForACard) {
+function turnIntoACard(tr: Transaction, { from, to, blocks }: SelectedBlocks) {
   const { schema } = tr.doc.type;
   const filled = withoutEmptyEnds(blocks);
   const [first, ...rest] = filled;
@@ -110,11 +105,6 @@ function canPutACardUnderTheLine(state: EditorState) {
   );
 }
 
-function lastSelectedIn(doc: Node, { $from, $to }: EditorState['selection']) {
-  const endsAtABlockStart = $to.parentOffset === 0 && $to.pos > $from.pos;
-  return endsAtABlockStart ? doc.resolve($to.pos - 1) : $to;
-}
-
 function isWithinALine({ $from, $to }: EditorState['selection']) {
   return $from.sameParent($to) && $from.parent.isTextblock;
 }
@@ -135,6 +125,10 @@ function isFilled(block: Node) {
 
 function isContent(block: Node) {
   return isFilled(block) && block.type.name !== 'horizontalRule';
+}
+
+function holdsACardOrATable(node: Node) {
+  return node.type.name === TABLE || holdsACard(node);
 }
 
 function holdsACard(node: Node) {

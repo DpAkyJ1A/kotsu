@@ -22,6 +22,7 @@ import {
   paragraph,
   stored,
   STRIKE,
+  tableOf,
   text,
 } from './testing';
 
@@ -284,6 +285,18 @@ const SAMPLES: [string, JSONContent][] = [
       { type: 'blockquote', content: [card([text('q')], paragraph('a'))] },
     ),
   ],
+  [
+    'a table between lines, with marks, empty cells, pipes and line breaks',
+    docOf(
+      paragraph('Before'),
+      tableOf(
+        [['#'], [text('What', BOLD)], []],
+        [['1'], ['a | b', HARD_BREAK, 'c'], [text('x|y', CODE)]],
+        [[], [], []],
+      ),
+      paragraph('After'),
+    ),
+  ],
 ];
 
 describe('a doc survives Markdown and back', () => {
@@ -342,6 +355,21 @@ const lineWithBreaks = fc.array(
   { minLength: 1, maxLength: 6 },
 );
 
+test('a cell’s code with a backslash and a pipe comes back as plain text, the table keeping its shape', () => {
+  const doc = docOf(
+    tableOf(
+      [['a'], ['b']],
+      [[text('x\\|y', CODE), ' ', text('ok', CODE)], ['c']],
+    ),
+  );
+
+  expect(stored(roundTrip(doc))).toEqual(
+    stored(
+      docOf(tableOf([['a'], ['b']], [['x\\|y ', text('ok', CODE)], ['c']])),
+    ),
+  );
+});
+
 describe('any text survives Markdown and back', () => {
   propertyTest.prop([lineWithBreaks])('in a paragraph', (content) => {
     const doc = docOf(paragraph(...content));
@@ -366,6 +394,15 @@ describe('any text survives Markdown and back', () => {
     expect(stored(roundTrip(doc))).toEqual(stored(doc));
   });
 
+  propertyTest.prop([lineWithBreaks, lineWithBreaks])(
+    'in a table cell, but for a backslash in code, which Markdown can’t keep before a pipe there',
+    (header, cell) => {
+      fc.pre(![...header, ...cell].some(isCodeWithABackslash));
+      const doc = docOf(tableOf([header, []], [[], cell]));
+      expect(stored(roundTrip(doc))).toEqual(stored(doc));
+    },
+  );
+
   propertyTest.prop([
     fc.string({ unit: fc.constantFrom(...TRICKY_CHARACTERS, '\n') }),
   ])('in a code block', (code) => {
@@ -373,6 +410,11 @@ describe('any text survives Markdown and back', () => {
     expect(stored(roundTrip(doc))).toEqual(stored(doc));
   });
 });
+
+function isCodeWithABackslash(node: JSONContent) {
+  const isCode = node.marks?.some(({ type }) => type === 'code') ?? false;
+  return isCode && (node.text ?? '').includes('\\');
+}
 
 const nonEmptyLine = line.map((content) => paragraph(...content));
 
@@ -472,11 +514,37 @@ const { flow } = fc.letrec<{
     })),
 }));
 
+const table = fc
+  .tuple(
+    fc.integer({ min: 1, max: 3 }),
+    fc.nat(2),
+    fc.array(line.filter((content) => !content.some(isCodeWithABackslash))),
+  )
+  .map(([columns, rows, lines]) => {
+    const cellAt = (index: number) => lines[index % (lines.length || 1)] ?? [];
+    const rowAt = (row: number) =>
+      Array.from({ length: columns }, (_, column) =>
+        cellAt(row * columns + column),
+      );
+    return tableOf(
+      rowAt(0),
+      ...Array.from({ length: rows }, (_, row) => rowAt(row + 1)),
+    );
+  });
+
 describe('any arrangement of blocks survives Markdown and back', () => {
   propertyTest.prop([flow])(
     'nested lists, quotes, cards and empty lines',
     (content) => {
       const doc = docOf(...content);
+      expect(stored(roundTrip(doc))).toEqual(stored(doc));
+    },
+  );
+
+  propertyTest.prop([flow, table, flow])(
+    'a table among them',
+    (before, between, after) => {
+      const doc = docOf(...before, between, ...after);
       expect(stored(roundTrip(doc))).toEqual(stored(doc));
     },
   );

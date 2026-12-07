@@ -58,7 +58,26 @@ const EVERY_BLOCK_AT_ITS_DEFAULTS = docOf(
   { type: 'codeBlock', content: [text('yo hablo')] },
   { type: 'horizontalRule' },
   card(),
+  tableWithACell(),
 );
+
+function tableWithACell(attrs?: Record<string, unknown>) {
+  return {
+    type: 'table',
+    content: [
+      {
+        type: 'tableRow',
+        content: [
+          {
+            type: 'tableHeader',
+            ...(attrs && { attrs }),
+            content: [paragraph('verb')],
+          },
+        ],
+      },
+    ],
+  };
+}
 
 function card(attrs?: Record<string, unknown>) {
   return {
@@ -82,6 +101,11 @@ describe('DocBody', () => {
     });
     expect(body.content?.[3]?.attrs).toEqual({ start: 1, type: null });
     expect(body.content?.[8]?.attrs).toEqual({ blockId: null });
+    expect(body.content?.[9]?.content?.[0]?.content?.[0]?.attrs).toEqual({
+      colspan: 1,
+      rowspan: 1,
+      colwidth: null,
+    });
   });
 
   test('takes a card with its id', () => {
@@ -234,6 +258,9 @@ describe('DocBody', () => {
       'a code block whose language is not text',
       docOf({ type: 'codeBlock', attrs: { language: 1 } }),
     ],
+    ['a cell merged across columns', docOf(tableWithACell({ colspan: 2 }))],
+    ['a cell merged across rows', docOf(tableWithACell({ rowspan: 2 }))],
+    ['a column with a width', docOf(tableWithACell({ colwidth: [120] }))],
     ['a text colour outside the palette', coloured({ color: 'teal' })],
     ['a text colour as a hex value', coloured({ color: '#ff0000' })],
     [

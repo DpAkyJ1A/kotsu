@@ -19,6 +19,7 @@ import { FindInDoc } from '../core/find-in-doc';
 import { LinkPickerPlugin } from '../core/link-picker';
 import { CardView } from '../ui/card-view';
 import { SlashMenu } from '../ui/slash-menu';
+import { TableView } from '../ui/table-view';
 import { followTheLinkClicked, type GoTo } from './link-click';
 import { readLastColour } from './use-last-colour';
 
@@ -66,6 +67,9 @@ export function useDocEditor(
         lastColour: readLastColour,
         cardView: ReactNodeViewRenderer(CardView, {
           update: redrawWithTheOpenState,
+        }),
+        tableView: ReactNodeViewRenderer(TableView, {
+          contentDOMElementTag: 'tbody',
         }),
       }),
       Placeholder.configure({

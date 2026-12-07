@@ -28,10 +28,14 @@ export function codeSpan(text: string) {
 }
 
 export function withSafeEdges(markdown: string) {
-  return markdown
-    .replace(/^[ \t]/, (space) => SPACE_ENTITIES[space] ?? space)
-    .replace(/[ \t]$/, (space) => SPACE_ENTITIES[space] ?? space)
+  return withKeptEdgeSpaces(markdown)
     .replace(/^[#>+-]/, '\\$&')
     .replace(/^(\d+)([.)])/, '$1\\$2')
     .replace(/(?<!\\)#$/, '\\#');
+}
+
+export function withKeptEdgeSpaces(markdown: string) {
+  return markdown
+    .replace(/^[ \t]/, (space) => SPACE_ENTITIES[space] ?? space)
+    .replace(/[ \t]$/, (space) => SPACE_ENTITIES[space] ?? space);
 }

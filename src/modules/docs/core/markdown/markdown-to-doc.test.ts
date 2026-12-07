@@ -5,6 +5,7 @@ import { cardBlocks, markdownToDoc } from './markdown-to-doc';
 import {
   BOLD,
   card,
+  CODE,
   codeBlock,
   colour,
   DEEPER_THAN_THE_STACK,
@@ -16,6 +17,7 @@ import {
   paragraph,
   stored,
   STRIKE,
+  tableOf,
   text,
 } from './testing';
 import { MarkdownTooDeep } from './too-deep';
@@ -139,16 +141,12 @@ describe('markdownToDoc', () => {
     );
   });
 
-  test('keeps the words of what a doc can’t hold: deep headings, links it can’t follow, pictures, tables, other HTML', () => {
+  test('keeps the words of what a doc can’t hold: deep headings, links it can’t follow, pictures, other HTML', () => {
     readsAs(
       [
         '#### Deep',
         '',
         'See [the guide](guide.md), [a script](javascript:alert(1)), [a page](/shelves) and ![a cat](cat.png).',
-        '',
-        '| verb | yo |',
-        '|---|---|',
-        '| ser | soy |',
         '',
         '<div>raw</div>',
         '',
@@ -158,9 +156,59 @@ describe('markdownToDoc', () => {
         paragraph(
           'See the guide (guide.md), a script (javascript:alert(1)), a page (/shelves) and a cat.',
         ),
-        paragraph('verb | yo'),
-        paragraph('ser | soy'),
         paragraph('<div>raw</div>'),
+      ),
+    );
+  });
+
+  test('reads a table as a table: the first row its header, rows short of cells filled, alignment dropped', () => {
+    readsAs(
+      [
+        '| verb | yo | tú |',
+        '|:---|:---:|---:|',
+        '| **ser** | soy |',
+        '| `a \\| b` | x \\| y | |',
+        '',
+      ].join('\n'),
+      docOf(
+        tableOf(
+          [['verb'], ['yo'], ['tú']],
+          [[text('ser', BOLD)], ['soy'], []],
+          [[text('a | b', CODE)], ['x | y'], []],
+        ),
+      ),
+    );
+  });
+
+  test('drops the cells past the header and, as GFM does, reads a line right after a table as one more row', () => {
+    readsAs(
+      ['| a | b |', '|---|---|', '| x | y | z |', 'after', ''].join('\n'),
+      docOf(tableOf([['a'], ['b']], [['x'], ['y']], [['after'], []])),
+    );
+  });
+
+  test('a table where a doc can’t hold one, in a quote, a list or a card, keeps its rows as lines', () => {
+    const rows = ['| verb | yo |', '|---|---|', '| ser | soy |'];
+    const lines = [paragraph('verb | yo'), paragraph('ser | soy')];
+    readsAs(
+      [
+        ...rows.map((row) => `> ${row}`),
+        '',
+        '- item',
+        '',
+        ...rows.map((row) => `  ${row}`),
+        '',
+        '<details><summary>q</summary>',
+        '',
+        ...rows,
+        '',
+        '</details>',
+        '',
+      ].join('\n'),
+      docOf(
+        { type: 'blockquote', content: lines },
+        listOf('bulletList', [paragraph('item'), ...lines]),
+        card([text('q')], ...lines),
       ),
     );
   });

@@ -35,7 +35,7 @@ const TEXT_GROUPS: Format[][] = [
 
 const BLOCK_GROUPS: Format[][] = [
   ['bulletList', 'orderedList', 'taskList'],
-  ['blockquote', 'codeBlock', 'horizontalRule'],
+  ['blockquote', 'codeBlock', 'table', 'horizontalRule'],
   ['card'],
 ];
 
@@ -168,21 +168,13 @@ function FormatButton({ format, isOn, canApply, onApply }: FormatButtonProps) {
           disabled={!canApply}
           className={cn(
             format === 'card' &&
-              'w-auto bg-violet px-2 text-violet-foreground hover:bg-violet/80 hover:text-violet-foreground @max-3xl:w-7 @max-3xl:px-0',
+              'bg-violet text-violet-foreground hover:bg-violet/80 hover:text-violet-foreground',
+            format === 'horizontalRule' && '@max-3xl:hidden',
           )}
           onMouseDown={keepTheFocusInTheEditor}
           onClick={onApply}
         >
-          {format === 'card' ? (
-            <span className="flex items-center gap-1.5">
-              <Icon className="size-4" />
-              <span aria-hidden className="@max-3xl:hidden">
-                {label}
-              </span>
-            </span>
-          ) : (
-            <Icon className="size-4" />
-          )}
+          <Icon className="size-4" />
         </ToolbarButton>
       </TooltipTrigger>
       <TooltipContent>

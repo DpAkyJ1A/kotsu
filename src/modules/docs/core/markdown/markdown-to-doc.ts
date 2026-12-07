@@ -4,6 +4,7 @@ import type { Token, Tokens } from 'marked';
 import { ANSWER, ANSWER_BLOCKS, CARD, QUESTION } from '../card-parts';
 import type { CardMarkdown } from '../doc';
 import { BLOCKS_WITH_AN_ID, HEADING_LEVELS } from '../doc-kit';
+import { TABLE } from '../table-parts';
 import {
   type CardToken,
   type MarkdownBlock,
@@ -13,6 +14,8 @@ import { withoutEdgeSpaces } from './edge-spaces';
 import { inlineFromMarkdown } from './inline-from-markdown';
 import { asMarkedTokens, lexBlocks, lexInline } from './lexer';
 import { readingNested } from './too-deep';
+
+type Place = 'top' | 'inside';
 
 type MarkdownToDocOptions = { newId: () => string };
 
@@ -24,7 +27,7 @@ export function markdownToDoc(
   { newId }: MarkdownToDocOptions,
 ): JSONContent {
   return readingNested(() => {
-    const content = blocksOf(withCards(lexBlocks(markdown)));
+    const content = blocksOf(withCards(lexBlocks(markdown)), 'top');
     return withBlockIds(
       { type: 'doc', content: orAnEmptyLine(content) },
       newId,
@@ -56,11 +59,11 @@ function oneLine(markdown: string) {
   return markdown.replaceAll(/\s*\n\s*/g, ' ');
 }
 
-function blocksOf(tokens: MarkdownBlock[]): JSONContent[] {
+function blocksOf(tokens: MarkdownBlock[], place: Place): JSONContent[] {
   const blocks: JSONContent[] = [];
   let newlinesSinceLastBlock = 0;
   for (const token of tokens) {
-    const made = token.type === 'space' ? [] : blocksOfToken(token);
+    const made = token.type === 'space' ? [] : blocksOfToken(token, place);
     if (!made.length) {
       newlinesSinceLastBlock += countNewlines(token.raw);
       continue;
@@ -76,7 +79,7 @@ function blocksOf(tokens: MarkdownBlock[]): JSONContent[] {
   return blocks;
 }
 
-function blocksOfToken(token: MarkdownBlock): JSONContent[] {
+function blocksOfToken(token: MarkdownBlock, place: Place): JSONContent[] {
   switch (token.type) {
     case 'paragraph':
     case 'text':
@@ -90,7 +93,7 @@ function blocksOfToken(token: MarkdownBlock): JSONContent[] {
         {
           type: 'blockquote',
           content: orAnEmptyLine(
-            blocksOf(withCards(asMarkedTokens(token.tokens))),
+            blocksOf(withCards(asMarkedTokens(token.tokens)), 'inside'),
           ),
         },
       ];
@@ -99,7 +102,7 @@ function blocksOfToken(token: MarkdownBlock): JSONContent[] {
     case 'hr':
       return [{ type: 'horizontalRule' }];
     case 'table':
-      return tableRows(token);
+      return place === 'top' ? [table(token)] : tableRows(token);
     case 'html':
       return [paragraph(htmlLines(token.raw))];
     case 'def':
@@ -187,8 +190,29 @@ function itemContent(item: Tokens.ListItem) {
     withCards(
       asMarkedTokens(item.tokens).filter(({ type }) => type !== 'checkbox'),
     ),
+    'inside',
   );
   return blocks[0]?.type === 'paragraph' ? blocks : [paragraph([]), ...blocks];
+}
+
+function table(token: Tokens.Table): JSONContent {
+  return {
+    type: TABLE,
+    content: [
+      tableRow(token.header, 'tableHeader'),
+      ...token.rows.map((cells) => tableRow(cells, 'tableCell')),
+    ],
+  };
+}
+
+function tableRow(cells: Tokens.TableCell[], cell: string): JSONContent {
+  return {
+    type: 'tableRow',
+    content: cells.map((text) => ({
+      type: cell,
+      content: [paragraph(inlineOf(text))],
+    })),
+  };
 }
 
 function tableRows(table: Tokens.Table): JSONContent[] {
@@ -231,7 +255,7 @@ function card(token: CardToken): JSONContent {
       { type: QUESTION, content: question },
       {
         type: ANSWER,
-        content: orAnEmptyLine(answerBlocks(blocksOf(token.answer))),
+        content: orAnEmptyLine(answerBlocks(blocksOf(token.answer, 'inside'))),
       },
     ],
   };

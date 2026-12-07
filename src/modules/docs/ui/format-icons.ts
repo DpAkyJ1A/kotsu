@@ -13,6 +13,7 @@ import {
   SquareCheckIcon,
   SquareCodeIcon,
   StrikethroughIcon,
+  Table2Icon,
   TextQuoteIcon,
   TypeIcon,
 } from '@/ui/icons';
@@ -37,4 +38,5 @@ export const ICONS: Record<SlashBlock | Mark, typeof TypeIcon> = {
   blockquote: TextQuoteIcon,
   codeBlock: SquareCodeIcon,
   horizontalRule: MinusIcon,
+  table: Table2Icon,
 };

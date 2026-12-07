@@ -69,6 +69,28 @@ export function colour(color: string | null, backgroundColor: string | null) {
 
 export const HARD_BREAK: JSONContent = { type: 'hardBreak' };
 
+type Cell = (JSONContent | string)[];
+
+export function tableOf(header: Cell[], ...rows: Cell[][]): JSONContent {
+  return {
+    type: 'table',
+    content: [
+      rowOf('tableHeader', header),
+      ...rows.map((cells) => rowOf('tableCell', cells)),
+    ],
+  };
+}
+
+function rowOf(type: string, cells: Cell[]): JSONContent {
+  return {
+    type: 'tableRow',
+    content: cells.map((content) => ({
+      type,
+      content: [paragraph(...content)],
+    })),
+  };
+}
+
 export function stored(doc: JSONContent) {
   return DocBody.parse(withoutBlockIds(doc));
 }

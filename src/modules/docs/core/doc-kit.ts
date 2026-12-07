@@ -8,7 +8,9 @@ import { BLOCK_ID, BlockIds } from './block-ids';
 import { Card } from './card';
 import { CARD } from './card-parts';
 import { DocLink } from './doc-link';
+import { Doc } from './doc-node';
 import { FIRST_LAST_COLOUR } from './last-colour';
+import { tableNodes } from './table';
 import { TextColour } from './text-colour';
 
 export const HEADING_LEVELS = [1, 2, 3] as const;
@@ -27,6 +29,7 @@ type DocKitOptions = {
   checklistItemLabel: (item: Node) => string;
   lastColour: () => Colouring;
   cardView: NodeViewRenderer | null;
+  tableView: NodeViewRenderer | null;
 };
 
 export const DocKit = Extension.create<DocKitOptions>({
@@ -37,16 +40,20 @@ export const DocKit = Extension.create<DocKitOptions>({
       checklistItemLabel: (item) => item.textContent,
       lastColour: () => FIRST_LAST_COLOUR,
       cardView: null,
+      tableView: null,
     };
   },
 
   addExtensions() {
     return [
+      Doc,
       StarterKit.configure({
+        document: false,
         heading: { levels: [...HEADING_LEVELS] },
         underline: false,
         link: false,
       }),
+      ...tableNodes(this.options.tableView),
       TaskList,
       TaskItem.configure({
         nested: true,
