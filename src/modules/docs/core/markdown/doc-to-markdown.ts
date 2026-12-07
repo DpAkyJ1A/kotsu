@@ -3,7 +3,8 @@ import type { JSONContent } from '@tiptap/core';
 import { BLOCK_ID } from '../block-ids';
 import { CARD } from '../card-parts';
 import { type CardStatuses, statusOf } from '../card-status';
-import { inlineToMarkdown } from './inline-to-markdown';
+import { TABLE } from '../table-parts';
+import { inlineToCellMarkdown, inlineToMarkdown } from './inline-to-markdown';
 
 const EMPTY_LINE = '<!-- -->';
 
@@ -100,6 +101,8 @@ function blockToMarkdown(
       return '---';
     case CARD:
       return cardToMarkdown(block, statuses);
+    case TABLE:
+      return tableToMarkdown(children);
     default:
       throw new Error(`No Markdown for a ${block.type ?? 'nameless'} block`);
   }
@@ -159,6 +162,22 @@ function codeBlockToMarkdown(block: JSONContent) {
   return code
     ? `${fence}${info}\n${code}\n${fence}`
     : `${fence}${info}\n${fence}`;
+}
+
+function tableToMarkdown(rows: JSONContent[]) {
+  const [header = [], ...body] = rows.map(cellsOf);
+  const divider = header.map(() => '---');
+  return [header, divider, ...body].map(rowToMarkdown).join('\n');
+}
+
+function cellsOf(row: JSONContent) {
+  return (row.content ?? []).map((cell) =>
+    inlineToCellMarkdown(cell.content?.[0]?.content ?? []),
+  );
+}
+
+function rowToMarkdown(cells: string[]) {
+  return `| ${cells.join(' | ')} |`;
 }
 
 function cardToMarkdown(card: JSONContent, statuses?: CardStatuses) {

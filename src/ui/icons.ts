@@ -5,7 +5,15 @@
 // colour it like text, with classes: `size-5`, `text-muted-foreground`. Without an `aria-label` it is hidden
 // from screen readers.
 export {
+  ArrowDownIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  ArrowUpIcon,
   BaselineIcon,
+  BetweenHorizontalEndIcon,
+  BetweenHorizontalStartIcon,
+  BetweenVerticalEndIcon,
+  BetweenVerticalStartIcon,
   BoldIcon,
   BoxIcon,
   CalendarIcon,
@@ -21,6 +29,7 @@ export {
   CopyIcon,
   CrosshairIcon,
   EllipsisIcon,
+  EllipsisVerticalIcon,
   ExternalLinkIcon,
   EyeIcon,
   FilePlusIcon,
@@ -63,6 +72,7 @@ export {
   SquareCodeIcon,
   StrikethroughIcon,
   SunIcon,
+  Table2Icon,
   TextQuoteIcon,
   Trash2Icon,
   TriangleAlertIcon,

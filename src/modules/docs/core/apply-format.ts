@@ -6,6 +6,7 @@ import { type Format, isToggle, type Toggle } from './formats';
 import { insertBlock } from './insert-block';
 import { openLinkPicker } from './link-picker';
 import { canMakeCard, makeCard } from './make-card';
+import { turnTheSelectedLinesIntoATable } from './make-table';
 
 const TOGGLES: Record<Toggle, (commands: SingleCommands) => boolean> = {
   heading1: (commands) => commands.toggleHeading({ level: 1 }),
@@ -37,6 +38,7 @@ export function applyFormat(editor: Editor, format: Format) {
     openLinkPicker(editor);
     return;
   }
+  if (format === 'table' && turnTheSelectedLinesIntoATable(editor)) return;
   if (!isToggle(format)) {
     insertUnderTheLine(editor, format);
     return;

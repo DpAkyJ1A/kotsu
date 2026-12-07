@@ -21,6 +21,7 @@ const EVERY_BLOCK = [
   'Checklist',
   'Quote',
   'Code',
+  'Table',
   'Divider',
   'Link',
 ];

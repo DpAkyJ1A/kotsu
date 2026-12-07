@@ -6,7 +6,7 @@ export type Mark = (typeof MARKS)[number];
 
 export type Format = Exclude<SlashBlock, 'text'> | Mark;
 
-const INSERTS = ['horizontalRule', 'card', 'link'] as const;
+const INSERTS = ['horizontalRule', 'table', 'card', 'link'] as const;
 
 type Insert = (typeof INSERTS)[number];
 
@@ -33,6 +33,7 @@ export const SHORTCUTS: Record<Format, Shortcut> & {
   blockquote: { keys: 'Mod-Shift-b', markdown: '>' },
   codeBlock: { keys: 'Mod-Alt-c', markdown: '```' },
   horizontalRule: { markdown: '---' },
+  table: { markdown: '| |' },
   card: { keys: 'Mod-Shift-Enter', markdown: '??' },
   link: { keys: 'Mod-k', markdown: '[…](url)' },
   lastColour: { keys: 'Mod-Shift-h' },

@@ -15,6 +15,7 @@ const SLASH_BLOCKS = [
   },
   { name: 'blockquote', keywords: ['quote', 'blockquote', 'citation'] },
   { name: 'codeBlock', keywords: ['code block', 'pre', 'snippet'] },
+  { name: 'table', keywords: ['table', 'grid', 'columns', 'rows'] },
   {
     name: 'horizontalRule',
     keywords: ['hr', 'divider', 'line', 'horizontal rule'],

@@ -36,6 +36,7 @@ const LABELS: Record<Format, string> = {
   card: 'Card',
   blockquote: 'Quote',
   codeBlock: 'Code',
+  table: 'Table',
   horizontalRule: 'Divider',
 };
 
@@ -53,6 +54,7 @@ const FORMATS: Format[] = [
   'taskList',
   'blockquote',
   'codeBlock',
+  'table',
   'horizontalRule',
   'card',
 ];
@@ -284,6 +286,46 @@ describe('a button', () => {
     await userEvent.keyboard('él');
 
     expect(linesOf(body)).toEqual(['p:yo hablo', 'hr:', 'p:él', 'p:tú']);
+  });
+
+  test('of the table makes a table of the selected lines, a cell between each pipe and the first line its header; one undo gives the lines back', async () => {
+    const lines = [
+      paragraph(text('# | What | Why')),
+      paragraph(),
+      paragraph(text('1 | Your story | first impression')),
+    ];
+    const body = await renderDoc(
+      docOf(paragraph(text('Before')), ...lines, paragraph(text('After'))),
+    );
+    const from = positionOf(body, '# | What');
+    const to = positionOf(body, 'impression') + 'impression'.length;
+    editorOf(body).chain().focus().setTextSelection({ from, to }).run();
+
+    await userEvent.click(button('table'));
+    await userEvent.keyboard('N');
+
+    expect(
+      [...body.element().querySelectorAll('tr')].map((row) =>
+        [...row.children].map((cell) => cell.textContent),
+      ),
+    ).toEqual([
+      ['N#', 'What', 'Why'],
+      ['1', 'Your story', 'first impression'],
+    ]);
+    expect(body.element().querySelectorAll('th')).toHaveLength(3);
+    expect(linesOf(body)[0]).toBe('p:Before');
+    expect(linesOf(body).at(-1)).toBe('p:After');
+
+    await userEvent.keyboard('{ControlOrMeta>}z{/ControlOrMeta}');
+    await userEvent.keyboard('{ControlOrMeta>}z{/ControlOrMeta}');
+
+    expect(linesOf(body)).toEqual([
+      'p:Before',
+      'p:# | What | Why',
+      'p:',
+      'p:1 | Your story | first impression',
+      'p:After',
+    ]);
   });
 
   test('pressed while the title has the focus acts on the text where its caret was and gives the text the focus', async () => {

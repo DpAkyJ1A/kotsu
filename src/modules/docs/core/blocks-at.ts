@@ -2,6 +2,9 @@ import type { ResolvedPos } from '@tiptap/pm/model';
 
 import { CARD, CARD_PARTS } from './card-parts';
 import { EVERY_SLASH_BLOCK, type SlashBlock } from './slash-blocks';
+import { TABLE, TABLE_CELLS } from './table-parts';
+
+const CONTAINERS = [...CARD_PARTS, ...TABLE_CELLS];
 
 const NODE_OF: Record<SlashBlock, string> = {
   text: 'paragraph',
@@ -16,6 +19,7 @@ const NODE_OF: Record<SlashBlock, string> = {
   blockquote: 'blockquote',
   codeBlock: 'codeBlock',
   horizontalRule: 'horizontalRule',
+  table: TABLE,
 };
 
 export function blocksAt($position: ResolvedPos) {
@@ -30,7 +34,7 @@ export function blocksAt($position: ResolvedPos) {
 function containerAt($position: ResolvedPos) {
   for (let depth = $position.depth; depth > 0; depth -= 1) {
     const node = $position.node(depth);
-    if (CARD_PARTS.includes(node.type.name)) return node;
+    if (CONTAINERS.includes(node.type.name)) return node;
   }
   return $position.doc;
 }

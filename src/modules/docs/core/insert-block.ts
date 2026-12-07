@@ -5,6 +5,7 @@ import type { Transaction } from '@tiptap/pm/state';
 import { canJoin, liftTarget } from '@tiptap/pm/transform';
 
 import type { LineBlock } from './slash-blocks';
+import { NEW_TABLE } from './table-parts';
 
 const LIST_ITEMS = new Set(['listItem', 'taskItem']);
 
@@ -22,6 +23,7 @@ const TURN_PLAIN_LINE_INTO: Record<
   card: (commands) => commands.setDetails(),
   blockquote: (commands) => commands.setBlockquote(),
   codeBlock: (commands) => commands.setCodeBlock(),
+  table: (commands) => commands.insertTable(NEW_TABLE),
   horizontalRule: (commands) =>
     commands.insertContent([{ type: 'horizontalRule' }, { type: 'paragraph' }]),
 };

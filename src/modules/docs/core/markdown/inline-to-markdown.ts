@@ -7,6 +7,7 @@ import {
   codeSpan,
   escapedLinkText,
   escapedText,
+  withKeptEdgeSpaces,
   withSafeEdges,
 } from './escape-markdown';
 import { canClose, canOpen } from './flanking';
@@ -37,13 +38,29 @@ const LINE_EDGE = ' ';
 const TAG_OR_DELIMITER = '*';
 
 export function inlineToMarkdown(nodes: JSONContent[]): string {
+  return withSafeEdges(markdownOf(nodes));
+}
+
+export function inlineToCellMarkdown(nodes: JSONContent[]): string {
+  const markdown = markdownOf(nodes.map(withoutCodeAroundAnEscapedPipe));
+  return withKeptEdgeSpaces(markdown).replaceAll('|', '\\|');
+}
+
+function withoutCodeAroundAnEscapedPipe(node: JSONContent): JSONContent {
+  const text = node.text ?? '';
+  if (!text.includes('\\') || !text.includes('|')) return node;
+  const { marks = [], ...rest } = node;
+  const kept = marks.filter(({ type }) => type !== 'code');
+  return kept.length ? { ...rest, marks: kept } : rest;
+}
+
+function markdownOf(nodes: JSONContent[]) {
   const line = lineOf(nodes);
   const pieces = piecesOf((line.toJSON() as JSONContent).content ?? []);
   const withDelimiters = written(pieces, pairsWrittenAsDelimiters(pieces));
-  const markdown = readsBackAs(withDelimiters, line)
+  return readsBackAs(withDelimiters, line)
     ? withDelimiters
     : written(pieces, new Set());
-  return withSafeEdges(markdown);
 }
 
 function lineOf(nodes: JSONContent[]) {

@@ -63,8 +63,16 @@ arrow beside the question (or ⌘⇧Enter) shows and hides the answer; a doc ope
 status (every card is New until practice arrives), and a line under the title counts the doc's cards by status as you
 type («3 cards · 1 got it · 1 to review · 1 new»), with Practice beside it to practise the doc's cards (also in the
 doc's ⋯ menu). Every save keeps a row per card in the card index, with the answer as
-Markdown; a card cut and pasted back within seven days keeps its status, while a copy in another doc is a new card. On a wider screen a row of buttons above the title does the same with a click: three headings, bold,
-italic, strike, code and link, the three lists, a quote, a code block and a line, the card (last, in violet), and colour: «A» opens a row of nine text colours and a row of nine backgrounds (gray to red, as in Notion, each
+Markdown; a card cut and pasted back within seven days keeps its status, while a copy in another doc is a new card. A
+table (`/table` or its button) is a plain grid: a bold header row and two rows of three cells, the text wrapping in
+its cell (Enter breaks a line), Tab to the next cell and from the last one a new row. Select lines such as
+`# | What | Why` (or cells split by tabs, as a spreadsheet copies them) and the table button makes them a table, a row
+a line and the first line the header. Point at a cell and the table shows what you can do: a + along its right edge adds a column and one under it a row, ⋮ at the row's left and ⋯ over
+the column outline that row or column, and a click selects it and opens its menu (add one above or below, left or right, move it, delete it, or
+delete the table); on a phone they stand by the cell with the caret. A table only scrolls sideways when its columns
+can't fit, with the cut edge fading out, a table pasted from a web page or a spreadsheet comes in as one (merged cells
+split), and a Markdown table an assistant writes becomes one too. On a wider screen a row of buttons above the title does the same with a click: three headings, bold,
+italic, strike, code and link, the three lists, a quote, a code block, a table and a line, the card (last, in violet), and colour: «A» opens a row of nine text colours and a row of nine backgrounds (gray to red, as in Notion, each
 readable in the light and the dark theme), each with Default to take it off, and the button beside it paints the
 selection with the last colour picked (red text until the first pick; ⌘⇧H does the same). It lights up what the caret
 is in, and each button's tooltip shows its shortcut and its Markdown ("Bold ⌘B **text**"). It shares one bar with where the doc is ("Spanish › Verbs") and whether it is saved, and the bar stays at
