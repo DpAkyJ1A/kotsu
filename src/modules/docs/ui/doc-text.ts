@@ -16,6 +16,6 @@ export const DOC_TEXT_CLASS_NAME = cn(
   '[&_:not(pre)>code]:rounded-xs [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-sm [&_code]:font-mono',
   '[&_hr]:my-6 [&_hr]:border-border',
   '[&_.tableWrapper]:my-4 [&_.tableWrapper]:overflow-x-auto [&_table]:border-collapse',
-  '[&_:is(td,th):has(>p:empty,>p>br.ProseMirror-trailingBreak:only-child)]:min-w-16 md:[&_:is(td,th):has(>p:empty,>p>br.ProseMirror-trailingBreak:only-child)]:min-w-28 [&_td,&_th]:min-w-12 [&_td,&_th]:border [&_td,&_th]:border-border [&_td,&_th]:px-3 [&_td,&_th]:py-2 [&_td,&_th]:text-left [&_td,&_th]:align-top [&_td,&_th]:leading-6 [&_td,&_th]:font-normal [&_td,&_th]:[overflow-wrap:anywhere] [&_td,&_th]:hyphens-auto',
-  '[&_.selectedCell]:bg-blue [&_td_p,&_th_p]:my-0 [&_tr:first-child>*]:font-semibold [&_tr:first-child>:not(.selectedCell)]:bg-muted',
+  '[&_:is(td,th):has(>p:empty,>p>br.ProseMirror-trailingBreak:only-child)]:min-w-16 md:[&_:is(td,th):has(>p:empty,>p>br.ProseMirror-trailingBreak:only-child)]:min-w-28 [&_td,&_th]:min-w-12 [&_td,&_th]:border [&_td,&_th]:border-border [&_td,&_th]:px-3 [&_td,&_th]:py-2 [&_td,&_th]:text-left [&_td,&_th]:align-top [&_td,&_th]:leading-6 [&_td,&_th]:font-normal [&_td,&_th]:[overflow-wrap:break-word]',
+  '[&_.selectedCell]:bg-blue [&_td_p,&_th_p]:my-0 [&_td_p,&_th_p]:max-w-[min(20rem,65vw)] [&_tr:first-child>*]:font-semibold [&_tr:first-child>:not(.selectedCell)]:bg-muted',
 );

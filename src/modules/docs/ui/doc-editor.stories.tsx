@@ -1940,3 +1940,141 @@ export const ANewCardHintsAtItsQuestion: Story = {
     await expect(canvas.queryByText('Question')).not.toBeInTheDocument();
   },
 };
+
+const VERB_ROWS = [
+  ['#', 'Verb', 'Yo', 'Example'],
+  ['1', 'tener', 'tengo', 'Tengo dos hermanos y una hermana pequeña'],
+  ['2', 'hacer', 'hago', 'Hago la cena a las ocho todos los días'],
+  ['3', 'decir', 'digo', 'Siempre digo la verdad, aunque cueste'],
+];
+
+const A_WORD_WITH_NOWHERE_TO_BREAK =
+  'aHR0cHM6Ly9kbGUucmFlLmVzL3RlbmVyP209Zm9ybSNjb25qdWdhY2lvbg';
+
+const A_ROW_WITH_A_LONG_WORD = [
+  '4',
+  'tener',
+  'tengo',
+  A_WORD_WITH_NOWHERE_TO_BREAK,
+];
+
+function tableBody(...rows: string[][]): JSONContent {
+  return {
+    type: 'doc',
+    content: [
+      {
+        type: 'table',
+        content: rows.map((cells, index) => ({
+          type: 'tableRow',
+          content: cells.map((cell) => ({
+            type: index === 0 ? 'tableHeader' : 'tableCell',
+            content: [paragraph(text(cell))],
+          })),
+        })),
+      },
+    ],
+  };
+}
+
+async function findTableBody(
+  canvas: Parameters<NonNullable<Story['play']>>[0]['canvas'],
+) {
+  const body = await canvas.findByRole('textbox', { name: 'Doc text' });
+  await waitFor(() => scrollerOf(body));
+  await document.fonts.ready;
+  return body;
+}
+
+function cellWith(body: HTMLElement, value: string) {
+  const cellText = [...body.querySelectorAll('td p, th p')].find(
+    (line) => line.textContent === value,
+  );
+  if (!cellText) throw new Error(`No cell with “${value}”`);
+  return cellText;
+}
+
+function lineCountOf(element: Element) {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  const tops = [...range.getClientRects()].map(({ top }) => Math.round(top));
+  return new Set(tops).size;
+}
+
+function caretBox() {
+  const range = getSelection()?.getRangeAt(0);
+  if (!range) throw new Error('No caret');
+  return range.getBoundingClientRect();
+}
+
+function scrollerOf(body: HTMLElement) {
+  const scroller = body.querySelector('table')?.parentElement;
+  if (!scroller) throw new Error('The doc has no table');
+  return scroller;
+}
+
+export const OnAPhoneATableBreaksNoWordThatFitsItsColumn: Story = {
+  args: { content: tableBody(...VERB_ROWS) },
+  globals: { viewport: { value: 'mobile2' } },
+  play: async ({ canvas }) => {
+    const body = await findTableBody(canvas);
+
+    for (const word of ['tener', 'tengo', 'hacer', 'hago', 'decir', 'digo']) {
+      await expect(lineCountOf(cellWith(body, word))).toBe(1);
+    }
+  },
+};
+
+const NO_TAB_STOP_ON_THE_TABLE_SCROLLER = {
+  a11y: {
+    config: { rules: [{ id: 'scrollable-region-focusable', enabled: false }] },
+  },
+};
+
+export const OnAPhoneATableTooWideForTheScreenScrollsSidewaysOnItsOwn: Story = {
+  args: {
+    content: tableBody(...VERB_ROWS, A_ROW_WITH_A_LONG_WORD),
+  },
+  globals: { viewport: { value: 'mobile2' } },
+  parameters: NO_TAB_STOP_ON_THE_TABLE_SCROLLER,
+  play: async ({ canvas }) => {
+    const body = await findTableBody(canvas);
+    const scroller = scrollerOf(body);
+    const word = cellWith(body, A_WORD_WITH_NOWHERE_TO_BREAK);
+
+    await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    await expect(document.documentElement.scrollWidth).toBe(innerWidth);
+    await expect(word.getBoundingClientRect().width).toBeLessThanOrEqual(
+      innerWidth * 0.65,
+    );
+    await expect(lineCountOf(word)).toBeGreaterThan(1);
+  },
+};
+
+const TU_FORMS = ['Tú', 'tienes', 'haces', 'dices', 'tienes'];
+
+export const TheCaretScrollsATableTooWideForTheScreenToItsCell: Story = {
+  args: {
+    content: tableBody(
+      ...[...VERB_ROWS, A_ROW_WITH_A_LONG_WORD].map((row, index) => [
+        ...row,
+        TU_FORMS[index] ?? '',
+      ]),
+    ),
+  },
+  globals: { viewport: { value: 'mobile2' } },
+  parameters: NO_TAB_STOP_ON_THE_TABLE_SCROLLER,
+  play: async ({ canvas, userEvent }) => {
+    const body = await findTableBody(canvas);
+    const scroller = scrollerOf(body);
+    const scrollerRight = scroller.getBoundingClientRect().right;
+    await expect(
+      cellWith(body, 'haces').getBoundingClientRect().left,
+    ).toBeGreaterThan(scrollerRight);
+
+    await userEvent.click(cellWith(body, 'hacer'));
+    await userEvent.keyboard('{Tab}{Tab}{Tab}');
+
+    await waitFor(() => expect(scroller.scrollLeft).toBeGreaterThan(0));
+    await expect(caretBox().right).toBeLessThanOrEqual(scrollerRight);
+  },
+};
