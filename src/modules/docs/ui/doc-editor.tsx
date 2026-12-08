@@ -7,7 +7,12 @@ import { useRouter } from 'next/navigation';
 import { type ComponentProps, type ReactNode, useRef } from 'react';
 
 import { docLinkIn, type docPath } from '@/lib/doc-path';
-import { DocBreadcrumb, DocPageMenu, DocTitle } from '@/modules/shelves';
+import {
+  DocBreadcrumb,
+  DocPageMenu,
+  DocTitle,
+  useDocTitle,
+} from '@/modules/shelves';
 import { usePageCommands } from '@/ui/page-commands';
 
 import type { Doc } from '../core/doc';
@@ -16,6 +21,7 @@ import { useDocEditor } from '../hooks/use-doc-editor';
 import { useDocSaving } from '../hooks/use-doc-saving';
 import { useDocsThatExist } from '../hooks/use-docs-that-exist';
 import { useFindInDoc } from '../hooks/use-find-in-doc';
+import { useMarkdown } from '../hooks/use-markdown';
 import { useRevealAnchor } from '../hooks/use-reveal-anchor';
 import { CardStatusesContext } from './card-statuses';
 import { ConflictDialog } from './conflict-dialog';
@@ -31,6 +37,10 @@ import { FindBar } from './find-bar';
 import { HeadingLinkButton } from './heading-link-button';
 import { LinkCard } from './link-card';
 import { LinkPicker } from './link-picker';
+import { MarkdownBar } from './markdown-bar';
+import { MarkdownMenuItems } from './markdown-menu-items';
+import { MarkdownSource } from './markdown-source';
+import { MarkdownToggle } from './markdown-toggle';
 import { StorageFullBanner } from './storage-full-banner';
 
 const BODY_CLASS_NAME = cn(
@@ -62,13 +72,25 @@ export function DocEditor({
   const editor = useDocEditor(doc.content, { goTo, copyLink });
   const reveal = useRevealAnchor(editor);
   const saving = useDocSaving(editor, doc);
-  const find = useFindInDoc(editor);
+  const latestTitle = useDocTitle(place.doc);
+  const markdown = useMarkdown({ editor, title: latestTitle });
+  const find = useFindInDoc(editor, { takesTheShortcut: !markdown.isOn });
   useDocsThatExist(editor);
   usePageCommands(
     editor && (
-      <DocCommands editor={editor} onFind={find.open} onCopyLink={copyLink} />
+      <DocCommands
+        editor={editor}
+        markdown={markdown}
+        onFind={openFind}
+        onCopyLink={copyLink}
+      />
     ),
   );
+
+  function openFind() {
+    markdown.turnOff();
+    find.open();
+  }
 
   function goTo(path: ReturnType<typeof docPath>) {
     const docLink = docLinkIn(path);
@@ -89,6 +111,7 @@ export function DocEditor({
           <div className="@container flex flex-1 flex-col">
             <DocBar
               place={<DocBreadcrumb {...place} />}
+              viewToggle={<MarkdownToggle markdown={markdown} />}
               status={
                 <DocSaveStatus
                   status={saving.status}
@@ -100,7 +123,7 @@ export function DocEditor({
               }
               toolbar={<DocToolbar editor={editor} onCopyLink={copyLink} />}
               findBar={
-                find.isOpen ? (
+                find.isOpen && !markdown.isOn ? (
                   <FindBar
                     query={find.query}
                     found={find.found}
@@ -111,12 +134,20 @@ export function DocEditor({
                   />
                 ) : null
               }
-              outline={<DocOutline editor={editor} />}
+              markdownBar={
+                markdown.isOn ? (
+                  <MarkdownBar editor={editor} markdown={markdown} />
+                ) : null
+              }
+              outline={markdown.isOn ? null : <DocOutline editor={editor} />}
               menu={
                 <DocPageMenu
                   doc={place.doc}
                   pageItems={practiceInTheMenu}
-                  onFind={find.open}
+                  viewItems={
+                    <MarkdownMenuItems editor={editor} markdown={markdown} />
+                  }
+                  onFind={openFind}
                 />
               }
             />
@@ -130,13 +161,19 @@ export function DocEditor({
               <DocTitle
                 id={doc.id}
                 title={title}
-                onGoToBody={() => editor?.commands.focus('start')}
+                onGoToBody={() => {
+                  if (!markdown.isOn) editor?.commands.focus('start');
+                }}
               />
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 *:last:ml-auto empty:hidden">
                 <DocCardCounts />
                 {practice}
               </div>
-              <EditorContent editor={editor} className={BODY_CLASS_NAME} />
+              <EditorContent
+                editor={editor}
+                className={cn(BODY_CLASS_NAME, markdown.isOn && 'hidden')}
+              />
+              {markdown.isOn && <MarkdownSource editor={editor} />}
               <HeadingLinkButton
                 editor={editor}
                 frameRef={article}

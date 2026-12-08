@@ -24,7 +24,12 @@ const NOTHING_FOUND: Found = { count: 0, current: -1, match: null };
 
 const ROOM_ABOVE_THE_TAB_BAR_PX = 96;
 
-export function useFindInDoc(editor: Editor | null) {
+type UseFindInDocOptions = { takesTheShortcut: boolean };
+
+export function useFindInDoc(
+  editor: Editor | null,
+  { takesTheShortcut }: UseFindInDocOptions,
+) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [focusAsks, setFocusAsks] = useState(0);
@@ -102,7 +107,7 @@ export function useFindInDoc(editor: Editor | null) {
   }, [focusAsks]);
 
   useShortcut('KeyF', (event) => {
-    if (!editor || isInADialog(event.target)) return;
+    if (!editor || !takesTheShortcut || isInADialog(event.target)) return;
     event.preventDefault();
     openWithTheSelection();
   });

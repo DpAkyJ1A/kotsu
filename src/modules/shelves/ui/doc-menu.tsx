@@ -29,6 +29,7 @@ type DocMenuProps = {
   doc: Item;
   className?: string;
   pageItems?: ReactNode;
+  viewItems?: ReactNode;
   onFind?: () => void;
   onRename?: () => void;
   onLeave?: () => void;
@@ -38,6 +39,7 @@ export function DocMenu({
   doc,
   className,
   pageItems,
+  viewItems,
   onFind,
   onRename,
   onLeave,
@@ -93,6 +95,12 @@ export function DocMenu({
           />
         )}
         {(pageItems !== undefined || onFind) && <DropdownMenuSeparator />}
+        {viewItems !== undefined && (
+          <>
+            {viewItems}
+            <DropdownMenuSeparator />
+          </>
+        )}
         {onRename && (
           <DropdownMenuItem
             onSelect={() => {

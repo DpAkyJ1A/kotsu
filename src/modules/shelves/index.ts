@@ -4,6 +4,7 @@ export {
 } from './core/collapsed-shelves';
 export { shelfPath } from './core/shelf-path';
 export { useDocPlaces } from './hooks/use-doc-places';
+export { useDocTitle } from './hooks/use-doc-title';
 export { DocBreadcrumb } from './ui/doc-breadcrumb';
 export { DocPageMenu } from './ui/doc-page-menu';
 export { DocTitle } from './ui/doc-title';

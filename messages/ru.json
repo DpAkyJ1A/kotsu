@@ -273,6 +273,19 @@
       "next": "Следующее совпадение",
       "close": "Закрыть поиск"
     },
+    "markdown": {
+      "show": "Показать Markdown",
+      "showText": "Показать текст",
+      "title": "Markdown",
+      "readOnly": "· только чтение",
+      "source": "Док в Markdown",
+      "empty": "Пустой док",
+      "copy": "Скопировать",
+      "copyAs": "Скопировать Markdown",
+      "download": "Скачать .md",
+      "copied": "Markdown скопирован",
+      "copyFailed": "Не удалось скопировать Markdown"
+    },
     "table": {
       "addRow": "Добавить строку",
       "addColumn": "Добавить колонку",

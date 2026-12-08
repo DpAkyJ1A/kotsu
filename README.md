@@ -81,7 +81,10 @@ it is narrower or the sidebar takes the room. Under it, in the right margin, the
 marks the one you are reading; a click scrolls to a heading. ⌘F or Ctrl+F in a doc (or Find in doc in its ⋯ menu
 and in ⌘K) opens the doc's own find in place of the toolbar: every word that begins with what you type is marked,
 "2/5" counts them, Enter and Shift+Enter or the arrows go from one to the next, a folded card with a match opens, and
-Esc closes it. Words become a link with the Link button, ⌘K with them
+Esc closes it. The M↓ button beside the save check shows the doc as its Markdown, read-only, with the marks greyed and
+the text left as it is; in place of the toolbar it offers Copy and Download .md (named after the doc), and the ⋯ menu
+and ⌘K do the same from the text too. The copy has no practice statuses, and a link to a doc carries its whole
+address, so it works outside Kotsu. Words become a link with the Link button, ⌘K with them
 selected, a web address pasted over them, or typed as `[words](https://…)`; `/link` puts a doc's title as a link where
 you type. One field takes a web address or searches your docs by title, this shelf's first. A link to a doc opens it,
 any other link (or one clicked with ⌘) opens in a new tab; hovering a link shows the doc and its shelf, or the address,

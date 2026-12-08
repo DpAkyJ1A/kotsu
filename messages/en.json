@@ -273,6 +273,19 @@
       "next": "Next match",
       "close": "Close find"
     },
+    "markdown": {
+      "show": "Show as Markdown",
+      "showText": "Show as text",
+      "title": "Markdown",
+      "readOnly": "· read-only",
+      "source": "Doc as Markdown",
+      "empty": "Empty doc",
+      "copy": "Copy",
+      "copyAs": "Copy as Markdown",
+      "download": "Download .md",
+      "copied": "Markdown copied",
+      "copyFailed": "Couldn't copy the Markdown"
+    },
     "table": {
       "addRow": "Add a row",
       "addColumn": "Add a column",
