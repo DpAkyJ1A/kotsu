@@ -17,6 +17,7 @@ import type { Doc } from '../core/doc';
 import { DocKit } from '../core/doc-kit';
 import { FindInDoc } from '../core/find-in-doc';
 import { LinkPickerPlugin } from '../core/link-picker';
+import { MarkdownPaste } from '../core/markdown-paste';
 import { CardView } from '../ui/card-view';
 import { SlashMenu } from '../ui/slash-menu';
 import { TableView } from '../ui/table-view';
@@ -90,6 +91,7 @@ export function useDocEditor(
       }),
       AnchorFlash,
       FindInDoc,
+      MarkdownPaste,
     ],
     content,
     immediatelyRender: false,

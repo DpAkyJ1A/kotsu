@@ -84,7 +84,10 @@ and in ⌘K) opens the doc's own find in place of the toolbar: every word that b
 Esc closes it. The M↓ button beside the save check shows the doc as its Markdown, read-only, with the marks greyed and
 the text left as it is; in place of the toolbar it offers Copy and Download .md (named after the doc), and the ⋯ menu
 and ⌘K do the same from the text too. The copy has no practice statuses, and a link to a doc carries its whole
-address, so it works outside Kotsu. Words become a link with the Link button, ⌘K with them
+address, so it works outside Kotsu. Markdown pasted into a doc (copied from another doc, from a Markdown file in VS
+Code or from an assistant's answer) turns into headings, lists, tables and cards; ⌘Z right after brings back the text
+as it was pasted, ⌘⇧V pastes it as text, and a table cell or a card's question takes only its bold, links and code.
+Words become a link with the Link button, ⌘K with them
 selected, a web address pasted over them, or typed as `[words](https://…)`; `/link` puts a doc's title as a link where
 you type. One field takes a web address or searches your docs by title, this shelf's first. A link to a doc opens it,
 any other link (or one clicked with ⌘) opens in a new tab; hovering a link shows the doc and its shelf, or the address,
