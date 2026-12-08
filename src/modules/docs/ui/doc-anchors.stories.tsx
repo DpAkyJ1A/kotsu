@@ -380,17 +380,19 @@ export const HoveringAHeadingShowsAButtonThatCopiesItsLink: Story = {
   },
 };
 
-export const ACardHasAButtonThatCopiesItsLink: Story = {
+export const HoveringACardShowsTheSameButtonThatCopiesItsLink: Story = {
   play: async ({ canvas, userEvent }) => {
-    await docBody(canvas);
+    const body = await docBody(canvas);
 
+    await userEvent.hover(within(body).getByText('the fridge'));
     await userEvent.click(
-      canvas.getByRole('button', { name: 'Copy link to card' }),
+      await canvas.findByRole('button', { name: 'Copy link to card' }),
     );
 
     await expect((await copiedAddress()).plain).toBe(
       `${window.location.origin}/docs/${VERBS.id}#${NEVERA}`,
     );
+    await expect(body).not.toHaveFocus();
   },
 };
 

@@ -7,6 +7,7 @@ const PHONE = { width: 390, height: 844 };
 const DOC_URL = /\/docs\/[\da-f-]{36}$/;
 const SHELF_URL = /\/shelves\/[\da-f-]{36}$/;
 const LONG_DOC_LINES = 24;
+const PHONE_GUTTER = 16;
 
 test.use({ locale: 'en-US', viewport: PHONE, hasTouch: true });
 
@@ -67,6 +68,12 @@ function caretBottomOf(body: Locator) {
   });
 }
 
+async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error('The element is not on the screen');
+  return box;
+}
+
 async function tapJustAboveTheTabBar(page: Page, body: Locator) {
   const { x } = (await body.boundingBox()) ?? { x: 0 };
   const { y } = (await tabBarOf(page).boundingBox()) ?? { y: 0 };
@@ -112,6 +119,33 @@ test('the caret stays above the tab bar while a long doc grows under it', async 
 
   const { y: tabBarTop } = (await tabBarOf(page).boundingBox()) ?? { y: 0 };
   expect(await caretBottomOf(body)).toBeLessThan(tabBarTop);
+});
+
+test('a card on a phone gives its text the width: the arrow on the right, the status on the top edge', async ({
+  page,
+}) => {
+  await createDocOnANewShelf(page, 'Spanish', 'Verbs');
+  const body = bodyOf(page);
+  await tapJustAboveTheTabBar(page, body);
+  await page.keyboard.type('?? When do you use ser instead of estar?');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('For what something is: identity, origin, time.');
+
+  const card = body.locator('[data-card]');
+  const [cardBox, question, answer, arrow, status] = await Promise.all([
+    boxOf(card),
+    boxOf(card.locator('summary')),
+    boxOf(card.locator('[data-type=detailsContent]')),
+    boxOf(card.getByRole('button', { name: 'Hide answer' })),
+    boxOf(card.getByText('New')),
+  ]);
+
+  expect(cardBox.x).toBeCloseTo(PHONE_GUTTER, 0);
+  expect(answer.x).toBeCloseTo(question.x, 0);
+  expect(answer.width).toBeGreaterThan(PHONE.width * 0.85);
+  expect(cardBox.x + cardBox.width - (arrow.x + arrow.width)).toBeLessThan(12);
+  expect(status.y).toBeLessThan(cardBox.y);
+  expect(status.y + status.height).toBeGreaterThan(cardBox.y);
 });
 
 test('a phone has no formatting toolbar', async ({ page }) => {

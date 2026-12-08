@@ -34,7 +34,7 @@ export function DocBar({
         findBar && 'sticky top-0',
       )}
     >
-      <PageHeader className="@6xl:pr-4">{place}</PageHeader>
+      <PageHeader className="px-4 @lg:px-6 @6xl:pr-4">{place}</PageHeader>
       <div
         className={cn(
           'col-span-2 mx-auto w-full max-w-2xl px-4 pb-2 @6xl:col-span-1 @6xl:col-start-2 @6xl:row-start-1 @6xl:w-2xl @6xl:pb-0',
@@ -43,7 +43,7 @@ export function DocBar({
       >
         {modeBar ?? toolbar}
       </div>
-      <div className="col-start-2 row-start-1 flex items-center justify-end gap-3 pr-6 @6xl:col-start-3">
+      <div className="col-start-2 row-start-1 flex items-center justify-end gap-3 pr-4 @lg:pr-6 @6xl:col-start-3">
         {viewToggle}
         {status}
         {menu}

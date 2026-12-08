@@ -289,12 +289,13 @@ Details' own view, its open attribute and two of its keys are replaced:
   folded card's answer the `hidden` attribute (a card pasted into a list inside an answer too), which hides it with or without a stylesheet; Details' caret handling
   reads that from the page. Every doc opens with its cards folded.
 - **The view** (`ui/card-view.tsx`, a React node view redrawn whenever its decorations change, since Tiptap's skips a
-  redraw when only they do): the arrow (a button with a tooltip, «Show answer ⌘⇧↵» / «Hide answer», and
-  `aria-expanded`), the card icon, the question with a «Question» hint while it is empty, and the status chip. The
-  arrow toggles the card and leaves the caret where it was. A touch on the card off its text (the arrow, the icon, the
-  chip) takes the focus out of the text first: while the text has the focus, Chrome on Android shows the keyboard on
-  any tap and scrolls back to the caret, wherever it is, even when the tap is cancelled. A mouse press there does not take
-  the focus either, so a click leaves the caret in the text.
+  redraw when only they do): the question with a «Question» hint while it is empty, the arrow at its right end (a button
+  with a tooltip, «Show answer ⌘⇧↵» / «Hide answer», and `aria-expanded`; on the right, where a right thumb reaches it
+  on a phone), and the status chip sitting on the card's top edge, so the question and the answer, which takes the
+  card's whole width, keep the room on a phone. The arrow toggles the card and leaves the caret where it was. A touch on
+  the card off its text (the arrow, the chip) takes the focus out of the text first: while the text has the focus,
+  Chrome on Android shows the keyboard on any tap and scrolls back to the caret, wherever it is, even when the tap is
+  cancelled. A mouse press there does not take the focus either, so a click leaves the caret in the text.
 - **The keys** (`core/card-commands.ts`): Enter in the question opens the card and moves the caret to the start of the
   answer, adding nothing; Enter on the empty last line of an answer that has more leaves the
   card for the line under it (Details' own check never matches, because UniqueID gives that line an id);
@@ -446,10 +447,10 @@ nothing selected, the place's text goes in as the link's words. Or copy one: Cop
 takes the caret's block (anywhere in a card, the card; else the innermost block with an id) or, with words selected in
 one block, those words, trimmed and at most 200 characters (a selection over two blocks gives the block it starts in).
 It is in the toolbar after Link, ⌘⇧L (`core/copy-link-keys.ts`), the palette while a doc is open (`usePageCommands`),
-a link button by a heading on a mouse hover (`ui/heading-link-button.tsx`, placed in the article's left margin and kept
-while the pointer is on the button or beside the heading) and one on every card. It puts the full address on the
-clipboard as text and as `<a href>` with the place's words (`hooks/use-copy-link.ts`), so pasting it into a doc gives a
-ready link and anywhere else the address; then «Link copied».
+a link button by a heading or a card on a mouse hover (`ui/block-link-button.tsx`, placed in the article's left margin
+by the first line — the card's question — and kept while the pointer is on the button or beside the block). It puts
+the full address on the clipboard as text and as `<a href>` with the place's words (`hooks/use-copy-link.ts`), so
+pasting it into a doc gives a ready link and anywhere else the address; then «Link copied».
 
 The hover card of a link to a place adds a line under the doc: «› » and the heading, the card's question or the
 block's start (`GET /api/docs/<id>/anchors/<blockId>`, `getDocAnchor` with `anchorAt`; this doc's from the editor), the
