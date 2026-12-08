@@ -4,6 +4,8 @@
 // An icon is a 1em square drawn in the text colour (theme.css), so it matches the text it sits in. Size and
 // colour it like text, with classes: `size-5`, `text-muted-foreground`. Without an `aria-label` it is hidden
 // from screen readers.
+import { createLucideIcon } from 'lucide-react';
+
 export {
   ArrowDownIcon,
   ArrowLeftIcon,
@@ -28,6 +30,7 @@ export {
   ContrastIcon,
   CopyIcon,
   CrosshairIcon,
+  DownloadIcon,
   EllipsisIcon,
   EllipsisVerticalIcon,
   ExternalLinkIcon,
@@ -80,3 +83,12 @@ export {
   UserIcon,
   XIcon,
 } from 'lucide-react';
+
+export const MarkdownIcon = createLucideIcon('markdown', [
+  [
+    'rect',
+    { x: '2', y: '5', width: '20', height: '14', rx: '3', key: 'frame' },
+  ],
+  ['path', { d: 'M6 15V9l2.5 3L11 9v6', key: 'm' }],
+  ['path', { d: 'M16.5 9v6m-2.5-2.5 2.5 2.5 2.5-2.5', key: 'arrow' }],
+]);

@@ -5,21 +5,27 @@ import { PageHeader } from '@/ui/page-header';
 
 type DocBarProps = {
   place: ReactNode;
+  viewToggle: ReactNode;
   status: ReactNode;
   toolbar: ReactNode;
   findBar: ReactNode;
+  markdownBar: ReactNode;
   outline: ReactNode;
   menu: ReactNode;
 };
 
 export function DocBar({
   place,
+  viewToggle,
   status,
   toolbar,
   findBar,
+  markdownBar,
   outline,
   menu,
 }: DocBarProps) {
+  const modeBar = findBar ?? markdownBar;
+
   return (
     <div
       data-slot="doc-bar"
@@ -32,12 +38,13 @@ export function DocBar({
       <div
         className={cn(
           'col-span-2 mx-auto w-full max-w-2xl px-4 pb-2 @6xl:col-span-1 @6xl:col-start-2 @6xl:row-start-1 @6xl:w-2xl @6xl:pb-0',
-          !findBar && 'max-md:hidden',
+          !modeBar && 'max-md:hidden',
         )}
       >
-        {findBar ?? toolbar}
+        {modeBar ?? toolbar}
       </div>
       <div className="col-start-2 row-start-1 flex items-center justify-end gap-3 pr-6 @6xl:col-start-3">
+        {viewToggle}
         {status}
         {menu}
       </div>

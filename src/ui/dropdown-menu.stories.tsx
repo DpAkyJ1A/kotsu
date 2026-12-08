@@ -4,6 +4,7 @@ import { expect, fn, screen, waitFor } from 'storybook/test';
 
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -25,6 +26,7 @@ import {
   ChevronDownIcon,
   ContrastIcon,
   EllipsisIcon,
+  FileTextIcon,
   LibraryIcon,
   LogOutIcon,
   MoonIcon,
@@ -235,6 +237,46 @@ function ItemActions({ onRename, onMove, onDelete }: ItemActionsProps) {
 export const WithSubmenu: StoryObj<Meta<typeof ItemActions>> = {
   args: { onRename: fn(), onMove: fn(), onDelete: fn() },
   render: (args) => <ItemActions {...args} />,
+};
+
+function ViewMenu() {
+  const [isMarkdown, setIsMarkdown] = useState(false);
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <IconButton label="View of Verbs" size="sm">
+          <EllipsisIcon />
+        </IconButton>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuCheckboxItem
+          checked={isMarkdown}
+          onCheckedChange={setIsMarkdown}
+        >
+          <FileTextIcon />
+          Show as Markdown
+        </DropdownMenuCheckboxItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export const CheckboxItem: StoryObj<Meta<typeof ViewMenu>> = {
+  render: () => <ViewMenu />,
+  play: async ({ canvas, userEvent }) => {
+    const openTheMenu = () =>
+      userEvent.click(canvas.getByRole('button', { name: 'View of Verbs' }));
+    const markdown = () =>
+      screen.getByRole('menuitemcheckbox', { name: 'Show as Markdown' });
+
+    await openTheMenu();
+    await expect(markdown()).toHaveAttribute('aria-checked', 'false');
+    await userEvent.click(markdown());
+    await openTheMenu();
+
+    await expect(markdown()).toHaveAttribute('aria-checked', 'true');
+  },
 };
 
 // ArrowRight opens the submenu on its first item, ArrowLeft closes it and returns to "Move to"
