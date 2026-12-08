@@ -23,9 +23,9 @@ import { useDocsThatExist } from '../hooks/use-docs-that-exist';
 import { useFindInDoc } from '../hooks/use-find-in-doc';
 import { useMarkdown } from '../hooks/use-markdown';
 import { useRevealAnchor } from '../hooks/use-reveal-anchor';
+import { BlockLinkButton } from './block-link-button';
 import { CardStatusesContext } from './card-statuses';
 import { ConflictDialog } from './conflict-dialog';
-import { CopyLinkContext } from './copy-link-context';
 import { DocBar } from './doc-bar';
 import { DocCardCounts } from './doc-card-counts';
 import { DocCommands } from './doc-commands';
@@ -34,7 +34,6 @@ import { DocSaveStatus } from './doc-save-status';
 import { DOC_TEXT_CLASS_NAME } from './doc-text';
 import { DocToolbar } from './doc-toolbar';
 import { FindBar } from './find-bar';
-import { HeadingLinkButton } from './heading-link-button';
 import { LinkCard } from './link-card';
 import { LinkPicker } from './link-picker';
 import { MarkdownBar } from './markdown-bar';
@@ -107,92 +106,90 @@ export function DocEditor({
   return (
     <EditorContext value={{ editor }}>
       <CardStatusesContext value={doc.cardStatuses}>
-        <CopyLinkContext value={copyLink}>
-          <div className="@container flex flex-1 flex-col">
-            <DocBar
-              place={<DocBreadcrumb {...place} />}
-              viewToggle={<MarkdownToggle markdown={markdown} />}
-              status={
-                <DocSaveStatus
-                  status={saving.status}
-                  sizeBytes={saving.sizeBytes}
-                  savedAt={saving.savedAt}
-                  editor={editor}
-                  storageHref={storageHref}
+        <div className="@container flex flex-1 flex-col">
+          <DocBar
+            place={<DocBreadcrumb {...place} />}
+            viewToggle={<MarkdownToggle markdown={markdown} />}
+            status={
+              <DocSaveStatus
+                status={saving.status}
+                sizeBytes={saving.sizeBytes}
+                savedAt={saving.savedAt}
+                editor={editor}
+                storageHref={storageHref}
+              />
+            }
+            toolbar={<DocToolbar editor={editor} onCopyLink={copyLink} />}
+            findBar={
+              find.isOpen && !markdown.isOn ? (
+                <FindBar
+                  query={find.query}
+                  found={find.found}
+                  fieldRef={find.field}
+                  onFind={find.find}
+                  onStep={find.step}
+                  onClose={find.close}
                 />
-              }
-              toolbar={<DocToolbar editor={editor} onCopyLink={copyLink} />}
-              findBar={
-                find.isOpen && !markdown.isOn ? (
-                  <FindBar
-                    query={find.query}
-                    found={find.found}
-                    fieldRef={find.field}
-                    onFind={find.find}
-                    onStep={find.step}
-                    onClose={find.close}
-                  />
-                ) : null
-              }
-              markdownBar={
-                markdown.isOn ? (
-                  <MarkdownBar editor={editor} markdown={markdown} />
-                ) : null
-              }
-              outline={markdown.isOn ? null : <DocOutline editor={editor} />}
-              menu={
-                <DocPageMenu
-                  doc={place.doc}
-                  pageItems={practiceInTheMenu}
-                  viewItems={
-                    <MarkdownMenuItems editor={editor} markdown={markdown} />
-                  }
-                  onFind={openFind}
-                />
-              }
+              ) : null
+            }
+            markdownBar={
+              markdown.isOn ? (
+                <MarkdownBar editor={editor} markdown={markdown} />
+              ) : null
+            }
+            outline={markdown.isOn ? null : <DocOutline editor={editor} />}
+            menu={
+              <DocPageMenu
+                doc={place.doc}
+                pageItems={practiceInTheMenu}
+                viewItems={
+                  <MarkdownMenuItems editor={editor} markdown={markdown} />
+                }
+                onFind={openFind}
+              />
+            }
+          />
+          <article
+            ref={article}
+            className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 px-4 pt-6 md:**:scroll-mt-[112px] @lg:px-6"
+          >
+            {saving.status === 'storageFull' && (
+              <StorageFullBanner storageHref={storageHref} />
+            )}
+            <DocTitle
+              id={doc.id}
+              title={title}
+              onGoToBody={() => {
+                if (!markdown.isOn) editor?.commands.focus('start');
+              }}
             />
-            <article
-              ref={article}
-              className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col gap-2 px-6 pt-6 md:**:scroll-mt-[112px]"
-            >
-              {saving.status === 'storageFull' && (
-                <StorageFullBanner storageHref={storageHref} />
-              )}
-              <DocTitle
-                id={doc.id}
-                title={title}
-                onGoToBody={() => {
-                  if (!markdown.isOn) editor?.commands.focus('start');
-                }}
-              />
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 *:last:ml-auto empty:hidden">
-                <DocCardCounts />
-                {practice}
-              </div>
-              <EditorContent
-                editor={editor}
-                className={cn(BODY_CLASS_NAME, markdown.isOn && 'hidden')}
-              />
-              {markdown.isOn && <MarkdownSource editor={editor} />}
-              <HeadingLinkButton
-                editor={editor}
-                frameRef={article}
-                onCopy={copyLink}
-              />
-            </article>
-            <LinkPicker
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 *:last:ml-auto empty:hidden">
+              <DocCardCounts />
+              {practice}
+            </div>
+            <EditorContent
               editor={editor}
-              here={{ docId: doc.id, shelfId: place.doc.shelfId }}
+              className={cn(BODY_CLASS_NAME, markdown.isOn && 'hidden')}
             />
-            <LinkCard editor={editor} docId={doc.id} />
-            <ConflictDialog
-              isOpen={saving.isAskingAboutAConflict}
-              onReload={saving.reload}
-              onKeepMine={saving.keepMine}
-              onDecideLater={saving.decideLater}
+            {markdown.isOn && <MarkdownSource editor={editor} />}
+            <BlockLinkButton
+              editor={editor}
+              frameRef={article}
+              onCopy={copyLink}
             />
-          </div>
-        </CopyLinkContext>
+          </article>
+          <LinkPicker
+            editor={editor}
+            here={{ docId: doc.id, shelfId: place.doc.shelfId }}
+          />
+          <LinkCard editor={editor} docId={doc.id} />
+          <ConflictDialog
+            isOpen={saving.isAskingAboutAConflict}
+            onReload={saving.reload}
+            onKeepMine={saving.keepMine}
+            onDecideLater={saving.decideLater}
+          />
+        </div>
       </CardStatusesContext>
     </EditorContext>
   );

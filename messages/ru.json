@@ -177,6 +177,7 @@
       "copyLinkToBlock": "Скопировать ссылку на блок",
       "copyLinkToSelection": "Скопировать ссылку на выделенное",
       "copyLinkToHeading": "Скопировать ссылку на заголовок",
+      "copyLinkToCard": "Скопировать ссылку на карточку",
       "placeGone": "Этого места в доке больше нет",
       "inTheDoc": "› {text}",
       "quote": "«{quote}»"
@@ -317,8 +318,7 @@
         "got_it": "{count, plural, other {# знаю}}",
         "review": "{count, plural, other {# повторить}}",
         "new": "{count, plural, one {# новая} few {# новые} other {# новых}}"
-      },
-      "copyLink": "Скопировать ссылку на карточку"
+      }
     }
   },
   "practice": {

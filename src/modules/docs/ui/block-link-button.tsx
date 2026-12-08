@@ -13,44 +13,50 @@ import {
   type AnchorToCopy,
 } from '../core/anchor-at-the-caret';
 import {
-  HEADING_BUTTON_PX,
-  useHoveredHeading,
-} from '../hooks/use-hovered-heading';
+  BLOCK_LINK_BUTTON_PX,
+  useHoveredBlock,
+} from '../hooks/use-hovered-block';
 
-type HeadingLinkButtonProps = {
+type BlockLinkButtonProps = {
   editor: Editor | null;
   frameRef: RefObject<HTMLElement | null>;
   onCopy: (anchor: AnchorToCopy) => void;
 };
 
-export function HeadingLinkButton({
+const LABELS = {
+  heading: 'copyLinkToHeading',
+  card: 'copyLinkToCard',
+} as const;
+
+export function BlockLinkButton({
   editor,
   frameRef,
   onCopy,
-}: HeadingLinkButtonProps) {
+}: BlockLinkButtonProps) {
   const t = useTranslations('docs.link');
-  const hovered = useHoveredHeading(editor, frameRef);
+  const hovered = useHoveredBlock(editor, frameRef);
   if (!editor || !hovered) return null;
+  const label = t(LABELS[hovered.kind]);
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <IconButton
-          data-heading-link=""
+          data-block-link=""
           size="sm"
-          label={t('copyLinkToHeading')}
+          label={label}
           className="absolute text-muted-foreground"
           style={{
             top: hovered.top,
             left: hovered.left,
-            width: HEADING_BUTTON_PX,
-            height: HEADING_BUTTON_PX,
+            width: BLOCK_LINK_BUTTON_PX,
+            height: BLOCK_LINK_BUTTON_PX,
           }}
           onMouseDown={keepTheFocusInTheEditor}
           onClick={() => {
             const anchor = anchorOfTheBlockAt(
               editor.state.doc,
-              editor.view.posAtDOM(hovered.heading, 0),
+              editor.view.posAtDOM(hovered.firstLine, 0),
             );
             if (anchor) onCopy(anchor);
           }}
@@ -58,7 +64,7 @@ export function HeadingLinkButton({
           <Link2Icon />
         </IconButton>
       </TooltipTrigger>
-      <TooltipContent>{t('copyLinkToHeading')}</TooltipContent>
+      <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );
 }

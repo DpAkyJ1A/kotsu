@@ -177,6 +177,7 @@
       "copyLinkToBlock": "Copy link to block",
       "copyLinkToSelection": "Copy link to selection",
       "copyLinkToHeading": "Copy link to heading",
+      "copyLinkToCard": "Copy link to card",
       "placeGone": "This place is no longer in the doc",
       "inTheDoc": "› {text}",
       "quote": "“{quote}”"
@@ -317,8 +318,7 @@
         "got_it": "{count, plural, other {# got it}}",
         "review": "{count, plural, other {# to review}}",
         "new": "{count, plural, other {# new}}"
-      },
-      "copyLink": "Copy link to card"
+      }
     }
   },
   "practice": {
