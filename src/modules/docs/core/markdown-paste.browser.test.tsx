@@ -62,6 +62,7 @@ async function openedEditor(...content: JSONContent[]) {
     editor.destroy();
   });
   const opened = await created.promise;
+  await userEvent.click(opened.view.dom);
   opened.commands.focus('end');
   return opened;
 }
