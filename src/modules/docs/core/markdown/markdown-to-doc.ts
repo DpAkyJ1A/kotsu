@@ -55,6 +55,17 @@ export function cardBlocks(
   );
 }
 
+export function answerBlocksOf(
+  markdown: string,
+  { newId }: MarkdownToDocOptions,
+): JSONContent[] {
+  return readingNested(() =>
+    answerBlocks(blocksOf(withCards(lexBlocks(markdown)), 'inside')).map(
+      (block) => withBlockIds(block, newId),
+    ),
+  );
+}
+
 function oneLine(markdown: string) {
   return markdown.replaceAll(/\s*\n\s*/g, ' ');
 }

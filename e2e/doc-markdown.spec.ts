@@ -153,6 +153,48 @@ test('Copy as Markdown in the doc menu puts the doc’s Markdown on the clipboar
   );
 });
 
+test('Markdown copied from one doc and pasted into another becomes the same blocks, ⌘Z gives back the text', async ({
+  page,
+  context,
+  db,
+  visitor,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const { verbsId } = await openTheDoc(page, db, visitor.email);
+  await menuOf(page).click();
+  await page.getByRole('menuitem', { name: 'Copy as Markdown' }).click();
+  await expect(page.getByText('Markdown copied')).toBeVisible();
+  await page.goto(`/docs/${verbsId}`);
+  await bodyOf(page).click();
+
+  await page.keyboard.press('ControlOrMeta+V');
+
+  await expectTheBlocksOf(page, verbsId);
+
+  await page.keyboard.press('ControlOrMeta+Z');
+
+  await expect(bodyOf(page).getByText('## When to use **ser**')).toBeVisible();
+  await expect(bodyOf(page).getByRole('heading')).toHaveCount(0);
+
+  await page.keyboard.press('ControlOrMeta+Shift+Z');
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('Saved');
+  await page.reload();
+
+  await expectTheBlocksOf(page, verbsId);
+});
+
+async function expectTheBlocksOf(page: Page, verbsId: string) {
+  const body = bodyOf(page);
+  await expect(
+    body.getByRole('heading', { level: 2, name: 'When to use ser' }),
+  ).toBeVisible();
+  await expect(
+    body.getByRole('link', { name: 'the verb tables' }),
+  ).toHaveAttribute('href', `/docs/${verbsId}`);
+  await expect(body.getByRole('checkbox')).toHaveCount(2);
+  await expect(body.getByText('Estoy cansado or soy cansado?')).toBeVisible();
+}
+
 test('Download .md in the Markdown bar saves the doc under its title', async ({
   page,
   db,
