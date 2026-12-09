@@ -117,7 +117,7 @@ test.describe('on a wide screen', () => {
     await page.keyboard.type('/card');
     await page.keyboard.press('Enter');
     await page.keyboard.type('la cocina');
-    const status = page.getByRole('main').getByRole('status');
+    const status = page.locator('[data-slot="doc-bar"]').getByRole('status');
     await expect(status).toHaveText('Saving…');
     await expect(status).toHaveText('Saved');
 

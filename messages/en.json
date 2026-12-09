@@ -319,6 +319,13 @@
         "review": "{count, plural, other {# to review}}",
         "new": "{count, plural, other {# new}}"
       }
+    },
+    "code": {
+      "copy": {
+        "idle": "Copy code",
+        "copied": "Code copied",
+        "failed": "Couldn't copy the code"
+      }
     }
   },
   "practice": {
@@ -507,7 +514,11 @@
     "search": "Search",
     "commandPalette": "Search and commands",
     "searchPlaceholder": "Search or run a command",
-    "results": "Results"
+    "results": "Results",
+    "copy": {
+      "copied": "Copied.",
+      "failed": "Couldn't copy. Select the text and copy it yourself."
+    }
   },
   "auth": {
     "signInTitle": "Sign in to Kotsu",
@@ -712,8 +723,6 @@
         "copied": "Copied",
         "failed": "Couldn't copy"
       },
-      "copied": "Copied.",
-      "copyFailed": "Couldn't copy. Select the text and copy it yourself.",
       "actions": "Actions for {name}",
       "rename": "Rename",
       "renameTitle": "Rename token",

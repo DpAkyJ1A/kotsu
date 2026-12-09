@@ -1,4 +1,5 @@
 import { Extension, type NodeViewRenderer } from '@tiptap/core';
+import { CodeBlock } from '@tiptap/extension-code-block';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import type { Node } from '@tiptap/pm/model';
 import { StarterKit } from '@tiptap/starter-kit';
@@ -30,6 +31,7 @@ type DocKitOptions = {
   lastColour: () => Colouring;
   cardView: NodeViewRenderer | null;
   tableView: NodeViewRenderer | null;
+  codeBlockView: NodeViewRenderer | null;
 };
 
 export const DocKit = Extension.create<DocKitOptions>({
@@ -41,10 +43,12 @@ export const DocKit = Extension.create<DocKitOptions>({
       lastColour: () => FIRST_LAST_COLOUR,
       cardView: null,
       tableView: null,
+      codeBlockView: null,
     };
   },
 
   addExtensions() {
+    const { codeBlockView } = this.options;
     return [
       Doc,
       StarterKit.configure({
@@ -52,7 +56,9 @@ export const DocKit = Extension.create<DocKitOptions>({
         heading: { levels: [...HEADING_LEVELS] },
         underline: false,
         link: false,
+        codeBlock: false,
       }),
+      CodeBlock.extend({ addNodeView: () => codeBlockView }),
       ...tableNodes(this.options.tableView),
       TaskList,
       TaskItem.configure({

@@ -7,7 +7,7 @@ import {
 } from '@tiptap/react';
 import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
-import { type MouseEvent, type TouchEvent, use } from 'react';
+import { type TouchEvent, use } from 'react';
 
 import type { CardStatus } from '@/lib/card-statuses';
 import { Chip } from '@/ui/chip';
@@ -21,6 +21,7 @@ import { SHORTCUTS } from '../core/formats';
 import { isOpenIn } from '../core/open-cards';
 import { CardStatusesContext } from './card-statuses';
 import { PlatformKeys } from './platform-keys';
+import { ignoreThePressOffTheText, isOffTheText } from './press-off-the-text';
 
 const CARD_CLASS_NAME = 'relative my-3 rounded-xl border border-border p-2';
 
@@ -106,17 +107,5 @@ export function CardView({
         <Chip color={STATUS_COLOURS[status]}>{t(`status.${status}`)}</Chip>
       </span>
     </NodeViewWrapper>
-  );
-}
-
-function ignoreThePressOffTheText(event: MouseEvent) {
-  if (isOffTheText(event.target)) event.preventDefault();
-}
-
-function isOffTheText(target: EventTarget) {
-  return (
-    target instanceof Element &&
-    target.closest('[contenteditable]')?.getAttribute('contenteditable') ===
-      'false'
   );
 }

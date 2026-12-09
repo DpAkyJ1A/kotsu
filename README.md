@@ -71,7 +71,7 @@ a line and the first line the header. Point at a cell and the table shows what y
 the column outline that row or column, and a click selects it and opens its menu (add one above or below, left or right, move it, delete it, or
 delete the table); on a phone they stand by the cell with the caret. A table only scrolls sideways when its columns
 can't fit, with the cut edge fading out, a table pasted from a web page or a spreadsheet comes in as one (merged cells
-split), and a Markdown table an assistant writes becomes one too. On a wider screen a row of buttons above the title does the same with a click: three headings, bold,
+split), and a Markdown table an assistant writes becomes one too. A code block copies its text, line breaks and indents as they are, with the button in its top right corner (always there on a phone, on hover or with Tab on a computer), and a check mark says it's done. On a wider screen a row of buttons above the title does the same with a click: three headings, bold,
 italic, strike, code and link, the three lists, a quote, a code block, a table and a line, the card (last, in violet), and colour: «A» opens a row of nine text colours and a row of nine backgrounds (gray to red, as in Notion, each
 readable in the light and the dark theme), each with Default to take it off, and the button beside it paints the
 selection with the last colour picked (red text until the first pick; ⌘⇧H does the same). It lights up what the caret

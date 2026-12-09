@@ -53,7 +53,7 @@ function bodyOf(page: Page) {
 }
 
 function saveStatusOf(page: Page) {
-  return page.getByRole('main').getByRole('status');
+  return docBarOf(page).getByRole('status');
 }
 
 function docBarOf(page: Page) {
