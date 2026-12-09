@@ -1368,7 +1368,9 @@ export const FocusingACheckboxUnderTheBarScrollsItClear: Story = {
 const SAVED_AFTER_AN_ANSWER_MS = SAVE_AFTER_MS * 3;
 
 function saveStatus() {
-  return screen.getByRole('status', { name: '' });
+  const bar = document.querySelector<HTMLElement>('[data-slot="doc-bar"]');
+  if (!bar) throw new Error('The page has no doc bar');
+  return within(bar).getByRole('status', { name: '' });
 }
 
 function lastSaved() {

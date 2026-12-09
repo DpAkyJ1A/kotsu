@@ -4,10 +4,7 @@ import { cn } from 'cn';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
-import { IconButton } from '@/ui/icon-button';
-import { CheckIcon, CopyIcon, XIcon } from '@/ui/icons';
-
-import { type CopyState, useCopyText } from '../hooks/use-copy-text';
+import { CopyButton } from '@/ui/copy-button';
 
 type CopyFieldProps = { label: string; value: string; isSecret?: boolean };
 
@@ -33,49 +30,20 @@ export function CopyField({ label, value, isSecret = false }: CopyFieldProps) {
         >
           {value}
         </pre>
-        <CopyButton label={label} value={value} />
+        <FieldCopyButton label={label} value={value} />
       </div>
     </figure>
   );
 }
 
-const STATE_LOOK: Record<CopyState, string> = {
-  idle: 'text-muted-foreground',
-  copied: 'text-green-foreground hover:text-green-foreground',
-  failed: 'text-destructive hover:text-destructive',
-};
-
-function CopyButton({ label, value }: Omit<CopyFieldProps, 'isSecret'>) {
+function FieldCopyButton({ label, value }: Omit<CopyFieldProps, 'isSecret'>) {
   const t = useTranslations('settings.assistants');
-  const { state, copy } = useCopyText();
 
   return (
-    <>
-      <IconButton
-        size="sm"
-        label={`${t(`copyStates.${state}`)} ${label}`}
-        className={cn('shrink-0', STATE_LOOK[state])}
-        onClick={() => {
-          copy(value);
-        }}
-      >
-        <CopyStateIcon state={state} />
-      </IconButton>
-      <span role="status" className="sr-only">
-        {state === 'copied' && t('copied')}
-        {state === 'failed' && t('copyFailed')}
-      </span>
-    </>
+    <CopyButton
+      value={value}
+      labelOf={(state) => `${t(`copyStates.${state}`)} ${label}`}
+      className="shrink-0"
+    />
   );
-}
-
-function CopyStateIcon({ state }: { state: CopyState }) {
-  switch (state) {
-    case 'idle':
-      return <CopyIcon />;
-    case 'copied':
-      return <CheckIcon />;
-    case 'failed':
-      return <XIcon />;
-  }
 }

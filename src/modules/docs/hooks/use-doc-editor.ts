@@ -19,6 +19,7 @@ import { FindInDoc } from '../core/find-in-doc';
 import { LinkPickerPlugin } from '../core/link-picker';
 import { MarkdownPaste } from '../core/markdown-paste';
 import { CardView } from '../ui/card-view';
+import { CodeBlockView } from '../ui/code-block-view';
 import { SlashMenu } from '../ui/slash-menu';
 import { TableView } from '../ui/table-view';
 import { followTheLinkClicked, type GoTo } from './link-click';
@@ -71,6 +72,9 @@ export function useDocEditor(
         }),
         tableView: ReactNodeViewRenderer(TableView, {
           contentDOMElementTag: 'tbody',
+        }),
+        codeBlockView: ReactNodeViewRenderer(CodeBlockView, {
+          contentDOMElementTag: 'code',
         }),
       }),
       Placeholder.configure({
