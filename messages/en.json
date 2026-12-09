@@ -322,10 +322,12 @@
     },
     "code": {
       "copy": {
-        "idle": "Copy code",
-        "copied": "Code copied",
-        "failed": "Couldn't copy the code"
-      }
+        "idle": "Copy",
+        "copied": "Copied",
+        "failed": "Couldn't copy"
+      },
+      "language": "Code language: {name}",
+      "plainText": "Plain text"
     }
   },
   "practice": {

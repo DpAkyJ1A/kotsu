@@ -18,8 +18,12 @@ function text(value: string): JSONContent[] {
   return value ? [{ type: 'text', text: value }] : [];
 }
 
-function codeBlock(value: string): JSONContent {
-  return { type: 'codeBlock', content: text(value) };
+function codeBlock(value: string, language?: string): JSONContent {
+  return {
+    type: 'codeBlock',
+    ...(language ? { attrs: { language } } : {}),
+    content: text(value),
+  };
 }
 
 function paragraph(value: string): JSONContent {
@@ -62,7 +66,22 @@ function clipboardWrites() {
 }
 
 function copyCode() {
-  return page.getByRole('button', { name: 'Copy code' });
+  return page.getByRole('button', { name: 'Copy', exact: true });
+}
+
+function languageMenu(name: string) {
+  return page.getByRole('button', { name: `Code language: ${name}` });
+}
+
+function colouredIn(body: Locator, className: string) {
+  return [...body.element().querySelectorAll(`.hljs-${className}`)].map(
+    (span) => span.textContent,
+  );
+}
+
+function languageOfTheBlock(body: Locator) {
+  const language: unknown = editorOf(body).state.doc.child(0).attrs.language;
+  return language;
 }
 
 afterEach(() => {
@@ -78,7 +97,7 @@ describe('the Copy button of a code block', () => {
 
     expect(written).toHaveBeenCalledExactlyOnceWith(CODE);
     await expect
-      .element(page.getByRole('button', { name: 'Code copied' }))
+      .element(page.getByRole('button', { name: 'Copied' }))
       .toBeInTheDocument();
     await expect.element(page.getByRole('status')).toHaveTextContent('Copied.');
   });
@@ -116,11 +135,13 @@ describe('the Copy button of a code block', () => {
     expect(editorOf(body).state.selection.from).toBe(3);
   });
 
-  test('is reached from the text with Tab and copies with Enter', async () => {
+  test('is reached from the text with Tab after the language and copies with Enter', async () => {
     const written = clipboardWrites();
     const body = await renderDoc(docOf(codeBlock('hablo')));
     await caretAt(body, 1);
 
+    await userEvent.tab();
+    await expect.element(languageMenu('Plain text')).toHaveFocus();
     await userEvent.tab();
     await expect.element(copyCode()).toHaveFocus();
     await userEvent.keyboard('{Enter}');
@@ -147,7 +168,7 @@ describe('the Copy button of a code block', () => {
     await userEvent.click(copyCode());
 
     await expect
-      .element(page.getByRole('button', { name: "Couldn't copy the code" }))
+      .element(page.getByRole('button', { name: "Couldn't copy" }))
       .toBeInTheDocument();
     await expect
       .element(page.getByRole('status'))
@@ -160,7 +181,121 @@ describe('the Copy button of a code block', () => {
     await renderDoc(docOf(codeBlock('hablo')), 'ru');
 
     await expect
-      .element(page.getByRole('button', { name: 'Копировать код' }))
+      .element(page.getByRole('button', { name: 'Копировать' }))
       .toBeInTheDocument();
+    await expect
+      .element(page.getByRole('button', { name: 'Язык кода: Обычный текст' }))
+      .toBeInTheDocument();
+  });
+});
+
+describe('the language of a code block', () => {
+  test('colours the code in the language of the block', async () => {
+    const body = await renderDoc(
+      docOf(codeBlock('const verb = "hablar"; // to speak', 'javascript')),
+    );
+
+    await expect.element(languageMenu('JavaScript')).toBeInTheDocument();
+    expect(colouredIn(body, 'keyword')).toEqual(['const']);
+    expect(colouredIn(body, 'string')).toEqual(['"hablar"']);
+    expect(colouredIn(body, 'comment')).toEqual(['// to speak']);
+  });
+
+  test('knows a language by its short name too, whatever the case', async () => {
+    const body = await renderDoc(docOf(codeBlock('let a = 1', 'JS')));
+
+    await expect.element(languageMenu('JavaScript')).toBeInTheDocument();
+    expect(colouredIn(body, 'keyword')).toEqual(['let']);
+  });
+
+  test('leaves the code plain without a language, with no guessing', async () => {
+    const body = await renderDoc(docOf(codeBlock('const a = "b"; // c')));
+
+    await expect.element(languageMenu('Plain text')).toBeInTheDocument();
+    expect(body.element().querySelector('code [class*="hljs-"]')).toBeNull();
+  });
+
+  test('shows a language it does not know by its name and leaves the code plain', async () => {
+    const body = await renderDoc(docOf(codeBlock('val a = "b"', 'kotlin')));
+
+    await expect.element(languageMenu('kotlin')).toBeInTheDocument();
+    expect(body.element().querySelector('code [class*="hljs-"]')).toBeNull();
+  });
+
+  test('is picked in the menu, kept in the block and colours the code at once', async () => {
+    const body = await renderDoc(docOf(codeBlock('SELECT * FROM verbs')));
+
+    await userEvent.click(languageMenu('Plain text'));
+    await userEvent.click(page.getByRole('menuitemradio', { name: 'SQL' }));
+
+    await expect.element(languageMenu('SQL')).toBeInTheDocument();
+    expect(languageOfTheBlock(body)).toBe('sql');
+    expect(colouredIn(body, 'keyword')).toEqual(['SELECT', 'FROM']);
+  });
+
+  test('goes back to plain text from the menu', async () => {
+    const body = await renderDoc(docOf(codeBlock('let a = 1', 'js')));
+
+    await userEvent.click(languageMenu('JavaScript'));
+    await expect
+      .element(page.getByRole('menuitemradio', { name: 'JavaScript' }))
+      .toBeChecked();
+    await userEvent.click(
+      page.getByRole('menuitemradio', { name: 'Plain text' }),
+    );
+
+    await expect.element(languageMenu('Plain text')).toBeInTheDocument();
+    expect(languageOfTheBlock(body)).toBeNull();
+    expect(body.element().querySelector('code [class*="hljs-"]')).toBeNull();
+  });
+
+  test('changes nothing in the doc when the same language is picked again', async () => {
+    const body = await renderDoc(docOf(codeBlock('let a = 1', 'js')));
+    const before = editorOf(body).state.doc;
+
+    await userEvent.click(languageMenu('JavaScript'));
+    await userEvent.click(
+      page.getByRole('menuitemradio', { name: 'JavaScript' }),
+    );
+
+    expect(editorOf(body).state.doc).toBe(before);
+  });
+
+  test('leaves the menu button unfocused after a pick with the pointer, so it shows no focus ring', async () => {
+    await renderDoc(docOf(codeBlock('SELECT 1')));
+
+    await userEvent.click(languageMenu('Plain text'));
+    await userEvent.click(page.getByRole('menuitemradio', { name: 'SQL' }));
+
+    await expect.element(languageMenu('SQL')).not.toHaveFocus();
+  });
+
+  test('gives the focus back to the menu button after a pick with the keyboard', async () => {
+    const body = await renderDoc(docOf(codeBlock('SELECT 1')));
+    await caretAt(body, 1);
+    await userEvent.tab();
+
+    await userEvent.keyboard('{Enter}');
+    await expect
+      .element(page.getByRole('menuitemradio', { name: 'Plain text' }))
+      .toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect
+      .element(page.getByRole('menuitemradio', { name: 'JavaScript' }))
+      .toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect.element(languageMenu('JavaScript')).toHaveFocus();
+  });
+
+  test('colours a block made by typing a fence with a language', async () => {
+    const body = await renderDoc(docOf(paragraph('')));
+    await caretAt(body, 1);
+
+    await userEvent.keyboard('```python ');
+    await userEvent.keyboard('def hablar(): pass');
+
+    await expect.element(languageMenu('Python')).toBeInTheDocument();
+    expect(colouredIn(body, 'keyword')).toEqual(['def', 'pass']);
   });
 });
