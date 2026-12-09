@@ -172,6 +172,55 @@ export const OnAPhone: Story = {
   globals: { viewport: { value: 'mobile2' } },
 };
 
+const COLOURED_CODE = [
+  '// One card per form of the verb',
+  "const forms = ['hablo', 'hablas', 'habla'];",
+  '',
+  'function practise(verb, times = 3) {',
+  '  return forms.slice(0, times).map((form) => `${verb}: ${form}`);',
+  '}',
+].join('\n');
+
+export const CodeIsColouredInItsLanguage: Story = {
+  args: {
+    content: {
+      type: 'doc',
+      content: [
+        paragraph(text('Practise the forms:')),
+        {
+          type: 'codeBlock',
+          attrs: { language: 'javascript' },
+          content: [text(COLOURED_CODE)],
+        },
+        { type: 'codeBlock', content: [text('hablar → hablo, hablas, habla')] },
+      ],
+    },
+  },
+  play: async ({ canvas }) => {
+    const body = canvas.getByRole('textbox', { name: 'Doc text' });
+    const keyword = await waitFor(() => {
+      const found = body.querySelector('.hljs-keyword');
+      if (!found) throw new Error('No keyword is coloured yet');
+      return found;
+    });
+
+    await expect(getComputedStyle(keyword).color).not.toBe(
+      getComputedStyle(body).color,
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Code language: JavaScript' }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Code language: Plain text' }),
+    ).toBeVisible();
+  },
+};
+
+export const CodeIsColouredInItsLanguageOnAPhone: Story = {
+  ...CodeIsColouredInItsLanguage,
+  globals: { viewport: { value: 'mobile2' } },
+};
+
 const DOC_HINT =
   'Start writing, or type / for blocks. Markdown works too: #\u00a0heading, -\u2060\u00a0list, []\u00a0checklist';
 const LINE_HINT = 'Type / for blocks';

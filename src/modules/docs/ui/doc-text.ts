@@ -13,6 +13,7 @@ export const DOC_TEXT_CLASS_NAME = cn(
   '[&_li[data-checked=true]>div>p]:text-muted-foreground [&_li[data-checked=true]>div>p]:line-through',
   '[&_blockquote]:my-4 [&_blockquote]:border-l-3 [&_blockquote]:border-input [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground',
   '[&_pre]:my-4 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:px-4 [&_pre]:py-3 [&_pre]:text-sm [&_pre]:leading-6',
+  '[&_[data-code-block]]:my-4 [&_[data-code-block]]:rounded-lg [&_[data-code-block]]:bg-muted [&_[data-code-block]>pre]:my-0 [&_[data-code-block]>pre]:bg-transparent',
   '[&_:not(pre)>code]:rounded-xs [&_:not(pre)>code]:bg-muted [&_:not(pre)>code]:px-1 [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:text-sm [&_code]:font-mono',
   '[&_hr]:my-6 [&_hr]:border-border',
   '[&_.tableWrapper]:my-4 [&_.tableWrapper]:overflow-x-auto [&_table]:border-collapse',

@@ -16,6 +16,7 @@ import { CopyLinkKeys } from '../core/copy-link-keys';
 import type { Doc } from '../core/doc';
 import { DocKit } from '../core/doc-kit';
 import { FindInDoc } from '../core/find-in-doc';
+import { HighlightedCodeBlock } from '../core/highlighted-code-block';
 import { LinkPickerPlugin } from '../core/link-picker';
 import { MarkdownPaste } from '../core/markdown-paste';
 import { CardView } from '../ui/card-view';
@@ -73,8 +74,11 @@ export function useDocEditor(
         tableView: ReactNodeViewRenderer(TableView, {
           contentDOMElementTag: 'tbody',
         }),
-        codeBlockView: ReactNodeViewRenderer(CodeBlockView, {
-          contentDOMElementTag: 'code',
+        codeBlock: HighlightedCodeBlock.extend({
+          addNodeView: () =>
+            ReactNodeViewRenderer(CodeBlockView, {
+              contentDOMElementTag: 'code',
+            }),
         }),
       }),
       Placeholder.configure({

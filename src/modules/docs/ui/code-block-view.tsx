@@ -1,5 +1,6 @@
 'use client';
 
+import type { Node } from '@tiptap/pm/model';
 import {
   NodeViewContent,
   NodeViewWrapper,
@@ -9,31 +10,46 @@ import { useTranslations } from 'next-intl';
 
 import { CopyButton } from '@/ui/copy-button';
 
+import { CODE_COLOURS_CLASS_NAME } from './code-colours';
+import { CodeLanguageMenu } from './code-language-menu';
 import { ignoreThePressOffTheText } from './press-off-the-text';
 
-export function CodeBlockView({ node }: ReactNodeViewProps) {
+export function CodeBlockView({ node, updateAttributes }: ReactNodeViewProps) {
   const t = useTranslations('docs.code');
   const code = node.textContent;
+  const language = languageNameOf(node);
 
   return (
     <NodeViewWrapper
       data-code-block=""
-      className="group/code relative"
+      className={CODE_COLOURS_CLASS_NAME}
       onMouseDown={ignoreThePressOffTheText}
     >
-      <NodeViewContent<'pre'> as="pre" />
-      {code !== '' && (
-        <span
-          contentEditable={false}
-          className="absolute top-1.5 right-1.5 flex opacity-0 group-hover/code:opacity-100 has-focus-visible:opacity-100 pointer-coarse:opacity-100"
-        >
+      <div
+        contentEditable={false}
+        className="flex h-10 items-center justify-between gap-2 border-b border-border pr-1.5 pl-2"
+      >
+        <CodeLanguageMenu
+          language={language}
+          onPick={(next) => {
+            updateAttributes({ language: next });
+          }}
+        />
+        {code !== '' && (
           <CopyButton
             value={code}
             labelOf={(state) => t(`copy.${state}`)}
-            className="bg-muted ring-1 ring-border"
+            withText
+            className="h-7 px-2 text-xs"
           />
-        </span>
-      )}
+        )}
+      </div>
+      <NodeViewContent<'pre'> as="pre" />
     </NodeViewWrapper>
   );
+}
+
+function languageNameOf(node: Node) {
+  const language: unknown = node.attrs.language;
+  return typeof language === 'string' && language !== '' ? language : null;
 }

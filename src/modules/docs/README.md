@@ -277,6 +277,21 @@ colour is kept on the device (`localStorage`, `hooks/use-last-colour.ts`, read a
 and shared between tabs); where storage is blocked it stays red text. There are no colours in the slash menu: colour
 goes on selected text, where the menu doesn't open.
 
+A code block in the editor (`ui/code-block-view.tsx`, a React node view, `pre > code` as before) has a header: the
+language on the left, a menu of Plain text and twelve languages (`core/code-languages.ts`: JavaScript, TypeScript,
+HTML, CSS, JSON, Bash, Python, SQL, Markdown, YAML, Java, Go), and Copy on the right, which copies the block's text as
+it is (line breaks, indents, tabs) and says Copied for 2 s; an empty block has no Copy. The language is the node's
+`language` attribute, the same one a ` ```js ` fence sets when typed, pasted as Markdown or written through MCP,
+and the one the Markdown view writes back. A short name or any case is known (`js`, `ts`, `sh`, `py`, `yml`, `JS`); a
+pick in the menu writes the full name (`javascript`), and the menu shows a name it doesn't know (`kotlin`) as it is.
+The code is coloured with Tiptap's `CodeBlockLowlight` (lowlight, the highlight.js grammars; `core/highlighted-code-block.ts`),
+whose decorations add `hljs-*` classes that `ui/code-colours.ts` paints with the palette's foregrounds (keywords violet,
+names and attributes blue, strings green, numbers and types amber, comments muted), so both themes come from the
+tokens. A block without a language, or with one it doesn't know, stays plain: the extension's guess (`highlightAuto`) is
+switched off, being slow and often wrong on short code. Only the editor brings lowlight (`DocKit` takes the code block
+node as an option, plain `CodeBlock` by default), so the server's schema and the previews don't carry the grammars;
+the editor's chunk grew by about 24 KB gzipped (2.16).
+
 A card (`core/card.ts`) is a question with an answer folded away under it, the block practice will draw from.
 It is Tiptap's Details (`@tiptap/extension-details`): a `details` node holding a `detailsSummary` (the question, plain
 text with marks) and a `detailsContent` (the answer: paragraphs, the three lists and code blocks, no headings, quotes,
