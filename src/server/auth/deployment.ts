@@ -12,6 +12,7 @@ export type DeploymentEnv = Pick<
 >;
 
 export type Deployment = {
+  origin: string;
   baseURL: string | { allowedHosts: string[] };
   rpID: string;
   trustedProxies: string[];
@@ -25,6 +26,7 @@ const KOTSU_HOSTS = [
 ];
 
 const LOCALHOST = 'localhost';
+const LOCAL_ORIGIN = `http://${LOCALHOST}:5687`;
 
 export function deployment(env: DeploymentEnv): Deployment {
   return { ...address(env), trustedProxies: env.TRUSTED_PROXIES };
@@ -32,22 +34,26 @@ export function deployment(env: DeploymentEnv): Deployment {
 
 function address(env: DeploymentEnv) {
   if (env.APP_URL) {
-    return { baseURL: env.APP_URL, rpID: new URL(env.APP_URL).hostname };
+    return {
+      origin: env.APP_URL,
+      baseURL: env.APP_URL,
+      rpID: new URL(env.APP_URL).hostname,
+    };
   }
+  const host = vercelHost(env);
   return {
+    origin: host ? `https://${host}` : LOCAL_ORIGIN,
     baseURL: { allowedHosts: KOTSU_HOSTS },
-    rpID: kotsuRelyingPartyId(env),
+    rpID: host ?? LOCALHOST,
   };
 }
 
-function kotsuRelyingPartyId({
+function vercelHost({
   VERCEL_ENV,
   VERCEL_PROJECT_PRODUCTION_URL,
   VERCEL_BRANCH_URL,
 }: DeploymentEnv) {
-  if (VERCEL_ENV === 'production') {
-    return VERCEL_PROJECT_PRODUCTION_URL ?? LOCALHOST;
-  }
-  if (VERCEL_ENV === 'preview') return VERCEL_BRANCH_URL ?? LOCALHOST;
-  return LOCALHOST;
+  if (VERCEL_ENV === 'production') return VERCEL_PROJECT_PRODUCTION_URL;
+  if (VERCEL_ENV === 'preview') return VERCEL_BRANCH_URL;
+  return undefined;
 }

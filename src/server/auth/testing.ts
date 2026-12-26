@@ -9,10 +9,12 @@ import { account, passkey, user } from '@/server/db/schema/auth';
 
 import { type Auth, createAuth } from './create-auth';
 import { deployment, type DeploymentEnv } from './deployment';
+import { fetchPublished } from './published-clients-testing';
 
 export const TEST_SECRET = 'test-secret-with-at-least-32-characters';
 export const RP_ID = 'localhost';
 export const HOST = `${RP_ID}:5687`;
+export const MCP_URL = `http://${HOST}/api/mcp`;
 export const EMAIL = `ada+${crypto.randomUUID()}@example.com`;
 export const ANOTHER_EMAIL = `grace+${crypto.randomUUID()}@example.com`;
 export const GOOGLE = {
@@ -47,6 +49,8 @@ export function createTestAuth(
     },
     deployment: deployment({ TRUSTED_PROXIES: [], ...deploymentEnv }),
     google: GOOGLE,
+    mcpUrl: MCP_URL,
+    fetchClientMetadata: fetchPublished,
   });
   return { auth, sentCodes };
 }

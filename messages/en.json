@@ -522,6 +522,17 @@
       "failed": "Couldn't copy. Select the text and copy it yourself."
     }
   },
+  "connect": {
+    "pageTitle": "Connect an assistant",
+    "title": "Connect {name} to Kotsu",
+    "signedInAs": "You're signed in as {email}.",
+    "returnsTo": "You'll go back to <strong>{host}</strong>.",
+    "returnsToThisComputer": "You'll go back to an app on this computer (<strong>{host}</strong>). Go on only if you've just started connecting from it.",
+    "cancel": "Cancel",
+    "connect": "Connect",
+    "expired": "This link doesn't work any more",
+    "expiredHint": "Go back to your assistant and connect Kotsu again."
+  },
   "auth": {
     "signInTitle": "Sign in to Kotsu",
     "signInDescription": "We'll email you a 6-digit code. New here? The same code creates your account.",

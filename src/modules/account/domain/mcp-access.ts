@@ -10,16 +10,21 @@ import {
   MCP_REQUESTS_PER_MINUTE,
   secondsUntilNextWindow,
 } from '../core/mcp-rate-limit';
+import { recordConnectionUse } from './record-connection-use';
 import { recordTokenUse } from './record-token-use';
 
+type McpDeps = Pick<Ctx, 'db' | 'now'> & { mcpUrl: string };
+
 export async function mcpAccess(
-  { db, now }: Pick<Ctx, 'db' | 'now'>,
+  { db, now, mcpUrl }: McpDeps,
   headers: Headers,
 ): Promise<McpAccess> {
   const raw = bearerToken(headers.get('authorization'));
   if (!raw) return { status: 'unauthenticated' };
 
-  const use = await recordTokenUse({ db, now }, raw);
+  const use =
+    (await recordTokenUse({ db, now }, raw)) ??
+    (await recordConnectionUse({ db, now, mcpUrl }, raw));
   if (!use) return { status: 'unauthenticated' };
 
   if (use.requestsThisMinute > MCP_REQUESTS_PER_MINUTE) {

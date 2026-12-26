@@ -8,12 +8,19 @@ import { emailOTP } from 'better-auth/plugins';
 
 import { signInPath } from '@/lib/sign-in-path';
 import type { Db } from '@/server/db/client';
-import * as schema from '@/server/db/schema/auth';
+import * as authSchema from '@/server/db/schema/auth';
+import * as oauthSchema from '@/server/db/schema/oauth';
 
+import { deleteExpiredOAuthRows } from './delete-expired-oauth-rows';
 import { deleteExpiredSignInRows } from './delete-expired-sign-in-rows';
 import type { Deployment } from './deployment';
 import type { GoogleClient } from './google-client';
 import { limitSignInCodes } from './limit-sign-in-codes';
+import {
+  oauthServer,
+  type OAuthServerDeps,
+  UNUSED_OAUTH_PATHS,
+} from './oauth-server';
 import { passkeyName } from './passkey-name';
 import type { SendSignInCode } from './send-sign-in-code';
 
@@ -29,7 +36,7 @@ const UNUSED_EMAIL_OTP_PATHS = [
   '/email-otp/change-email',
 ];
 
-type AuthDeps = {
+type AuthDeps = OAuthServerDeps & {
   db: Db;
   secret: string;
   sendSignInCode: SendSignInCode;
@@ -43,18 +50,23 @@ export function createAuth({
   sendSignInCode,
   deployment,
   google,
+  mcpUrl,
+  fetchClientMetadata,
 }: AuthDeps) {
   return betterAuth({
     secret,
     baseURL: deployment.baseURL,
-    database: drizzleAdapter(db, { provider: 'pg', schema }),
+    database: drizzleAdapter(db, {
+      provider: 'pg',
+      schema: { ...authSchema, ...oauthSchema },
+    }),
     advanced: {
       disableOriginCheck: false,
       database: { generateId: 'uuid' },
       ipAddress: { trustedProxies: deployment.trustedProxies },
     },
     rateLimit: { enabled: true, storage: 'database' },
-    disabledPaths: UNUSED_EMAIL_OTP_PATHS,
+    disabledPaths: [...UNUSED_EMAIL_OTP_PATHS, ...UNUSED_OAUTH_PATHS],
     onAPIError: { errorURL: signInPath(null) },
     hooks: { before: limitSignInCodes(db) },
     socialProviders: google
@@ -70,10 +82,7 @@ export function createAuth({
       },
       session: {
         create: {
-          after: () =>
-            deleteExpiredSignInRows(db, new Date()).catch((error: unknown) => {
-              console.error(error);
-            }),
+          after: () => deleteExpiredRows(db, new Date()),
         },
       },
     },
@@ -103,9 +112,19 @@ export function createAuth({
           },
         },
       }),
+      ...oauthServer({ mcpUrl, fetchClientMetadata }),
       nextCookies(),
     ],
   });
+}
+
+async function deleteExpiredRows(db: Db, now: Date) {
+  try {
+    await deleteExpiredSignInRows(db, now);
+    await deleteExpiredOAuthRows(db, now);
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 export type Auth = ReturnType<typeof createAuth>;

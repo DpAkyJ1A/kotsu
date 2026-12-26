@@ -231,6 +231,8 @@ export default defineConfig([
       'boundaries/legacy-templates': false,
       'boundaries/elements': [
         { type: 'app', pattern: 'src/app' },
+        // A folder with a dot needs a pattern of its own
+        { type: 'app', pattern: 'src/app/.well-known' },
         ...MODULE_FOLDERS.map((folder) => ({
           type: `module-${folder}`,
           pattern: `src/modules/*/${folder}`,

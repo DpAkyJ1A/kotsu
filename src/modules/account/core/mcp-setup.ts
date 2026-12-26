@@ -2,10 +2,6 @@ const MCP_SERVER_NAME = 'kotsu';
 
 export const TOKEN_PLACEHOLDER = '<your-token>';
 
-export function mcpServerUrl(origin: string) {
-  return new URL('/api/mcp', origin).href;
-}
-
 export const ASSISTANT_IDS = [
   'claude-code',
   'codex',

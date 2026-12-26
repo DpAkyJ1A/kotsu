@@ -116,10 +116,11 @@ offers it in the address bar, an iPhone adds it with Share → Add to Home Scree
 without the browser's bars, its title bar in the colours of the theme you picked. And it runs on your own server: one
 Docker Compose command starts the app with its database (see [Self-hosting](#self-hosting)). The privacy policy at
 `/privacy` opens without an account, in English and Russian, and the sign-in page links to it. Settings → AI assistants (MCP)
-makes personal tokens and shows how to connect Claude Code, Codex, Cursor, VS Code, Gemini CLI and Devin, and an
-assistant connected with a token can search your
+makes personal tokens and shows how to connect Claude Code, Codex, Cursor, VS Code, Gemini CLI and Devin. Claude (on the
+web, on the desktop and on a phone) and ChatGPT connect without a token: give them the server's address, sign in to Kotsu
+and pick what they may do, read only or read and write. A connected assistant can search your
 shelves, docs and cards, list your shelves and cards (with each card's status and when you last practised it) and read a
-doc as Markdown. A read and write token also lets it build for you: make a shelf, a doc from Markdown (its `<details>`
+doc as Markdown. Read and write access also lets it build for you: make a shelf, a doc from Markdown (its `<details>`
 blocks become cards), add text or cards at the end of a doc, and save a practice preset. It can't delete or change what
 is already there. What it makes shows up in an open Kotsu tab as soon as you come back to it.
 
@@ -252,7 +253,7 @@ The settings live in `self-host/.env`:
 
 | Variable                                   | Does                                                                                                                                                                                                                                                                        |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `APP_URL`                                  | the address people open Kotsu at, such as `https://kotsu.example.com`. Sign-in takes requests only from it and ties passkeys to its host, so passkeys made under one host don't work under another                                                                          |
+| `APP_URL`                                  | the address people open Kotsu at, such as `https://kotsu.example.com`. Sign-in takes requests only from it and ties passkeys to its host, so passkeys made under one host don't work under another. Claude and ChatGPT connect to `<APP_URL>/api/mcp`                       |
 | `BETTER_AUTH_SECRET`                       | signs sessions and encrypts sign-in codes, at least 32 characters                                                                                                                                                                                                           |
 | `POSTGRES_PASSWORD`                        | the database's password; letters and digits only, since it goes into the database URL                                                                                                                                                                                       |
 | `RESEND_API_KEY`, `EMAIL_FROM`             | email sign-in codes through [Resend](https://resend.com), from an address on a domain verified there                                                                                                                                                                        |
