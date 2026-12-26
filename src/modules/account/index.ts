@@ -5,6 +5,7 @@ export {
 export { SIGN_IN_CANCELLED, toNextPath } from './core/sign-in-paths';
 export { AccountMenu } from './ui/account-menu';
 export { CodeForm } from './ui/code-form';
+export { ConnectAssistant } from './ui/connect-assistant';
 export { EmailForm } from './ui/email-form';
 export { GoogleSignIn } from './ui/google-sign-in';
 export { AccountLanguageMenu, VisitorLanguageMenu } from './ui/language-menu';

@@ -1,6 +1,7 @@
 # account
 
-Sign-in screens, the privacy policy, passkeys, settings and personal MCP tokens; authenticates MCP requests.
+Sign-in screens, the privacy policy, passkeys, settings, personal MCP tokens and the page that connects an assistant;
+authenticates MCP requests.
 
 Sign-in: the email code (`EmailForm`, `CodeForm`) and, when the server has Google keys, `GoogleSignIn` above it. Both
 go on to the passkey offer on a device that can hold one (`hooks/page-after-sign-in.ts`), else to `next`. Google sends
@@ -43,8 +44,17 @@ hash, marks it as used now and counts the request in its owner's minute (`mcp_ra
 whatever the token); it answers with the owner, the scope and the requests this minute, or `null` for anything else: a
 revoked token, a typo, a string that isn't a token at all (refused without a query).
 
+Connecting an assistant (OAuth, [ADR 0006](../../../docs/adr/0006-oauth-for-assistants-with-tokens-in-the-database.md)):
+`/connect` shows `ConnectAssistant` with who asks, the host the answer goes back to and the access to give, no more than
+was asked for. An app on this computer (`localhost`, as Claude Code) gets a warning, since any program can listen there.
+The page comes up every time, so connecting again is also how to change the access.
+`loadConnectRequest` reads the signed link, `answerConnectRequestAction` answers it and goes back to the assistant; a link
+that was changed or is older than ten minutes shows «This link doesn't work any more». `recordConnectionUse` is
+`recordTokenUse` for the tokens given out there (`kotsu_at_…`): alive, not taken back and meant for this server's address.
+Both count the request through `countRequest`.
+
 MCP access: the `mcp.ts` door gives the `/api/mcp` route `mcpAccess`, which reads the `Authorization: Bearer` header
-and answers `unauthenticated` (no token, or one `recordTokenUse` doesn't know), `rate_limited` from the 61st request
+and answers `unauthenticated` (no token, or one neither of them knows), `rate_limited` from the 61st request
 of a minute with the seconds until the next one, or `allowed` with the owner's `Ctx` and the token's scope. Every
 request counts, connecting and listing tools too.
 

@@ -2,11 +2,21 @@ import {
   Client,
   StreamableHTTPClientTransport,
 } from '@modelcontextprotocol/client';
+import { eq } from 'drizzle-orm';
 import { describe, expect, vi } from 'vitest';
 import { z } from 'zod';
 
 import type { TokenScope } from '@/lib/token-scopes';
+import { connect as connectAssistant } from '@/server/auth/oauth-testing';
+import { CLAUDE } from '@/server/auth/published-clients-testing';
+import {
+  createTestAuth,
+  EMAIL,
+  MCP_URL,
+  signIn as signInWithCode,
+} from '@/server/auth/testing';
 import type { Db } from '@/server/db/client';
+import { user } from '@/server/db/schema/auth';
 import { dbTest as test } from '@/server/db/testing';
 import { AppError } from '@/server/domain';
 import { createMcpRoute } from '@/server/mcp/create-mcp-route';
@@ -17,7 +27,6 @@ import { mcpAccess } from './mcp-access';
 import { NOW, signIn } from './testing';
 import { createToken, revokeToken } from './tokens';
 
-const MCP_URL = 'http://kotsu.test/api/mcp';
 const LATER_THIS_MINUTE = new Date(NOW.getTime() + 42_000);
 const NEXT_MINUTE = new Date(NOW.getTime() + 60_000);
 
@@ -59,7 +68,9 @@ const broken = defineTool({
 
 function routeFor(db: Db, now = NOW) {
   return createMcpRoute({
-    authenticate: (request) => mcpAccess({ db, now }, request.headers),
+    mcpUrl: MCP_URL,
+    authenticate: (request) =>
+      mcpAccess({ db, now, mcpUrl: MCP_URL }, request.headers),
     tools: [whoAmI, rename, missing, broken],
   });
 }
@@ -124,13 +135,36 @@ describe('MCP route: who may call', () => {
     ).toMatchObject({ content: [{ type: 'text', text: ada.ctx.userId }] });
   });
 
-  test('a request without a token gets 401 with a Bearer challenge', async ({
+  test('an assistant connected through OAuth calls the tools it was given access to, as the user who connected it', async ({
+    db,
+  }) => {
+    const { auth, sentCodes } = createTestAuth(db);
+    const cookie = await signInWithCode(auth, sentCodes);
+    const { access_token } = await connectAssistant(auth, CLAUDE, {
+      cookie,
+      access: 'read',
+    });
+
+    const [ada] = await db.select().from(user).where(eq(user.email, EMAIL));
+
+    const client = await connect(db, access_token);
+    const { tools } = await client.listTools();
+
+    expect(tools.map((tool) => tool.name)).not.toContain('rename');
+    expect(
+      await client.callTool({ name: 'who_am_i', arguments: {} }),
+    ).toMatchObject({ content: [{ type: 'text', text: ada?.id }] });
+  });
+
+  test('a request without a token gets 401 that says where to sign in', async ({
     db,
   }) => {
     const response = await ping(db);
 
     expect(response.status).toBe(401);
-    expect(response.headers.get('WWW-Authenticate')).toBe('Bearer');
+    expect(response.headers.get('WWW-Authenticate')).toContain(
+      'resource_metadata="http://localhost:5687/.well-known/oauth-protected-resource/api/mcp"',
+    );
   });
 
   test('a request with an unknown or revoked token gets 401', async ({

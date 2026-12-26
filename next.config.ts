@@ -6,6 +6,15 @@ const nextConfig: NextConfig = {
   ...(process.env.NEXT_OUTPUT === 'standalone' ? { output: 'standalone' } : {}),
   reactCompiler: true,
   typedRoutes: true,
+  // A page that hands out access must not be drawn inside someone else's page (clickjacking)
+  headers: () => [
+    {
+      source: '/connect',
+      headers: [
+        { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+      ],
+    },
+  ],
 };
 
 // Finds the request config in src/i18n/request.ts

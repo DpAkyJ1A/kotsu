@@ -19,6 +19,7 @@ export async function connectAs(
   scope: TokenScope = 'read',
 ) {
   const route = createMcpRoute({
+    mcpUrl: MCP_URL,
     authenticate: () => Promise.resolve({ status: 'allowed', ctx, scope }),
     tools,
   });

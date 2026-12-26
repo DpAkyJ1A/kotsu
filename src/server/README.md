@@ -9,8 +9,9 @@ Action that takes the user from the session, refreshes the page after a write an
 (`{ ok: true, data }`, or `{ ok: false, error: { code } }` with an `AppError` code; any other failure is logged and
 answered as `INTERNAL`). `answer()` in the same file answers the same way without the refresh, for a route handler
 (which can't refresh a page) that has to stand in for an action, as the save a closing tab sends with `keepalive` does.
-`mcp/` serves MCP: `createMcpRoute({ authenticate, tools })` asks `authenticate` about each request first (401 with
-a `Bearer` challenge, 429 with `Retry-After`) and then answers it with a fresh server holding only the tools the token's
+`mcp/` serves MCP: `createMcpRoute({ mcpUrl, authenticate, tools })` asks `authenticate` about each request first (401 with
+a `Bearer` challenge that points to `protectedResourceMetadata()`, where an assistant finds who signs people in, 429 with
+`Retry-After`) and then answers it with a fresh server holding only the tools the token's
 scope allows: a read token doesn't see the write tools at all. Nothing is kept between requests. A JSON-RPC batch (an array body, which the SDK still serves for 2025 clients) is
 refused with 400, so a hundred calls can't pass the rate limit as one request (task 2.5). `defineTool()` makes a
 tool of a name, a description, a Zod input, `readOnly` (which also gives its MCP annotations) and a domain call with a
@@ -19,6 +20,12 @@ tool of a name, a description, a Zod input, `readOnly` (which also gives its MCP
 `INTERNAL` (`errorCode()` in `domain.ts`, shared with the actions). The app wires the account's `mcpAccess` and the
 modules' tools into the route. Tests call a tool as a client would with `connectAs(ctx, tools, scope?)` (a read token unless told otherwise) and `callTool(client, name,
 args)` from `mcp/testing.ts`, which skip the token.
+`auth/` is Better Auth: sign-in, passkeys, Google, and the OAuth server that gives assistants their tokens
+(`oauth-server.ts`): who may ask (`trusted-clients.ts`), that every request is asked about (`always-ask.ts`), which of the plugin's paths are off, how a token is hashed
+(`oauth-token.ts`), and reading and answering a request to connect (`connect-request.ts`). `mcpUrl` in `auth.ts` is the
+one address the tokens are for, made from `deployment()`. Tests connect as Claude, Claude Code or ChatGPT with
+`connect(auth, client, …)` from `oauth-testing.ts`; the client documents come from `published-clients-testing.ts`, not
+from the network.
 `lockUserWrites(ctx)` in `lock-user-writes.ts` takes the user's write lock (`pg_advisory_xact_lock` on their id) until
 the transaction ends, so a write that counts the user's rows first (a place at the end of a list, the storage quota)
 can't run beside another such write of theirs; it belongs inside `command.tx()`, as the first statement that locks.

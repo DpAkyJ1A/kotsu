@@ -7,19 +7,25 @@ import type { TokenScope } from '@/lib/token-scopes';
 import type { McpTool } from './define-tool';
 import type { McpAccess } from './mcp-access';
 import { mcpServer } from './mcp-server';
+import { signInChallenge } from './protected-resource';
 
 type McpRouteOptions = {
+  mcpUrl: string;
   authenticate: (request: Request) => Promise<McpAccess>;
   tools: McpTool[];
 };
 
-export function createMcpRoute({ authenticate, tools }: McpRouteOptions) {
+export function createMcpRoute({
+  mcpUrl,
+  authenticate,
+  tools,
+}: McpRouteOptions) {
   return async (request: Request) => {
     const access = await authenticate(request);
     switch (access.status) {
       case 'unauthenticated':
         return refusal(401, 'Missing or unknown token', {
-          'WWW-Authenticate': 'Bearer',
+          'WWW-Authenticate': signInChallenge(mcpUrl),
         });
       case 'rate_limited':
         return refusal(429, 'Too many requests', {

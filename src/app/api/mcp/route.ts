@@ -9,12 +9,14 @@ import {
 import { createPracticePresetTool } from '@/modules/practice/mcp';
 import { searchTool } from '@/modules/search/mcp';
 import { createShelfTool, listShelvesTool } from '@/modules/shelves/mcp';
+import { mcpUrl } from '@/server/auth/auth';
 import { db } from '@/server/db/client';
 import { createMcpRoute } from '@/server/mcp/create-mcp-route';
 
 const mcpRoute = createMcpRoute({
+  mcpUrl,
   authenticate: (request) =>
-    mcpAccess({ db, now: new Date() }, request.headers),
+    mcpAccess({ db, now: new Date(), mcpUrl }, request.headers),
   tools: [
     searchTool,
     listShelvesTool,

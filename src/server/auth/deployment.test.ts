@@ -40,9 +40,24 @@ describe('deployment', () => {
         ...NO_PROXIES,
       }),
     ).toEqual({
+      origin: 'https://kotsu.example.com',
       baseURL: 'https://kotsu.example.com',
       rpID: 'kotsu.example.com',
       trustedProxies: [],
     });
+  });
+  test('the address assistants connect to is the production domain, the branch URL or the local server', () => {
+    const originIn = (VERCEL_ENV?: 'production' | 'preview') =>
+      deployment({
+        ...(VERCEL_ENV && { VERCEL_ENV }),
+        ...VERCEL_HOSTS,
+        ...NO_PROXIES,
+      }).origin;
+
+    expect(originIn('production')).toBe('https://usekotsu.vercel.app');
+    expect(originIn('preview')).toBe(
+      'https://kotsu-git-feat-passkeys-dpakyj1as-projects.vercel.app',
+    );
+    expect(originIn()).toBe('http://localhost:5687');
   });
 });

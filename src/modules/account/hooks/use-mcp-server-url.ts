@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { mcpServerUrl } from '../core/mcp-setup';
+import { mcpServerUrl } from '@/lib/mcp-server-url';
 
 export function useMcpServerUrl() {
   return useSyncExternalStore(neverChanges, readServerUrl, unknownOnServer);

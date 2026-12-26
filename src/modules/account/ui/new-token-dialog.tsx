@@ -23,10 +23,10 @@ import {
 } from '@/ui/dialog';
 import { PlusIcon } from '@/ui/icons';
 import { Input } from '@/ui/input';
-import { SegmentedControl, SegmentedControlItem } from '@/ui/segmented-control';
 
 import { TOKEN_NAME_MAX_LENGTH } from '../core/api-token';
 import { useCreateToken } from '../hooks/use-create-token';
+import { AccessPicker } from './access-picker';
 import { CreatedToken } from './created-token';
 
 export function NewTokenDialog() {
@@ -78,7 +78,6 @@ function NewTokenForm({
 }: NewTokenFormProps) {
   const t = useTranslations('settings');
   const nameId = useId();
-  const scopeId = useId();
   const [scope, setScope] = useState<TokenScope>('read_write');
   const createToken = useCreateToken();
 
@@ -115,32 +114,12 @@ function NewTokenForm({
           readOnly={isCreating}
         />
       </div>
-      <div className="grid gap-1.5">
-        <span id={scopeId} className="text-sm font-semibold">
-          {t('assistants.access')}
-        </span>
-        <SegmentedControl
-          aria-labelledby={scopeId}
-          value={scope}
-          disabled={isCreating}
-          className="justify-self-start"
-        >
-          {TOKEN_SCOPES.map((option) => (
-            <SegmentedControlItem
-              key={option}
-              value={option}
-              onClick={() => {
-                setScope(option);
-              }}
-            >
-              {t(`assistants.scopes.${option}`)}
-            </SegmentedControlItem>
-          ))}
-        </SegmentedControl>
-        <p className="text-xs text-muted-foreground">
-          {t(`assistants.scopeHints.${scope}`)}
-        </p>
-      </div>
+      <AccessPicker
+        options={TOKEN_SCOPES}
+        value={scope}
+        onChange={setScope}
+        disabled={isCreating}
+      />
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="ghost" disabled={isCreating}>
