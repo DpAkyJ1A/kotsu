@@ -17,11 +17,11 @@ import {
   askToConnect,
   connect,
   ISSUER,
+  refresh,
   signatureOf,
   tokensIn,
 } from './oauth-testing';
 import {
-  type AssistantClient,
   CHATGPT,
   CLAUDE,
   CLAUDE_CODE,
@@ -36,14 +36,6 @@ async function signedIn(db: Db) {
   const cookie = await signIn(auth, sentCodes);
   const headers = new Headers({ host: HOST, cookie });
   return { auth, sentCodes, cookie, headers };
-}
-
-function refresh(auth: Auth, client: AssistantClient, refreshToken: string) {
-  return askForTokens(auth, client, {
-    grant_type: 'refresh_token',
-    refresh_token: refreshToken,
-    ...signatureOf(client),
-  });
 }
 
 function oauthPathsOf(auth: Auth) {

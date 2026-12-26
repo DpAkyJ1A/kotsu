@@ -664,7 +664,7 @@
       },
       "assistants": {
         "title": "AI assistants (MCP)",
-        "description": "Let Claude Code, Cursor and other assistants read your shelves and docs and add to them. They never get a way to delete."
+        "description": "Let Claude, ChatGPT, Cursor and other assistants read your shelves and docs and add to them. They never get a way to delete."
       },
       "storage": {
         "title": "Storage",
@@ -698,6 +698,13 @@
     },
     "assistants": {
       "serverUrl": "Server URL",
+      "apps": "Connected apps",
+      "appsLoadFailed": "Couldn't load your connected apps.",
+      "connectedOn": "since {date, date, monthDayYear}",
+      "disconnect": "Disconnect",
+      "disconnectApp": "Disconnect {name}",
+      "disconnectTitle": "Disconnect {name}?",
+      "disconnectDescription": "{name} loses access to your Kotsu at once, on every device where it's signed in. Personal tokens keep working. You can connect it again at any time.",
       "tokens": "Tokens",
       "loading": "Loading your tokens…",
       "loadFailed": "Couldn't load your tokens.",
@@ -727,7 +734,22 @@
       "token": "Token",
       "done": "Done",
       "setup": "Set up an assistant",
-      "setupHint": "Replace {placeholder} with your token. A new token shows these with it filled in.",
+      "signInHint": "Kotsu opens in the browser: sign in and pick what Claude Code may do. No token needed.",
+      "tokenHint": "Replace {placeholder} with your token. A new token shows this with it filled in.",
+      "steps": {
+        "claude": {
+          "open": "Open <page>Connectors</page> in Claude and pick <b>Add</b> → <b>Add custom connector</b>.",
+          "paste": "Paste this address, press <b>Continue</b>, then <b>Add</b>.",
+          "address": "Address for Claude",
+          "finish": "Press <b>Connect</b>, sign in to Kotsu and pick what Claude may do. It then works in the desktop and phone apps too."
+        },
+        "chatgpt": {
+          "open": "Open <page>Plugins</page> in ChatGPT, press <b>+</b> and pick <b>Add custom MCP server</b>.",
+          "paste": "Name it Kotsu and paste this address. If it asks how to sign in, pick <b>OAuth</b>.",
+          "address": "Address for ChatGPT",
+          "finish": "Press <b>Create as a plugin</b> and install it, then sign in to Kotsu and pick what ChatGPT may do."
+        }
+      },
       "assistant": "Assistant",
       "runInTerminal": "Run in a terminal",
       "addToFile": "Add to {file}",

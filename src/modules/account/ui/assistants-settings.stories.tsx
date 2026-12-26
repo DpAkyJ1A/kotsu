@@ -1,15 +1,25 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { expect, mocked, screen, spyOn, waitFor, within } from 'storybook/test';
+import {
+  expect,
+  fn,
+  mocked,
+  screen,
+  spyOn,
+  waitFor,
+  within,
+} from 'storybook/test';
 
 import { toast, Toaster } from '@/ui/toast';
 
 import {
   createTokenAction,
+  disconnectAppAction,
   regenerateTokenAction,
   renameTokenAction,
   revokeTokenAction,
 } from '../actions';
 import type { ApiToken } from '../core/api-token';
+import type { ConnectedApp } from '../core/connected-app';
 import { AssistantsSettings } from './assistants-settings';
 
 const RAW = 'kotsu_7Hq2bX9kLm4Np8Rs1Tv5Wy0Za3Cd6Ef9Gh2Jk5Mn8Pq';
@@ -32,10 +42,35 @@ const CURSOR: ApiToken = {
   lastUsedAt: null,
 };
 
-let answers: (() => Promise<Response>)[] = [];
+const CLAUDE_APP: ConnectedApp = {
+  id: '0193b1c2-7d4e-7000-8000-000000000011',
+  clientId: 'https://claude.ai/oauth/mcp-oauth-client-metadata',
+  name: 'Claude',
+  scope: 'read_write',
+  connectedAt: new Date('2026-12-20T10:00:00Z'),
+  lastUsedAt: new Date(Date.now() - 5 * 60 * 1000),
+};
 
-function listing(tokens: ApiToken[]) {
-  return () => Promise.resolve(Response.json({ ok: true, data: tokens }));
+const CHATGPT_APP: ConnectedApp = {
+  id: '0193b1c2-7d4e-7000-8000-000000000012',
+  clientId: 'https://chatgpt.com/oauth/client.json',
+  name: 'ChatGPT',
+  scope: 'read',
+  connectedAt: new Date('2026-12-26T08:00:00Z'),
+  lastUsedAt: null,
+};
+
+type Answers = (() => Promise<Response>)[];
+
+let answers: Answers = [];
+let appAnswers: Answers = [];
+
+function nextOf(queue: Answers) {
+  return (queue.length > 1 ? queue.shift() : queue[0])?.() ?? never();
+}
+
+function listing(data: ApiToken[] | ConnectedApp[]) {
+  return () => Promise.resolve(Response.json({ ok: true, data }));
 }
 
 function never() {
@@ -69,8 +104,9 @@ const meta = {
   beforeEach: () => {
     localStorage.removeItem('kotsu.account.assistant');
     answers = [listing([CURSOR, CLAUDE_CODE])];
-    const fetched = spyOn(window, 'fetch').mockImplementation(
-      () => (answers.length > 1 ? answers.shift() : answers[0])?.() ?? never(),
+    appAnswers = [listing([])];
+    const fetched = spyOn(window, 'fetch').mockImplementation((path) =>
+      nextOf(path === '/api/connected-apps' ? appAnswers : answers),
     );
     return () => {
       fetched.mockRestore();
@@ -82,10 +118,16 @@ const meta = {
 export default meta;
 
 type Story = StoryObj<typeof meta>;
+type PlayContext = Parameters<NonNullable<Story['play']>>[0];
+
+async function tokenRows(canvas: PlayContext['canvas']) {
+  const tokens = await canvas.findByRole('region', { name: 'Tokens' });
+  return within(tokens).findAllByRole('listitem');
+}
 
 export const Default: Story = {
   play: async ({ canvas }) => {
-    const rows = await canvas.findAllByRole('listitem');
+    const rows = await tokenRows(canvas);
     await expect(rows[0]).toHaveTextContent('CursorAb3dEf…Never usedRead only');
     await expect(rows[1]).toHaveTextContent(
       'Claude Code · MacBook7Hq2bX…Last used 2 hours agoRead & write',
@@ -93,6 +135,96 @@ export const Default: Story = {
     await expect(
       canvas.getByRole('figure', { name: 'Server URL' }),
     ).toHaveTextContent(`${window.location.origin}/api/mcp`);
+  },
+};
+
+function withApps() {
+  appAnswers = [listing([CHATGPT_APP, CLAUDE_APP])];
+}
+
+export const WithConnectedApps: Story = {
+  beforeEach: withApps,
+  play: async ({ canvas }) => {
+    const apps = await canvas.findByRole('region', { name: 'Connected apps' });
+    const rows = within(apps).getAllByRole('listitem');
+    await expect(rows[0]).toHaveTextContent(
+      /^ChatGPTsince Dec 26, 2026Never usedRead only/,
+    );
+    await expect(rows[1]).toHaveTextContent(
+      /^Claudesince Dec 20, 2026Last used 5 minutes agoRead & write/,
+    );
+  },
+};
+
+export const NothingAboutAppsUntilOneIsConnected: Story = {
+  play: async ({ canvas }) => {
+    await tokenRows(canvas);
+
+    await expect(
+      canvas.queryByRole('region', { name: 'Connected apps' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const DisconnectsAnApp: Story = {
+  beforeEach: () => {
+    appAnswers = [listing([CHATGPT_APP, CLAUDE_APP]), listing([CLAUDE_APP])];
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Disconnect ChatGPT' }),
+    );
+    const confirm = await screen.findByRole('dialog', {
+      name: 'Disconnect ChatGPT?',
+    });
+    await userEvent.click(
+      within(confirm).getByRole('button', { name: 'Disconnect' }),
+    );
+
+    await expect(disconnectAppAction).toHaveBeenCalledWith({
+      id: CHATGPT_APP.id,
+    });
+    await waitFor(() => expect(confirm).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('button', { name: 'Disconnect ChatGPT' }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'Disconnect Claude' }),
+    ).toBeVisible();
+  },
+};
+
+export const AppsThatDidNotLoadLeaveTheTokensUsable: Story = {
+  beforeEach: () => {
+    appAnswers = [serverError, listing([CLAUDE_APP])];
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(await tokenRows(canvas)).not.toHaveLength(0);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Try again' }),
+    );
+
+    await expect(
+      await canvas.findByRole('button', { name: 'Disconnect Claude' }),
+    ).toBeVisible();
+  },
+};
+
+export const ShowsAnAppConnectedInAnotherTabOnReturn: Story = {
+  beforeEach: () => {
+    appAnswers = [listing([]), listing([CLAUDE_APP])];
+  },
+  play: async ({ canvas }) => {
+    await tokenRows(canvas);
+
+    window.dispatchEvent(new Event('blur'));
+    window.dispatchEvent(new Event('focus'));
+
+    await expect(
+      await canvas.findByRole('button', { name: 'Disconnect Claude' }),
+    ).toBeVisible();
   },
 };
 
@@ -109,7 +241,7 @@ export const AVeryLongName: Story = {
     ];
   },
   play: async ({ canvas }) => {
-    const [row] = await canvas.findAllByRole('listitem');
+    const [row] = await tokenRows(canvas);
 
     await expect(row).toHaveTextContent('7Hq2bX…');
     await expect(
@@ -122,10 +254,12 @@ export const AVeryLongName: Story = {
 };
 
 export const OnAPhone: Story = {
+  beforeEach: withApps,
   globals: { viewport: { value: 'mobile2' } },
 };
 
 export const InRussian: Story = {
+  beforeEach: withApps,
   globals: { locale: 'ru' },
 };
 
@@ -157,7 +291,7 @@ export const LoadsAgainAfterAFailure: Story = {
       await canvas.findByRole('button', { name: 'Try again' }),
     );
 
-    await expect(await canvas.findAllByRole('listitem')).toHaveLength(1);
+    await expect(await tokenRows(canvas)).toHaveLength(1);
   },
 };
 
@@ -195,7 +329,7 @@ export const ShowsANewTokenOnce: Story = {
 
     await waitFor(() => expect(created).not.toBeInTheDocument());
     await expect(screen.queryByText(RAW)).not.toBeInTheDocument();
-    await expect(await canvas.findAllByRole('listitem')).toHaveLength(2);
+    await expect(await tokenRows(canvas)).toHaveLength(2);
   },
 };
 
@@ -247,8 +381,8 @@ export const SaysWhenThereAreTooManyTokens: Story = {
 };
 
 async function pickAction(
-  canvas: Parameters<NonNullable<Story['play']>>[0]['canvas'],
-  userEvent: Parameters<NonNullable<Story['play']>>[0]['userEvent'],
+  canvas: PlayContext['canvas'],
+  userEvent: PlayContext['userEvent'],
   token: string,
   action: string,
 ) {
@@ -289,7 +423,7 @@ export const RevokesAToken: Story = {
 
     await expect(revokeTokenAction).toHaveBeenCalledWith({ id: CURSOR.id });
     await waitFor(() => expect(confirm).not.toBeInTheDocument());
-    await expect(await canvas.findAllByRole('listitem')).toHaveLength(1);
+    await expect(await tokenRows(canvas)).toHaveLength(1);
   },
 };
 
@@ -350,6 +484,34 @@ export const RegeneratesAToken: Story = {
   },
 };
 
+const refusal = fn(serverError);
+
+export const AFailedReloadOnReturnKeepsTheTokenShownOnce: Story = {
+  beforeEach: () => {
+    answers = [listing([CURSOR]), listing([CURSOR]), refusal];
+    mocked(regenerateTokenAction).mockResolvedValue({
+      ok: true,
+      data: { token: CURSOR, raw: RAW },
+    });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await pickAction(canvas, userEvent, 'Cursor', 'Regenerate');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Regenerate' }),
+    );
+    await screen.findByRole('dialog', { name: 'Token regenerated' });
+
+    window.dispatchEvent(new Event('blur'));
+    window.dispatchEvent(new Event('focus'));
+    await waitFor(() => expect(refusal).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    await expect(
+      screen.getByRole('figure', { name: 'Token' }),
+    ).toHaveTextContent(RAW);
+  },
+};
+
 export const ShowsCopiedOnTheButton: Story = {
   play: async ({ canvas, userEvent }) => {
     const written = spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
@@ -376,23 +538,57 @@ export const SwitchesTheAssistant: Story = {
     const assistants = await canvas.findByRole('radiogroup', {
       name: 'Assistant',
     });
+    const pick = (name: string) =>
+      userEvent.click(within(assistants).getByRole('radio', { name }));
     await expect(
-      within(assistants).getByRole('radio', { name: 'Claude Code' }),
+      within(assistants).getByRole('radio', { name: 'Claude' }),
     ).toBeChecked();
-
-    await userEvent.click(
-      within(assistants).getByRole('radio', { name: 'Codex' }),
-    );
-
     await expect(
-      canvas.getByRole('figure', {
-        name: 'Add to ~/.codex/config.toml',
-      }),
+      canvas.getByRole('link', { name: 'Connectors' }),
+    ).toHaveAttribute('href', 'https://claude.ai/customize/connectors');
+
+    await pick('ChatGPT');
+    await expect(
+      canvas.getByRole('figure', { name: 'Address for ChatGPT' }),
+    ).toHaveTextContent(`${window.location.origin}/api/mcp`);
+
+    await pick('Claude Code');
+    await expect(
+      canvas.getByRole('figure', { name: 'Run in a terminal' }),
+    ).toHaveTextContent(/claude mcp login kotsu/);
+
+    await pick('Codex');
+    await expect(
+      canvas.getByRole('figure', { name: 'Add to ~/.codex/config.toml' }),
     ).toHaveTextContent(
       'http_headers = { Authorization = "Bearer <your-token>" }',
     );
+  },
+};
+
+export const ANewTokenLeavesOutTheAssistantsThatOnlySignIn: Story = {
+  beforeEach: () => {
+    mocked(createTokenAction).mockResolvedValue({
+      ok: true,
+      data: { token: CURSOR, raw: RAW },
+    });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole('radio', { name: 'ChatGPT' }),
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'New token' }));
+    await userEvent.type(await screen.findByLabelText('Name'), 'Cursor');
+    await userEvent.click(screen.getByRole('button', { name: 'Create token' }));
+
+    const created = await screen.findByRole('dialog', {
+      name: 'Token created',
+    });
     await expect(
-      canvas.queryByRole('figure', { name: 'Run in a terminal' }),
+      within(created).getByRole('radio', { name: 'Claude Code' }),
+    ).toBeChecked();
+    await expect(
+      within(created).queryByRole('radio', { name: 'ChatGPT' }),
     ).not.toBeInTheDocument();
   },
 };
@@ -400,9 +596,7 @@ export const SwitchesTheAssistant: Story = {
 export const KeepsTheCopyButtonWidthWhenCopied: Story = {
   play: async ({ canvas, userEvent }) => {
     const written = spyOn(navigator.clipboard, 'writeText').mockResolvedValue();
-    const setup = await canvas.findByRole('figure', {
-      name: 'Run in a terminal',
-    });
+    const setup = await canvas.findByRole('figure', { name: 'Server URL' });
     const copy = within(setup).getByRole('button', { name: /^Copy/ });
     const widthBefore = copy.getBoundingClientRect().width;
 

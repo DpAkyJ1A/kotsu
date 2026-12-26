@@ -95,6 +95,14 @@ type ConnectOptions = { cookie: string; access: TokenScope };
 export async function connect(
   auth: Auth,
   client: AssistantClient,
+  options: ConnectOptions,
+) {
+  return exchangeCode(auth, client, await allow(auth, client, options));
+}
+
+export async function allow(
+  auth: Auth,
+  client: AssistantClient,
   { cookie, access }: ConnectOptions,
 ) {
   const { query, verifier } = await askToConnect(auth, client, { cookie });
@@ -105,6 +113,16 @@ export async function connect(
     access,
   });
   const code = new URL(url ?? ISSUER).searchParams.get('code') ?? '';
+  return { code, verifier };
+}
+
+type AllowedCode = { code: string; verifier: string };
+
+export async function exchangeCode(
+  auth: Auth,
+  client: AssistantClient,
+  { code, verifier }: AllowedCode,
+) {
   const response = await askForTokens(auth, client, {
     grant_type: 'authorization_code',
     code,
@@ -113,4 +131,16 @@ export async function connect(
     ...signatureOf(client),
   });
   return tokensIn(response);
+}
+
+export function refresh(
+  auth: Auth,
+  client: AssistantClient,
+  refreshToken: string,
+) {
+  return askForTokens(auth, client, {
+    grant_type: 'refresh_token',
+    refresh_token: refreshToken,
+    ...signatureOf(client),
+  });
 }

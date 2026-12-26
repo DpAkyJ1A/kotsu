@@ -6,6 +6,7 @@ import { accessOf, scopesWithin } from '@/lib/oauth-scopes';
 import type { TokenScope } from '@/lib/token-scopes';
 
 import type { Auth } from './create-auth';
+import { forgetEndedConnection } from './forget-ended-connection';
 
 type ConnectInput = { auth: Auth; headers: Headers; query: string };
 
@@ -38,6 +39,9 @@ export async function answerConnectRequest({
   const request = await openRequest(auth, query);
   if (!request) return null;
 
+  if (access) {
+    await forgetEndedConnection({ auth, headers, clientId: request.clientId });
+  }
   const answer = access
     ? {
         accept: true,

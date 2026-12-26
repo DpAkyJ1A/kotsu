@@ -664,7 +664,7 @@
       },
       "assistants": {
         "title": "AI-ассистенты (MCP)",
-        "description": "Claude Code, Cursor и другие ассистенты смогут читать твои полки и доки и дополнять их. Удалять они не смогут."
+        "description": "Claude, ChatGPT, Cursor и другие ассистенты смогут читать твои полки и доки и дополнять их. Удалять они не смогут."
       },
       "storage": {
         "title": "Место",
@@ -698,6 +698,13 @@
     },
     "assistants": {
       "serverUrl": "Адрес сервера",
+      "apps": "Подключённые приложения",
+      "appsLoadFailed": "Не удалось загрузить подключённые приложения.",
+      "connectedOn": "с {date, date, monthDayYear}",
+      "disconnect": "Отключить",
+      "disconnectApp": "Отключить {name}",
+      "disconnectTitle": "Отключить {name}?",
+      "disconnectDescription": "{name} сразу потеряет доступ к твоему Kotsu на всех устройствах, где выполнен вход. Личные токены продолжат работать. Подключить снова можно в любой момент.",
       "tokens": "Токены",
       "loading": "Загружаем твои токены…",
       "loadFailed": "Не удалось загрузить токены.",
@@ -727,7 +734,22 @@
       "token": "Токен",
       "done": "Готово",
       "setup": "Подключить ассистента",
-      "setupHint": "Замени {placeholder} на свой токен. Новый токен покажет эти команды уже с ним.",
+      "signInHint": "Kotsu откроется в браузере: войди и выбери, что можно Claude Code. Токен не нужен.",
+      "tokenHint": "Замени {placeholder} на свой токен. Новый токен покажет это уже с ним.",
+      "steps": {
+        "claude": {
+          "open": "Открой <page>Connectors</page> в Claude и выбери <b>Add</b> → <b>Add custom connector</b>.",
+          "paste": "Вставь этот адрес, нажми <b>Continue</b>, потом <b>Add</b>.",
+          "address": "Адрес для Claude",
+          "finish": "Нажми <b>Connect</b>, войди в Kotsu и выбери, что можно Claude. После этого он работает и в приложениях для компьютера и телефона."
+        },
+        "chatgpt": {
+          "open": "Открой <page>Plugins</page> в ChatGPT, нажми <b>+</b> и выбери <b>Add custom MCP server</b>.",
+          "paste": "Назови его Kotsu и вставь этот адрес. Если спросит, как входить, выбери <b>OAuth</b>.",
+          "address": "Адрес для ChatGPT",
+          "finish": "Нажми <b>Create as a plugin</b> и установи его, потом войди в Kotsu и выбери, что можно ChatGPT."
+        }
+      },
       "assistant": "Ассистент",
       "runInTerminal": "Выполни в терминале",
       "addToFile": "Добавь в {file}",

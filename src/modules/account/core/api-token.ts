@@ -26,7 +26,7 @@ export const RenameTokenInput = z.strictObject({
 
 export const TokenIdInput = z.strictObject({ id: z.uuid() });
 
-const ApiToken = z.object({
+export const ApiToken = z.object({
   id: z.string(),
   name: z.string(),
   prefix: z.string(),
@@ -36,8 +36,6 @@ const ApiToken = z.object({
 });
 
 export type ApiToken = z.infer<typeof ApiToken>;
-
-export const ApiTokenList = z.array(ApiToken);
 
 export function looksLikeToken(raw: string) {
   return RAW_TOKEN.test(raw);

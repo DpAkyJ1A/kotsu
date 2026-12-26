@@ -17,7 +17,7 @@ export function RefreshOnReturn() {
   return null;
 }
 
-function refreshOnReturn(refresh: () => void) {
+export function refreshOnReturn(refresh: () => void) {
   let isAway = false;
   let lastRefreshAt = -Infinity;
   let trailingRefresh: ReturnType<typeof setTimeout> | undefined;

@@ -20,6 +20,10 @@ export const updateSettingsAction = fn<typeof actions.updateSettingsAction>(
     }),
 );
 
+export const disconnectAppAction = fn<typeof actions.disconnectAppAction>(() =>
+  Promise.resolve({ ok: true, data: undefined }),
+);
+
 export const createTokenAction = fn<typeof actions.createTokenAction>(() =>
   Promise.resolve({ ok: false, error: { code: 'INTERNAL' } }),
 );

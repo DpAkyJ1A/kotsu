@@ -2,7 +2,7 @@ const MCP_SERVER_NAME = 'kotsu';
 
 export const TOKEN_PLACEHOLDER = '<your-token>';
 
-export const ASSISTANT_IDS = [
+export const TOKEN_ASSISTANT_IDS = [
   'claude-code',
   'codex',
   'cursor',
@@ -11,25 +11,40 @@ export const ASSISTANT_IDS = [
   'devin',
 ] as const;
 
+export const ASSISTANT_IDS = [
+  'claude',
+  'chatgpt',
+  ...TOKEN_ASSISTANT_IDS,
+] as const;
+
+export type TokenAssistantId = (typeof TOKEN_ASSISTANT_IDS)[number];
 export type AssistantId = (typeof ASSISTANT_IDS)[number];
+
+export const ASSISTANT_NAMES: Record<AssistantId, string> = {
+  claude: 'Claude',
+  chatgpt: 'ChatGPT',
+  'claude-code': 'Claude Code',
+  codex: 'Codex',
+  cursor: 'Cursor',
+  vscode: 'VS Code',
+  'gemini-cli': 'Gemini CLI',
+  devin: 'Devin',
+};
 
 type Connection = { serverUrl: string; token: string };
 
-type AssistantSetup = {
-  name: string;
+type TokenSetup = {
   file: string | null;
   text: (connection: Connection) => string;
 };
 
-export const ASSISTANT_SETUPS: Record<AssistantId, AssistantSetup> = {
+export const TOKEN_SETUPS: Record<TokenAssistantId, TokenSetup> = {
   'claude-code': {
-    name: 'Claude Code',
     file: null,
     text: ({ serverUrl, token }) =>
       `claude mcp add --transport http ${MCP_SERVER_NAME} ${serverUrl} --header "${bearerHeader(token)}"`,
   },
   codex: {
-    name: 'Codex',
     file: '~/.codex/config.toml',
     text: ({ serverUrl, token }) =>
       [
@@ -39,7 +54,6 @@ export const ASSISTANT_SETUPS: Record<AssistantId, AssistantSetup> = {
       ].join('\n'),
   },
   cursor: {
-    name: 'Cursor',
     file: '~/.cursor/mcp.json',
     text: ({ serverUrl, token }) =>
       json({
@@ -49,7 +63,6 @@ export const ASSISTANT_SETUPS: Record<AssistantId, AssistantSetup> = {
       }),
   },
   vscode: {
-    name: 'VS Code',
     file: null,
     text: ({ serverUrl, token }) =>
       `code --add-mcp '${JSON.stringify({
@@ -60,13 +73,11 @@ export const ASSISTANT_SETUPS: Record<AssistantId, AssistantSetup> = {
       })}'`,
   },
   'gemini-cli': {
-    name: 'Gemini CLI',
     file: null,
     text: ({ serverUrl, token }) =>
       `gemini mcp add --scope user --transport http --header "${bearerHeader(token)}" ${MCP_SERVER_NAME} ${serverUrl}`,
   },
   devin: {
-    name: 'Devin',
     file: '~/.config/devin/mcp_config.json',
     text: ({ serverUrl, token }) =>
       json({
@@ -93,6 +104,16 @@ function json(value: unknown) {
   return JSON.stringify(value, null, 2);
 }
 
-export function assistantIdOf(stored: string | null): AssistantId {
-  return ASSISTANT_IDS.find((id) => id === stored) ?? 'claude-code';
+export function signInCommands(serverUrl: string) {
+  return [
+    `claude mcp add --transport http ${MCP_SERVER_NAME} ${serverUrl}`,
+    `claude mcp login ${MCP_SERVER_NAME}`,
+  ].join('\n');
+}
+
+export function chosenAmong<Id extends AssistantId>(
+  ids: readonly [Id, ...Id[]],
+  chosen: string | null,
+): Id {
+  return ids.find((id) => id === chosen) ?? ids[0];
 }
