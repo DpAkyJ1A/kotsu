@@ -1,11 +1,18 @@
 import { describe, expect, test } from 'vitest';
 
-import { ASSISTANT_SETUPS, type AssistantId, assistantIdOf } from './mcp-setup';
+import {
+  ASSISTANT_IDS,
+  chosenAmong,
+  signInCommands,
+  TOKEN_ASSISTANT_IDS,
+  TOKEN_SETUPS,
+  type TokenAssistantId,
+} from './mcp-setup';
 
 const SERVER_URL = 'https://kotsu.example.com/api/mcp';
 
-function setupText(id: AssistantId) {
-  return ASSISTANT_SETUPS[id].text({
+function setupText(id: TokenAssistantId) {
+  return TOKEN_SETUPS[id].text({
     serverUrl: SERVER_URL,
     token: 'kotsu_abc',
   });
@@ -14,7 +21,7 @@ function setupText(id: AssistantId) {
 describe('assistant setups', () => {
   test('the placeholder token stays inside the quotes of a command', () => {
     expect(
-      ASSISTANT_SETUPS['gemini-cli'].text({
+      TOKEN_SETUPS['gemini-cli'].text({
         serverUrl: SERVER_URL,
         token: '<your-token>',
       }),
@@ -78,10 +85,20 @@ describe('assistant setups', () => {
   });
 });
 
-describe('assistantIdOf', () => {
-  test('keeps a known assistant and falls back to Claude Code for anything else', () => {
-    expect(assistantIdOf('codex')).toBe('codex');
-    expect(assistantIdOf('windsurf')).toBe('claude-code');
-    expect(assistantIdOf(null)).toBe('claude-code');
+test('Claude Code signs in without a token in two commands: add the server, then log in to it', () => {
+  expect(signInCommands(SERVER_URL)).toBe(
+    'claude mcp add --transport http kotsu https://kotsu.example.com/api/mcp\nclaude mcp login kotsu',
+  );
+});
+
+describe('chosenAmong', () => {
+  test('keeps a known assistant and falls back to the first one for anything else', () => {
+    expect(chosenAmong(ASSISTANT_IDS, 'codex')).toBe('codex');
+    expect(chosenAmong(ASSISTANT_IDS, 'windsurf')).toBe('claude');
+    expect(chosenAmong(ASSISTANT_IDS, null)).toBe('claude');
+  });
+
+  test('a new token never offers an assistant that only signs in', () => {
+    expect(chosenAmong(TOKEN_ASSISTANT_IDS, 'chatgpt')).toBe('claude-code');
   });
 });

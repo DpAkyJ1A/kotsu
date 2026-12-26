@@ -205,8 +205,13 @@ export const oauthConsent = pgTable(
     scopes: text('scopes').array().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }),
     updatedAt: timestamp('updated_at', { withTimezone: true }),
+    lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
   },
   (table) => [
+    uniqueIndex('oauthConsent_clientId_userId_uidx').on(
+      table.clientId,
+      table.userId,
+    ),
     index('oauthConsent_clientId_idx').on(table.clientId),
     index('oauthConsent_userId_idx').on(table.userId),
   ],

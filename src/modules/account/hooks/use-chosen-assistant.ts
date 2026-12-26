@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { type AssistantId, assistantIdOf } from '../core/mcp-setup';
+import { type AssistantId, chosenAmong } from '../core/mcp-setup';
 
 const STORAGE_KEY = 'kotsu.account.assistant';
 
@@ -8,9 +8,11 @@ const subscribers = new Set<() => void>();
 
 let chosenHere: string | null = null;
 
-export function useChosenAssistant() {
+export function useChosenAssistant<Id extends AssistantId>(
+  ids: readonly [Id, ...Id[]],
+) {
   const stored = useSyncExternalStore(subscribe, readStored, () => null);
-  return [assistantIdOf(stored), chooseAssistant] as const;
+  return [chosenAmong(ids, stored), chooseAssistant] as const;
 }
 
 function chooseAssistant(id: AssistantId) {

@@ -3,7 +3,7 @@ import { describe, expect } from 'vitest';
 
 import type { TokenScope } from '@/lib/token-scopes';
 import { connect } from '@/server/auth/oauth-testing';
-import { CLAUDE } from '@/server/auth/published-clients-testing';
+import { CLAUDE, CLAUDE_CODE } from '@/server/auth/published-clients-testing';
 import {
   createTestAuth,
   EMAIL,
@@ -13,7 +13,7 @@ import {
 import { ctxOf } from '@/server/ctx/testing';
 import type { Db } from '@/server/db/client';
 import { user } from '@/server/db/schema/auth';
-import { oauthAccessToken } from '@/server/db/schema/oauth';
+import { oauthAccessToken, oauthConsent } from '@/server/db/schema/oauth';
 import { dbTest as test } from '@/server/db/testing';
 
 import { recordConnectionUse } from './record-connection-use';
@@ -26,7 +26,7 @@ async function connectClaude(db: Db, access: TokenScope = 'read') {
   const cookie = await signInWithCode(auth, sentCodes);
   const tokens = await connect(auth, CLAUDE, { cookie, access });
   const [ada] = await db.select().from(user).where(eq(user.email, EMAIL));
-  return { userId: ada?.id ?? '', ...tokens };
+  return { auth, cookie, userId: ada?.id ?? '', ...tokens };
 }
 
 function use(db: Db, raw: string) {
@@ -75,6 +75,60 @@ describe('recordConnectionUse', () => {
     await db.update(oauthAccessToken).set({ scopes: ['kotsu:write'] });
 
     expect(await use(db, claude.access_token)).toBeNull();
+  });
+
+  test('connecting again with read only takes writing from the tokens given out before and leaves them reading', async ({
+    db,
+  }) => {
+    const before = await connectClaude(db, 'read_write');
+
+    const after = await connect(before.auth, CLAUDE, {
+      cookie: before.cookie,
+      access: 'read',
+    });
+
+    expect(await use(db, before.access_token)).toMatchObject({ scope: 'read' });
+    expect(await use(db, after.access_token)).toMatchObject({ scope: 'read' });
+  });
+
+  test('connecting again with more access adds nothing to the tokens given out before', async ({
+    db,
+  }) => {
+    const before = await connectClaude(db, 'read');
+
+    await connect(before.auth, CLAUDE, {
+      cookie: before.cookie,
+      access: 'read_write',
+    });
+
+    expect(await use(db, before.access_token)).toMatchObject({ scope: 'read' });
+  });
+
+  test('refuses a token whose connection is gone', async ({ db }) => {
+    const claude = await connectClaude(db);
+    await db.delete(oauthConsent);
+
+    expect(await use(db, claude.access_token)).toBeNull();
+  });
+
+  test('marks only the app that called as used now', async ({ db }) => {
+    const { auth, cookie, access_token } = await connectClaude(db);
+    await connect(auth, CLAUDE_CODE, { cookie, access: 'read' });
+
+    await use(db, access_token);
+
+    expect(
+      await db
+        .select({
+          clientId: oauthConsent.clientId,
+          lastUsedAt: oauthConsent.lastUsedAt,
+        })
+        .from(oauthConsent)
+        .orderBy(oauthConsent.clientId),
+    ).toEqual([
+      { clientId: CLAUDE_CODE.id, lastUsedAt: null },
+      { clientId: CLAUDE.id, lastUsedAt: NOW },
+    ]);
   });
 
   test('refuses the token of a deleted user', async ({ db }) => {

@@ -36,6 +36,9 @@ can call itself "Claude" wherever it is published.
 
 ## Consequences
 
+- Access belongs to the app, not to a token: a call gets what both its token and the person's latest answer allow. A new
+  answer with less access counts at once for the tokens given out before, and Claude Code on another computer, which has
+  the same client id, stays connected. Without an answer (after Disconnect) no token works.
 - One check for both kinds of token, one limit of 60 requests a minute per person, and a token taken back stops at once.
 - Another assistant with OAuth takes a line in the list and a release.
 - The address is fixed per deployment (`APP_URL`, the production domain, a preview's branch URL, `localhost:5687`), so a

@@ -1,12 +1,11 @@
 import 'server-only';
 
-import { and, arrayContains, eq, gt, isNull } from 'drizzle-orm';
+import { and, arrayContains, eq, gt, isNull, sql } from 'drizzle-orm';
 
 import { accessOf } from '@/lib/oauth-scopes';
 import { accessTokenHash } from '@/server/auth/oauth-token';
 import type { Ctx } from '@/server/ctx/load-ctx';
-import { user } from '@/server/db/schema/auth';
-import { oauthAccessToken } from '@/server/db/schema/oauth';
+import { oauthAccessToken, oauthConsent } from '@/server/db/schema/oauth';
 
 import { countRequest } from './count-request';
 
@@ -21,30 +20,46 @@ export async function recordConnectionUse(
 
   const owner = db.$with('owner').as(
     db
-      .select({ userId: user.id, scopes: oauthAccessToken.scopes })
+      .update(oauthConsent)
+      .set({ lastUsedAt: now })
       .from(oauthAccessToken)
-      .innerJoin(user, eq(user.id, oauthAccessToken.userId))
       .where(
         and(
+          eq(oauthConsent.clientId, oauthAccessToken.clientId),
+          eq(oauthConsent.userId, oauthAccessToken.userId),
           eq(oauthAccessToken.token, tokenHash),
           arrayContains(oauthAccessToken.resources, [mcpUrl]),
           gt(oauthAccessToken.expiresAt, now),
           isNull(oauthAccessToken.revoked),
         ),
-      ),
+      )
+      .returning({
+        userId: oauthConsent.userId,
+        tokenScopes: sql<string[]>`${oauthAccessToken.scopes}`.as(
+          'token_scopes',
+        ),
+        allowedScopes: sql<string[]>`${oauthConsent.scopes}`.as(
+          'allowed_scopes',
+        ),
+      }),
   );
   const counter = countRequest({ db, now }, owner);
 
   const [use] = await db
     .with(owner, counter)
     .select({
-      userId: owner.userId,
-      scopes: owner.scopes,
+      userId: counter.userId,
+      tokenScopes: owner.tokenScopes,
+      allowedScopes: owner.allowedScopes,
       requestsThisMinute: counter.count,
     })
     .from(owner)
     .innerJoin(counter, eq(counter.userId, owner.userId));
-  const scope = use && accessOf(use.scopes);
+  if (!use) return null;
+
+  const scope = accessOf(
+    use.tokenScopes.filter((granted) => use.allowedScopes.includes(granted)),
+  );
   if (!scope) return null;
   return {
     userId: use.userId,

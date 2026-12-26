@@ -1,23 +1,20 @@
 'use client';
 
 import { cn } from 'cn';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@/ui/button';
 import { EyeIcon, PencilIcon } from '@/ui/icons';
 
 import { type ApiToken, tokenTag } from '../core/api-token';
-import { type TokenActivity, tokenActivity } from '../core/token-activity';
 import { retryTokens, useTokens } from '../hooks/use-tokens';
+import { LastUsed } from './last-used';
 import { ListSkeleton } from './list-skeleton';
 import { TokenActions } from './token-actions';
-
-const UPDATES_LAST_USED_EVERY_MS = 60_000;
 
 export function TokenList() {
   const t = useTranslations('settings.assistants');
   const tokens = useTokens();
-  const now = useNow({ updateInterval: UPDATES_LAST_USED_EVERY_MS });
 
   switch (tokens.status) {
     case 'loading':
@@ -32,22 +29,21 @@ export function TokenList() {
         </div>
       );
     case 'ready':
-      if (tokens.tokens.length === 0) {
+      if (tokens.items.length === 0) {
         return <p className="text-sm text-muted-foreground">{t('empty')}</p>;
       }
       return (
         <ul className="@container divide-y rounded-xl border">
-          {tokens.tokens.map((token) => (
-            <TokenRow key={token.id} token={token} now={now} />
+          {tokens.items.map((token) => (
+            <TokenRow key={token.id} token={token} />
           ))}
         </ul>
       );
   }
 }
 
-function TokenRow({ token, now }: { token: ApiToken; now: Date }) {
+function TokenRow({ token }: { token: ApiToken }) {
   const t = useTranslations('settings.assistants');
-  const activity = tokenActivity(token.lastUsedAt, now);
 
   return (
     <li className="flex items-center gap-3 py-3 pr-2 pl-3">
@@ -62,10 +58,7 @@ function TokenRow({ token, now }: { token: ApiToken; now: Date }) {
           </span>
         </span>
         <span className="flex flex-col gap-x-2 gap-y-0.5 text-xs @sm:flex-row @sm:items-center">
-          <span className="flex items-center gap-2 font-semibold">
-            <ActivityDot activity={activity} />
-            <LastUsed at={token.lastUsedAt} now={now} />
-          </span>
+          <LastUsed at={token.lastUsedAt} />
           <span className="text-muted-foreground @sm:before:mr-2 @sm:before:content-['·']">
             {t(`scopes.${token.scope}`)}
           </span>
@@ -92,28 +85,4 @@ function AccessTile({ scope }: Pick<ApiToken, 'scope'>) {
       {scope === 'read_write' ? <PencilIcon /> : <EyeIcon />}
     </span>
   );
-}
-
-const DOT_LOOK: Record<TokenActivity, string> = {
-  recent: 'bg-green-foreground ring-3 ring-green',
-  idle: 'bg-muted-foreground/60',
-  never: 'border border-muted-foreground',
-};
-
-function ActivityDot({ activity }: { activity: TokenActivity }) {
-  return (
-    <span
-      className={cn('size-1.5 shrink-0 rounded-full', DOT_LOOK[activity])}
-    />
-  );
-}
-
-function LastUsed({ at, now }: { at: Date | null; now: Date }) {
-  const t = useTranslations('settings.assistants');
-  const format = useFormatter();
-  if (!at) return t('neverUsed');
-
-  return t('lastUsed', {
-    when: format.relativeTime(at, Math.max(now.getTime(), at.getTime())),
-  });
 }

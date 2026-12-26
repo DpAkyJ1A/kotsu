@@ -1,0 +1,98 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0a1b6de9-9bde-4636-8366-98fa15afbb02",
+  "prevIds": [
+    "35ef5453-09ce-497f-99e6-4f5a6f82725c"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "oauth_consent",
+        "last_used_at"
+      ],
+      "writes": [
+        "s|col|public.oauth_consent.last_used_at",
+        "n|col|public.oauth_consent.last_used_at",
+        "e|col|public.oauth_consent.last_used_at"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_consent",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "oauth_consent",
+        "oauthConsent_clientId_userId_uidx"
+      ],
+      "writes": [
+        "s|idx|public.oauthConsent_clientId_userId_uidx",
+        "n|idx|public.oauthConsent_clientId_userId_uidx",
+        "e|idx|public.oauthConsent_clientId_userId_uidx",
+        "n|rel|public.oauthConsent_clientId_userId_uidx"
+      ],
+      "reads": [
+        "n|tbl|public.oauth_consent",
+        "n|sch|public",
+        "n|col|public.oauth_consent.client_id",
+        "n|col|public.oauth_consent.user_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "oauth_consent",
+        "name": "last_used_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "oauth_consent",
+        "name": "oauthConsent_clientId_userId_uidx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "client_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

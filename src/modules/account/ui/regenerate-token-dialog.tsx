@@ -39,7 +39,7 @@ export function RegenerateTokenDialog({
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
-        if (open || isPending) return;
+        if (open || (isPending && !raw)) return;
         setRaw(null);
         onClose();
       }}

@@ -139,6 +139,43 @@ test('a visitor signs in, picks read only and the assistant can read but not wri
   expect(tools).not.toContain('create_doc');
 });
 
+test('a connected assistant is listed in Settings and is refused right after Disconnect', async ({
+  page,
+  request,
+  visitor,
+  clientId,
+}) => {
+  const { link, verifier } = connectLink(clientId);
+  await signInWithCode(page, visitor);
+  await expect(page).toHaveURL('/calendar');
+  await answerForTheAssistant(page);
+  await page.goto(link);
+  await page.getByRole('button', { name: 'Connect' }).click();
+  const answer = await answerOf(page);
+  const { access_token } = await exchangeCode(request, {
+    client_id: clientId,
+    code: answer.get('code') ?? '',
+    code_verifier: verifier,
+  });
+  expect(await toolNames(access_token)).toContain('create_doc');
+
+  await page.goto('/settings/assistants');
+  const apps = page.getByRole('region', { name: 'Connected apps' });
+  await expect(apps.getByRole('listitem')).toContainText(
+    /^Claude.*Last used.*Read & write/,
+  );
+  await apps.getByRole('button', { name: 'Disconnect Claude' }).click();
+  const confirm = page.getByRole('dialog', { name: 'Disconnect Claude?' });
+  await confirm.getByRole('button', { name: 'Disconnect' }).click();
+  await expect(confirm).toBeHidden();
+  await expect(apps).toBeHidden();
+
+  const refusal = await request.post('/api/mcp', {
+    headers: { Authorization: `Bearer ${access_token}` },
+  });
+  expect(refusal.status()).toBe(401);
+});
+
 test('Cancel goes back to the assistant with nothing given', async ({
   page,
   visitor,
