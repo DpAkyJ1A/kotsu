@@ -12,13 +12,19 @@ import {
 } from '@/ui/dialog';
 import { TriangleAlertIcon } from '@/ui/icons';
 
-import { AssistantSetup } from './assistant-setup';
+import { TOKEN_ASSISTANT_IDS } from '../core/mcp-setup';
+import { useChosenAssistant } from '../hooks/use-chosen-assistant';
+import { useMcpServerUrl } from '../hooks/use-mcp-server-url';
+import { AssistantPicker } from './assistant-picker';
 import { CopyField } from './copy-field';
+import { TokenSetup } from './token-setup';
 
 type CreatedTokenProps = { title: string; raw: string };
 
 export function CreatedToken({ title, raw }: CreatedTokenProps) {
   const t = useTranslations('settings.assistants');
+  const serverUrl = useMcpServerUrl();
+  const [chosen, choose] = useChosenAssistant(TOKEN_ASSISTANT_IDS);
 
   return (
     <div className="grid min-w-0 gap-5">
@@ -38,7 +44,16 @@ export function CreatedToken({ title, raw }: CreatedTokenProps) {
         </div>
       </DialogDescription>
       <CopyField label={t('token')} value={raw} isSecret />
-      <AssistantSetup token={raw} />
+      <div className="grid gap-3">
+        <AssistantPicker
+          ids={TOKEN_ASSISTANT_IDS}
+          chosen={chosen}
+          onChoose={choose}
+        />
+        {serverUrl && (
+          <TokenSetup assistant={chosen} serverUrl={serverUrl} token={raw} />
+        )}
+      </div>
       <DialogFooter>
         <DialogClose asChild>
           <Button>{t('done')}</Button>

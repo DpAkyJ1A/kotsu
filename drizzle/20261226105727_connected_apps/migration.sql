@@ -1,0 +1,2 @@
+ALTER TABLE "oauth_consent" ADD COLUMN "last_used_at" timestamp with time zone;--> statement-breakpoint
+CREATE UNIQUE INDEX "oauthConsent_clientId_userId_uidx" ON "oauth_consent" ("client_id","user_id");

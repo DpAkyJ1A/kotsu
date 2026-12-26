@@ -39,7 +39,7 @@ export function NewTokenDialog() {
     <Dialog
       open={isOpen}
       onOpenChange={(open) => {
-        if (isCreating) return;
+        if (isCreating && !raw) return;
         setRaw(null);
         setIsOpen(open);
       }}

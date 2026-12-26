@@ -15,6 +15,7 @@ import { localeCookie, settingsCookies } from './core/settings-cookies';
 import { toNextPath } from './core/sign-in-paths';
 import { updateSettings } from './domain/commands';
 import { answerAssistant } from './domain/connect-answer';
+import { disconnectApp } from './domain/connected-apps';
 import {
   createToken,
   regenerateToken,
@@ -48,6 +49,8 @@ export const updateSettingsAction = defineAction(
     return settings;
   },
 );
+
+export const disconnectAppAction = defineAction(disconnectApp);
 
 export const createTokenAction = defineAction(createToken);
 

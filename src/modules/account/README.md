@@ -53,16 +53,24 @@ that was changed or is older than ten minutes shows «This link doesn't work any
 `recordTokenUse` for the tokens given out there (`kotsu_at_…`): alive, not taken back and meant for this server's address.
 Both count the request through `countRequest`.
 
+Connected apps: one row per app (`oauth_consent`, the person's latest answer), however many computers it runs on.
+`recordConnectionUse` gives a call the access that both its token and that answer allow, and marks the app as used now;
+without the answer the token opens nothing. `listConnectedApps` lists the apps that still have a live token,
+`disconnectApp` deletes the answer and the app's tokens. Connecting an app that has no live connection starts clean
+(`src/server/auth/forget-ended-connection.ts`): a token given out in the moment of Disconnect doesn't come back to life.
+
 MCP access: the `mcp.ts` door gives the `/api/mcp` route `mcpAccess`, which reads the `Authorization: Bearer` header
 and answers `unauthenticated` (no token, or one neither of them knows), `rate_limited` from the 61st request
 of a minute with the seconds until the next one, or `allowed` with the owner's `Ctx` and the token's scope. Every
 request counts, connecting and listing tools too.
 
-The AI assistants section shows the MCP server address (`/api/mcp` on the page's own origin), the tokens and the
-setup for Claude Code and Cursor (`core/mcp-setup.ts`). The window lives in the layout, so the tokens load only when
-the section opens: `useTokens` is a small store that asks `GET /api/tokens` when the first reader mounts and forgets
-the list when the last one leaves, and creating or revoking a token reloads it. «New token» shows the raw token once,
-with the setup filled in, under an amber warning that it won't be seen again; after that only the name and the first
+The AI assistants section shows the MCP server address (`/api/mcp` on the page's own origin), the connected apps (nothing
+until there is one), the tokens and the setup of each assistant (`core/mcp-setup.ts`): steps for Claude and ChatGPT, two
+commands that end in a sign-in for Claude Code, a command or a file with a token for the rest. The window lives in the
+layout, so the lists load only when the section opens: `useConnectedApps` and `useTokens` are stores made by
+`createListStore`, which asks its route (`GET /api/connected-apps`, `GET /api/tokens`) when the first reader mounts,
+again when the person comes back to the tab, and forgets the list when the last reader leaves; a change reloads it. «New
+token» shows the raw token once, with the setup of the assistants that take a token filled in, under an amber warning that it won't be seen again; after that only the name and the first
 12 characters are left. A row shows a tile for the access (a violet pencil for read and write, a grey eye for read only), the name (cut with
 an ellipsis when long, whole on hover) with the six random characters of the prefix next to it (`tokenTag`: `kotsu_` is
 the same for all), and below them when the token was last used (a green dot for the last week, grey for older, a ring
@@ -70,6 +78,6 @@ for never, `core/token-activity.ts`) and the access in words, on one line where 
 button says Copied (or Couldn't copy) on itself for two seconds instead of a toast; in a narrow field (a phone) it is an icon only. While the tokens or the passkeys
 load, two skeleton rows stand in for them (`ListSkeleton`).
 
-- **Writes:** `user_settings` (updates; `src/server` creates the row), `api_token`, `mcp_rate_limit`.
-  Better Auth writes its own tables.
+- **Writes:** `user_settings` (updates; `src/server` creates the row), `api_token`, `mcp_rate_limit`; in Better Auth's
+  OAuth tables it marks an app as used and deletes a disconnected one. Better Auth writes the rest of its tables.
 - **Depends on:** no other module.

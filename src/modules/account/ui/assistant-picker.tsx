@@ -5,19 +5,23 @@ import { useTranslations } from 'next-intl';
 import { SegmentedControl, SegmentedControlItem } from '@/ui/segmented-control';
 
 import {
-  ASSISTANT_IDS,
-  ASSISTANT_SETUPS,
+  ASSISTANT_NAMES,
   type AssistantId,
-  assistantIdOf,
+  chosenAmong,
 } from '../core/mcp-setup';
 import { AssistantLogo } from './assistant-logo';
 
-type AssistantPickerProps = {
-  chosen: AssistantId;
-  onChoose: (id: AssistantId) => void;
+type AssistantPickerProps<Id extends AssistantId> = {
+  ids: readonly [Id, ...Id[]];
+  chosen: Id;
+  onChoose: (id: Id) => void;
 };
 
-export function AssistantPicker({ chosen, onChoose }: AssistantPickerProps) {
+export function AssistantPicker<Id extends AssistantId>({
+  ids,
+  chosen,
+  onChoose,
+}: AssistantPickerProps<Id>) {
   const t = useTranslations('settings.assistants');
 
   return (
@@ -26,11 +30,11 @@ export function AssistantPicker({ chosen, onChoose }: AssistantPickerProps) {
       orientation="horizontal"
       value={chosen}
       onValueChange={(value) => {
-        onChoose(assistantIdOf(value));
+        onChoose(chosenAmong(ids, value));
       }}
       className="flex w-fit max-w-full rounded-lg"
     >
-      {ASSISTANT_IDS.map((id) => (
+      {ids.map((id) => (
         <SegmentedControlItem
           key={id}
           value={id}
@@ -39,7 +43,7 @@ export function AssistantPicker({ chosen, onChoose }: AssistantPickerProps) {
           <AssistantLogo id={id} className="size-4 shrink-0" />
           <span className="grid grid-cols-[0fr] transition-[grid-template-columns] duration-300 ease-out group-aria-checked:grid-cols-[1fr] motion-reduce:transition-none">
             <span className="overflow-hidden whitespace-nowrap opacity-0 transition-opacity duration-300 group-aria-checked:opacity-100 motion-reduce:transition-none">
-              <span className="pl-1.5">{ASSISTANT_SETUPS[id].name}</span>
+              <span className="pl-1.5">{ASSISTANT_NAMES[id]}</span>
             </span>
           </span>
         </SegmentedControlItem>
