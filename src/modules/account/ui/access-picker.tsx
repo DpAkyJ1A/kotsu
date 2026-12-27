@@ -1,22 +1,16 @@
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 
-import type { TokenScope } from '@/lib/token-scopes';
+import { TOKEN_SCOPES, type TokenScope } from '@/lib/token-scopes';
 import { SegmentedControl, SegmentedControlItem } from '@/ui/segmented-control';
 
 type AccessPickerProps = {
-  options: readonly TokenScope[];
   value: TokenScope;
   onChange: (access: TokenScope) => void;
   disabled: boolean;
 };
 
-export function AccessPicker({
-  options,
-  value,
-  onChange,
-  disabled,
-}: AccessPickerProps) {
+export function AccessPicker({ value, onChange, disabled }: AccessPickerProps) {
   const t = useTranslations('settings.assistants');
   const labelId = useId();
 
@@ -31,7 +25,7 @@ export function AccessPicker({
         disabled={disabled}
         className="justify-self-start"
       >
-        {options.map((option) => (
+        {TOKEN_SCOPES.map((option) => (
           <SegmentedControlItem
             key={option}
             value={option}

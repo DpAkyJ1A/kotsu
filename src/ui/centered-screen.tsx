@@ -13,8 +13,10 @@ export function CenteredScreen({
   children,
 }: CenteredScreenProps) {
   return (
-    <div className="grid min-h-dvh grid-rows-[minmax(4rem,1fr)_auto_1fr] px-6 pb-6">
-      <header className="flex items-start justify-end pt-4">{corner}</header>
+    <div className="flex min-h-dvh flex-col px-6 pb-6 after:grow after:basis-0">
+      <header className="flex min-h-16 grow basis-0 items-start justify-end pt-4">
+        {corner}
+      </header>
       <main className="grid justify-items-center">
         <div className={cn('grid w-full max-w-sm gap-8', className)}>
           {children}

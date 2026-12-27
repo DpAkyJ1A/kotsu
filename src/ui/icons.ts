@@ -55,6 +55,7 @@ export {
   LinkIcon,
   ListIcon,
   ListOrderedIcon,
+  LoaderCircleIcon,
   LogOutIcon,
   MinusIcon,
   MoonIcon,

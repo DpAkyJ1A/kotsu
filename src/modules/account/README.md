@@ -45,8 +45,11 @@ whatever the token); it answers with the owner, the scope and the requests this 
 revoked token, a typo, a string that isn't a token at all (refused without a query).
 
 Connecting an assistant (OAuth, [ADR 0006](../../../docs/adr/0006-oauth-for-assistants-with-tokens-in-the-database.md)):
-`/connect` shows `ConnectAssistant` with who asks, the host the answer goes back to and the access to give, no more than
-was asked for. An app on this computer (`localhost`, as Claude Code) gets a warning, since any program can listen there.
+`/connect` shows `ConnectAssistant`: who asks, what it can and can't do (`AccessSummary`) and the host the answer goes back
+to. The quiet link under the buttons only switches between reading and adding, Allow sends the pick; an app that asked
+only to read gets no link. `ConnectScene` draws the pick: the bee carries a card from the assistant, or flies the other
+way with nothing. The logo comes from the app's `client_id`, never from the name it gives itself. An app on this computer
+(`localhost`, as Claude Code) gets an amber warning, since any program can listen there.
 The page comes up every time, and connecting again also changes the access.
 `loadConnectRequest` reads the signed link, `answerConnectRequestAction` answers it and goes back to the assistant; a link
 that was changed or is older than ten minutes shows «This link doesn't work any more». `recordConnectionUse` is
