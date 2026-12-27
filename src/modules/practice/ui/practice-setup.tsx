@@ -1,10 +1,8 @@
 'use client';
 
 import { cn } from 'cn';
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
-import { Button } from '@/ui/button';
 import { PageHeader } from '@/ui/page-header';
 import { useShortcut } from '@/ui/use-shortcut';
 
@@ -16,6 +14,7 @@ import { usePracticeOptions } from '../hooks/use-practice-options';
 import { usePresetList } from '../hooks/use-preset-list';
 import { useSelection } from '../hooks/use-selection';
 import { useStartSession } from '../hooks/use-start-session';
+import { EmptySetup } from './empty-setup';
 import { PresetBar } from './preset-bar';
 import { PresetRail } from './preset-rail';
 import { SessionDock } from './session-dock';
@@ -82,9 +81,9 @@ export function PracticeSetup({ setup, startKeys }: PracticeSetupProps) {
           {t('nav.practice')}
         </h1>
       </PageHeader>
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,var(--container-2xl))_minmax(0,1fr)] items-start">
-        {hasShelves ? (
-          <>
+      {hasShelves ? (
+        <>
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,var(--container-2xl))_minmax(0,1fr)] items-start">
             <PresetRail
               {...presets}
               className={cn(
@@ -113,13 +112,11 @@ export function PracticeSetup({ setup, startKeys }: PracticeSetupProps) {
                 onRemove={selection.remove}
               />
             </div>
-          </>
-        ) : (
-          <EmptySetup />
-        )}
-      </div>
-      {hasShelves && (
-        <SessionDock {...session} className="mt-auto @6xl:hidden" />
+          </div>
+          <SessionDock {...session} className="mt-auto @6xl:hidden" />
+        </>
+      ) : (
+        <EmptySetup />
       )}
     </div>
   );
@@ -127,18 +124,4 @@ export function PracticeSetup({ setup, startKeys }: PracticeSetupProps) {
 
 function isInDialog(target: EventTarget | null) {
   return target instanceof Element && target.closest(OVERLAYS) !== null;
-}
-
-function EmptySetup() {
-  const t = useTranslations('practice');
-
-  return (
-    <div className="col-start-2 row-start-1 grid justify-items-start gap-1 px-6 py-4">
-      <p className="font-semibold">{t('empty')}</p>
-      <p className="text-sm text-muted-foreground">{t('emptyHint')}</p>
-      <Button asChild variant="secondary" className="mt-3">
-        <Link href="/shelves">{t('goToShelves')}</Link>
-      </Button>
-    </div>
-  );
 }
