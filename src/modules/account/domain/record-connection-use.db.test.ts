@@ -70,9 +70,9 @@ describe('recordConnectionUse', () => {
     expect(await use(db, claude.access_token)).toBeNull();
   });
 
-  test('refuses a token without the read scope', async ({ db }) => {
+  test('refuses an app that was not allowed to read', async ({ db }) => {
     const claude = await connectClaude(db);
-    await db.update(oauthAccessToken).set({ scopes: ['kotsu:write'] });
+    await db.update(oauthConsent).set({ scopes: ['kotsu:write'] });
 
     expect(await use(db, claude.access_token)).toBeNull();
   });
@@ -91,7 +91,7 @@ describe('recordConnectionUse', () => {
     expect(await use(db, after.access_token)).toMatchObject({ scope: 'read' });
   });
 
-  test('connecting again with more access adds nothing to the tokens given out before', async ({
+  test('connecting again with read and write lets the tokens given out before write too', async ({
     db,
   }) => {
     const before = await connectClaude(db, 'read');
@@ -101,7 +101,9 @@ describe('recordConnectionUse', () => {
       access: 'read_write',
     });
 
-    expect(await use(db, before.access_token)).toMatchObject({ scope: 'read' });
+    expect(await use(db, before.access_token)).toMatchObject({
+      scope: 'read_write',
+    });
   });
 
   test('refuses a token whose connection is gone', async ({ db }) => {

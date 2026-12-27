@@ -5,4 +5,5 @@ export const {
   useList: useConnectedApps,
   reload: reloadConnectedApps,
   retry: retryConnectedApps,
+  update: updateConnectedApps,
 } = createListStore('/api/connected-apps', ConnectedApp);

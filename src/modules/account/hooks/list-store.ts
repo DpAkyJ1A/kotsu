@@ -37,6 +37,13 @@ export function createListStore<Item>(path: string, item: z.ZodType<Item>) {
     notifySubscribers();
   }
 
+  function update(change: (items: Item[]) => Item[]) {
+    if (list.status !== 'ready') return;
+    latestRequest++;
+    list = { status: 'ready', items: change(list.items) };
+    notifySubscribers();
+  }
+
   function notifySubscribers() {
     for (const notify of subscribers) notify();
   }
@@ -79,5 +86,5 @@ export function createListStore<Item>(path: string, item: z.ZodType<Item>) {
     }
   }
 
-  return { useList, reload, retry };
+  return { useList, reload, retry, update };
 }

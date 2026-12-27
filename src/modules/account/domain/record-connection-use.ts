@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, arrayContains, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, arrayContains, eq, gt, isNull } from 'drizzle-orm';
 
 import { accessOf } from '@/lib/oauth-scopes';
 import { accessTokenHash } from '@/server/auth/oauth-token';
@@ -35,12 +35,7 @@ export async function recordConnectionUse(
       )
       .returning({
         userId: oauthConsent.userId,
-        tokenScopes: sql<string[]>`${oauthAccessToken.scopes}`.as(
-          'token_scopes',
-        ),
-        allowedScopes: sql<string[]>`${oauthConsent.scopes}`.as(
-          'allowed_scopes',
-        ),
+        scopes: oauthConsent.scopes,
       }),
   );
   const counter = countRequest({ db, now }, owner);
@@ -49,17 +44,14 @@ export async function recordConnectionUse(
     .with(owner, counter)
     .select({
       userId: counter.userId,
-      tokenScopes: owner.tokenScopes,
-      allowedScopes: owner.allowedScopes,
+      scopes: owner.scopes,
       requestsThisMinute: counter.count,
     })
     .from(owner)
     .innerJoin(counter, eq(counter.userId, owner.userId));
   if (!use) return null;
 
-  const scope = accessOf(
-    use.tokenScopes.filter((granted) => use.allowedScopes.includes(granted)),
-  );
+  const scope = accessOf(use.scopes);
   if (!scope) return null;
   return {
     userId: use.userId,

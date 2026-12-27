@@ -90,16 +90,49 @@ async function exchangeCode(
   return (await response.json()) as { access_token: string };
 }
 
-async function toolNames(token: string) {
+async function connectAsAssistant(
+  page: Page,
+  request: APIRequestContext,
+  clientId: string,
+) {
+  const { link, verifier } = connectLink(clientId);
+  await answerForTheAssistant(page);
+  await page.goto(link);
+  await page.getByRole('button', { name: 'Connect' }).click();
+  const answer = await answerOf(page);
+  const { access_token } = await exchangeCode(request, {
+    client_id: clientId,
+    code: answer.get('code') ?? '',
+    code_verifier: verifier,
+  });
+  return access_token;
+}
+
+async function mcpClient(token: string) {
   const client = new Client({ name: 'e2e', version: '1.0.0' });
   await client.connect(
     new StreamableHTTPClientTransport(new URL(MCP_URL), {
       requestInit: { headers: { Authorization: `Bearer ${token}` } },
     }),
   );
+  return client;
+}
+
+async function toolNames(token: string) {
+  const client = await mcpClient(token);
   const { tools } = await client.listTools();
   await client.close();
   return tools.map(({ name }) => name);
+}
+
+async function pickAccess(page: Page, access: string) {
+  const saved = page.waitForResponse('/api/connected-apps');
+  await page.getByRole('button', { name: 'Access for Claude' }).click();
+  await page.getByRole('menuitemradio', { name: access }).click();
+  await saved;
+  await expect(
+    page.getByRole('button', { name: `Access for Claude: ${access}` }),
+  ).toBeVisible();
 }
 
 test('a visitor signs in, picks read only and the assistant can read but not write', async ({
@@ -145,19 +178,10 @@ test('a connected assistant is listed in Settings and is refused right after Dis
   visitor,
   clientId,
 }) => {
-  const { link, verifier } = connectLink(clientId);
   await signInWithCode(page, visitor);
   await expect(page).toHaveURL('/calendar');
-  await answerForTheAssistant(page);
-  await page.goto(link);
-  await page.getByRole('button', { name: 'Connect' }).click();
-  const answer = await answerOf(page);
-  const { access_token } = await exchangeCode(request, {
-    client_id: clientId,
-    code: answer.get('code') ?? '',
-    code_verifier: verifier,
-  });
-  expect(await toolNames(access_token)).toContain('create_doc');
+  const token = await connectAsAssistant(page, request, clientId);
+  expect(await toolNames(token)).toContain('create_doc');
 
   await page.goto('/settings/assistants');
   const apps = page.getByRole('region', { name: 'Connected apps' });
@@ -171,9 +195,35 @@ test('a connected assistant is listed in Settings and is refused right after Dis
   await expect(apps).toBeHidden();
 
   const refusal = await request.post('/api/mcp', {
-    headers: { Authorization: `Bearer ${access_token}` },
+    headers: { Authorization: `Bearer ${token}` },
   });
   expect(refusal.status()).toBe(401);
+});
+
+test('an assistant already at work stops writing after Read only in Settings and writes again after Read & write', async ({
+  page,
+  request,
+  visitor,
+  clientId,
+}) => {
+  await signInWithCode(page, visitor);
+  await expect(page).toHaveURL('/calendar');
+  const assistant = await mcpClient(
+    await connectAsAssistant(page, request, clientId),
+  );
+  const createShelf = (name: string) =>
+    assistant.callTool({ name: 'create_shelf', arguments: { name } });
+  expect((await createShelf('Verbs')).isError).toBeFalsy();
+
+  await page.goto('/settings/assistants');
+  const access = page.getByRole('button', { name: 'Access for Claude' });
+  await expect(access).toHaveText('Read & write');
+  await pickAccess(page, 'Read only');
+  await expect(createShelf('Nouns')).rejects.toThrow(/create_shelf/);
+
+  await pickAccess(page, 'Read & write');
+  expect((await createShelf('Nouns')).isError).toBeFalsy();
+  await assistant.close();
 });
 
 test('Cancel goes back to the assistant with nothing given', async ({

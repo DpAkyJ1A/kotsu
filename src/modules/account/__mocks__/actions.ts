@@ -20,6 +20,10 @@ export const updateSettingsAction = fn<typeof actions.updateSettingsAction>(
     }),
 );
 
+export const changeAppAccessAction = fn<typeof actions.changeAppAccessAction>(
+  () => Promise.resolve({ ok: true, data: undefined }),
+);
+
 export const disconnectAppAction = fn<typeof actions.disconnectAppAction>(() =>
   Promise.resolve({ ok: true, data: undefined }),
 );

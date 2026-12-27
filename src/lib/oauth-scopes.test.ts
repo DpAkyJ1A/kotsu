@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { accessOf, scopesWithin } from './oauth-scopes';
+import { accessOf, scopesWithAccess, scopesWithin } from './oauth-scopes';
 
 const EVERYTHING = ['kotsu:read', 'kotsu:write', 'offline_access'];
 
@@ -33,5 +33,22 @@ describe('scopesWithin', () => {
 
   test('never adds a scope that was not asked for', () => {
     expect(scopesWithin('read_write', ['kotsu:read'])).toEqual(['kotsu:read']);
+  });
+});
+
+describe('scopesWithAccess', () => {
+  test('read only drops the write scope and keeps the rest', () => {
+    expect(scopesWithAccess('read', EVERYTHING)).toEqual([
+      'kotsu:read',
+      'offline_access',
+    ]);
+  });
+
+  test('read and write adds the write scope once', () => {
+    const reading = ['kotsu:read', 'offline_access'];
+    const writing = scopesWithAccess('read_write', reading);
+
+    expect(writing).toEqual(['kotsu:read', 'offline_access', 'kotsu:write']);
+    expect(scopesWithAccess('read_write', writing)).toEqual(writing);
   });
 });
