@@ -14,6 +14,8 @@ import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 
 import { type AuthError, authErrorOf } from '../core/auth-error';
+import { useSendCode } from '../hooks/use-send-code';
+import { CaptchaSlot } from './captcha-slot';
 
 type ConfirmPurpose = 'addPasskey' | 'disconnectGoogle';
 
@@ -36,15 +38,14 @@ export function ConfirmWithCode({
   const [sentCodes, setSentCodes] = useState(0);
   const [error, setError] = useState<AuthError | null>(null);
   const [isPending, startTransition] = useTransition();
+  const { sendCode, captchaRef } = useSendCode();
   const strongEmail = (chunks: ReactNode) => (
     <strong className="font-semibold text-foreground">{chunks}</strong>
   );
 
-  function sendCode() {
+  function handleSend() {
     startTransition(async () => {
-      const failure = await authErrorOf(
-        authClient.emailOtp.sendVerificationOtp({ email, type: 'sign-in' }),
-      );
+      const failure = await sendCode(email);
       setError(failure);
       if (!failure) setSentCodes((count) => count + 1);
     });
@@ -120,12 +121,13 @@ export function ConfirmWithCode({
           {t('auth.newCodeSent')}
         </p>
       )}
+      <CaptchaSlot ref={captchaRef} />
       <div className="flex flex-wrap gap-2">
         <Button
           ref={focusWhenShown}
           variant={hasSentCode ? 'ghost' : 'primary'}
           size="sm"
-          onClick={sendCode}
+          onClick={handleSend}
           disabled={isPending}
         >
           {hasSentCode ? t('auth.sendNewCode') : t('auth.sendCode')}

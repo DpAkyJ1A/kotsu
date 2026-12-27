@@ -5,13 +5,14 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { type SubmitEvent, useId, useState, useTransition } from 'react';
 
-import { authClient } from '@/lib/auth-client';
 import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 
-import { type AuthError, authErrorOf } from '../core/auth-error';
+import type { AuthError } from '../core/auth-error';
 import { codePagePath } from '../core/sign-in-paths';
 import { usePasskeyAutofill } from '../hooks/use-passkey-autofill';
+import { useSendCode } from '../hooks/use-send-code';
+import { CaptchaSlot } from './captcha-slot';
 
 type EmailFormProps = { next: Route };
 
@@ -21,6 +22,7 @@ export function EmailForm({ next }: EmailFormProps) {
   const errorId = useId();
   const [error, setError] = useState<AuthError | null>(null);
   const [isPending, startTransition] = useTransition();
+  const { sendCode, captchaRef } = useSendCode();
   const passkeyError = usePasskeyAutofill(next);
   const shownError = error ?? passkeyError;
 
@@ -29,9 +31,7 @@ export function EmailForm({ next }: EmailFormProps) {
     const email = new FormData(event.currentTarget).get('email');
     if (typeof email !== 'string') return;
     startTransition(async () => {
-      const failure = await authErrorOf(
-        authClient.emailOtp.sendVerificationOtp({ email, type: 'sign-in' }),
-      );
+      const failure = await sendCode(email);
       setError(failure);
       if (!failure) router.push(codePagePath(email, next));
     });
@@ -55,6 +55,7 @@ export function EmailForm({ next }: EmailFormProps) {
           {t(`errors.${shownError}`)}
         </p>
       )}
+      <CaptchaSlot ref={captchaRef} />
       <Button type="submit" size="lg" disabled={isPending}>
         {t('sendCode')}
       </Button>

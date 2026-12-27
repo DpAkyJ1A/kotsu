@@ -6,8 +6,7 @@ import * as z from 'zod';
 import type { Db } from '@/server/db/client';
 
 import { CODES_PER_EMAIL, countSignInCode } from './count-sign-in-code';
-
-const SEND_CODE_PATH = '/email-otp/send-verification-otp';
+import { SEND_CODE_PATH } from './send-code-path';
 
 const CodeRequest = z.object({
   email: z.email().toLowerCase(),

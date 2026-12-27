@@ -7,7 +7,7 @@ import { KotsuBee } from '@/ui/kotsu-bee';
 const SITE = 'kotsu.devazx.com';
 const OPERATOR = 'Oleksii Zvaholskyi';
 const CONTACT = 'privacy@devazx.com';
-const UPDATED_ON = new Date('2026-11-19');
+const UPDATED_ON = new Date('2026-12-27');
 
 const MESSAGE_VALUES = {
   name: OPERATOR,
@@ -78,6 +78,7 @@ export function PrivacyPolicy() {
           <li>{t.rich('sharing.vercel', MESSAGE_VALUES)}</li>
           <li>{t.rich('sharing.neon', MESSAGE_VALUES)}</li>
           <li>{t.rich('sharing.resend', MESSAGE_VALUES)}</li>
+          <li>{t.rich('sharing.cloudflare', MESSAGE_VALUES)}</li>
           <li>{t.rich('sharing.google', MESSAGE_VALUES)}</li>
         </ul>
         <p>{t('sharing.abroad')}</p>

@@ -28,6 +28,6 @@ export const InRussian: Story = {
 export const KeepsItsDateWestOfUtc: Story = {
   globals: { timeZone: 'America/Los_Angeles' },
   play: async ({ canvas }) => {
-    await expect(canvas.getByText('Last updated Nov 19, 2026')).toBeVisible();
+    await expect(canvas.getByText('Last updated Dec 27, 2026')).toBeVisible();
   },
 };

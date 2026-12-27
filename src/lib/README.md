@@ -20,6 +20,10 @@ action's own, `OFFLINE` when the browser is offline (then nothing is sent), or `
 The MCP server's address on an origin (`mcp-server-url.ts`) and the OAuth scopes an assistant asks for, as the access they
 mean and back (`oauth-scopes.ts`).
 
+`turnstile.ts` runs Cloudflare's captcha in an element: `solveTurnstile` loads the script on first use, gives the token and
+takes the widget away, or fails when the script is blocked, the visitor is refused or nothing answers for 15 seconds
+(Storybook mocks it).
+
 `time-zone.ts` is the Zod schema of an IANA time zone name, checked against the runtime's `Intl`.
 
 Also the one list of each choice in user settings (`user-settings.ts`: themes, languages, week starts, time formats),

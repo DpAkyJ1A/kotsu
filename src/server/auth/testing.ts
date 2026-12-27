@@ -7,9 +7,11 @@ import { vi } from 'vitest';
 import type { Db } from '@/server/db/client';
 import { account, passkey, user } from '@/server/db/schema/auth';
 
+import type { CaptchaKeys } from './captcha-keys';
 import { type Auth, createAuth } from './create-auth';
 import { deployment, type DeploymentEnv } from './deployment';
 import { fetchPublished } from './published-clients-testing';
+import type { SendSignInCode } from './send-sign-in-code';
 
 export const TEST_SECRET = 'test-secret-with-at-least-32-characters';
 export const RP_ID = 'localhost';
@@ -35,9 +37,12 @@ const ORIGIN = `http://${HOST}`;
 const IP_PER_TEST_FILE = ['10.0', randomInt(256), randomInt(1, 255)].join('.');
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
+type TestDeps = { captchaKeys?: CaptchaKeys; sendSignInCode?: SendSignInCode };
+
 export function createTestAuth(
   db: Db,
   deploymentEnv: Partial<DeploymentEnv> = {},
+  deps: TestDeps = {},
 ) {
   const sentCodes: string[] = [];
   const auth = createAuth({
@@ -49,8 +54,10 @@ export function createTestAuth(
     },
     deployment: deployment({ TRUSTED_PROXIES: [], ...deploymentEnv }),
     google: GOOGLE,
+    captchaKeys: undefined,
     mcpUrl: MCP_URL,
     fetchClientMetadata: fetchPublished,
+    ...deps,
   });
   return { auth, sentCodes };
 }
@@ -58,6 +65,7 @@ export function createTestAuth(
 type AuthRequest = {
   path: string;
   body: object;
+  captcha?: string;
   cookie?: string;
   ip?: string;
   origin?: string;
@@ -65,10 +73,11 @@ type AuthRequest = {
 
 export function post(
   auth: Auth,
-  { path, body, cookie, ip, origin = ORIGIN }: AuthRequest,
+  { path, body, captcha, cookie, ip, origin = ORIGIN }: AuthRequest,
 ) {
   const headers = new Headers({ 'content-type': 'application/json', origin });
   if (cookie) headers.set('cookie', cookie);
+  if (captcha) headers.set('x-captcha-response', captcha);
   headers.set('x-forwarded-for', ip ?? IP_PER_TEST_FILE);
 
   return auth.handler(
@@ -80,15 +89,21 @@ export function post(
   );
 }
 
-type CodeRequest = { email?: string; type?: string; ip?: string };
+type CodeRequest = {
+  email?: string;
+  type?: string;
+  captcha?: string;
+  ip?: string;
+};
 
 export function requestCode(
   auth: Auth,
-  { email = EMAIL, type = 'sign-in', ip }: CodeRequest = {},
+  { email = EMAIL, type = 'sign-in', captcha, ip }: CodeRequest = {},
 ) {
   return post(auth, {
     path: '/email-otp/send-verification-otp',
     body: { email, type },
+    ...(captcha && { captcha }),
     ...(ip && { ip }),
   });
 }
