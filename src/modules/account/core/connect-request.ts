@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { TOKEN_SCOPES, type TokenScope } from '@/lib/token-scopes';
 
 export type ConnectRequest = {
+  clientId: string;
   clientName: string;
   returnsTo: string;
   access: TokenScope;
@@ -19,8 +20,4 @@ const THIS_COMPUTER = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
 export function isThisComputer(host: string) {
   return THIS_COMPUTER.test(host);
-}
-
-export function accessOptions(asked: TokenScope): readonly TokenScope[] {
-  return asked === 'read_write' ? ['read', 'read_write'] : ['read'];
 }

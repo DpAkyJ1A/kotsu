@@ -17,24 +17,30 @@ export default async function ConnectPage({
   const { email } = await loadAccount();
   const query = toQuery(await searchParams);
   const request = await loadConnectRequest(query);
-  const t = await getTranslations('connect');
+  const corner = <AccountLanguageMenu locale={await getLocale()} />;
+
+  if (!request) {
+    const t = await getTranslations('connect');
+    return (
+      <CenteredScreen corner={corner}>
+        <header className="grid gap-2">
+          <h1 className="text-3xl font-bold text-balance">{t('expired')}</h1>
+          <p className="text-muted-foreground">{t('expiredHint')}</p>
+        </header>
+      </CenteredScreen>
+    );
+  }
 
   return (
-    <CenteredScreen corner={<AccountLanguageMenu locale={await getLocale()} />}>
-      <header className="grid gap-2">
-        <h1 className="text-3xl font-bold text-balance">
-          {request ? t('title', { name: request.clientName }) : t('expired')}
-        </h1>
-        <p className="wrap-anywhere text-muted-foreground">
-          {request ? t('signedInAs', { email }) : t('expiredHint')}
-        </p>
-      </header>
-      {request && (
-        <ConnectAssistant
-          request={request}
-          onAnswer={answerConnectRequestAction.bind(null, query)}
-        />
-      )}
+    <CenteredScreen
+      corner={corner}
+      className="max-w-lg md:[@media(height<45rem)]:-mt-10"
+    >
+      <ConnectAssistant
+        request={request}
+        email={email}
+        onAnswer={answerConnectRequestAction.bind(null, query)}
+      />
     </CenteredScreen>
   );
 }

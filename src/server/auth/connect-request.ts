@@ -24,6 +24,7 @@ export async function findConnectRequest({
     headers,
   });
   return {
+    clientId,
     clientName: client.client_name ?? new URL(clientId).host,
     returnsTo: new URL(redirectUri).host,
     access,

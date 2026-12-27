@@ -98,7 +98,7 @@ async function connectAsAssistant(
   const { link, verifier } = connectLink(clientId);
   await answerForTheAssistant(page);
   await page.goto(link);
-  await page.getByRole('button', { name: 'Connect' }).click();
+  await page.getByRole('button', { name: 'Allow' }).click();
   const answer = await answerOf(page);
   const { access_token } = await exchangeCode(request, {
     client_id: clientId,
@@ -158,8 +158,8 @@ test('a visitor signs in, picks read only and the assistant can read but not wri
   ).toBeVisible();
   await expect(page.getByText(visitor.email)).toBeVisible();
   await expect(page.getByText('assistant.example')).toBeVisible();
-  await page.getByRole('radio', { name: 'Read only' }).click();
-  await page.getByRole('button', { name: 'Connect' }).click();
+  await page.getByRole('button', { name: 'Only let it read' }).click();
+  await page.getByRole('button', { name: 'Allow read only' }).click();
 
   const answer = await answerOf(page);
   const { access_token } = await exchangeCode(request, {
@@ -258,7 +258,7 @@ test('a link changed on the way asks to start again', async ({
   await expect(
     page.getByRole('heading', { name: "This link doesn't work any more" }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Connect' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Allow' })).toHaveCount(0);
 });
 
 test('an assistant finds the way to sign in from the refusal alone', async ({

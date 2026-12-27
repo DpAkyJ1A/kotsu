@@ -1,17 +1,19 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import type { AssistantId } from '../core/mcp-setup';
 
-type AssistantLogoProps = { id: AssistantId; className?: string };
+type AssistantLogoProps = Omit<ComponentProps<'svg'>, 'id'> & {
+  id: AssistantId;
+};
 
-export function AssistantLogo({ id, className }: AssistantLogoProps) {
+export function AssistantLogo({ id, ...props }: AssistantLogoProps) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="currentColor"
       fillRule="evenodd"
       aria-hidden="true"
-      className={className}
+      {...props}
     >
       {LOGOS[id]}
     </svg>

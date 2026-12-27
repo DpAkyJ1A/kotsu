@@ -9,7 +9,7 @@ import {
   useTransition,
 } from 'react';
 
-import { TOKEN_SCOPES, type TokenScope } from '@/lib/token-scopes';
+import type { TokenScope } from '@/lib/token-scopes';
 import { Button } from '@/ui/button';
 import {
   Dialog,
@@ -114,12 +114,7 @@ function NewTokenForm({
           readOnly={isCreating}
         />
       </div>
-      <AccessPicker
-        options={TOKEN_SCOPES}
-        value={scope}
-        onChange={setScope}
-        disabled={isCreating}
-      />
+      <AccessPicker value={scope} onChange={setScope} disabled={isCreating} />
       <DialogFooter>
         <DialogClose asChild>
           <Button variant="ghost" disabled={isCreating}>

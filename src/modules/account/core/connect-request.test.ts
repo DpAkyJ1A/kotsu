@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 
-import { accessOptions, isThisComputer } from './connect-request';
+import { isThisComputer } from './connect-request';
 
 describe('isThisComputer', () => {
   test.for(['localhost:3118', 'localhost', '127.0.0.1:52011', '[::1]:8080'])(
@@ -16,14 +16,4 @@ describe('isThisComputer', () => {
       expect(isThisComputer(host)).toBe(false);
     },
   );
-});
-
-describe('accessOptions', () => {
-  test('an assistant that asks to write can be given less', () => {
-    expect(accessOptions('read_write')).toEqual(['read', 'read_write']);
-  });
-
-  test('an assistant that asks only to read is never offered more', () => {
-    expect(accessOptions('read')).toEqual(['read']);
-  });
 });

@@ -37,6 +37,17 @@ export const Default: Story = {
   },
 };
 
+export const ContentThatJustFitsDoesNotScroll: Story = {
+  args: {
+    children: <div className="h-[calc(100dvh-5.5rem)] rounded-xl border" />,
+  },
+  play: async ({ canvas }) => {
+    const screen = canvas.getByRole('main').parentElement;
+
+    await expect(screen?.getBoundingClientRect().height).toBe(innerHeight);
+  },
+};
+
 export const TallContentOnAPhone: Story = {
   globals: { viewport: { value: 'mobile2' } },
   args: {

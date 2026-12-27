@@ -217,6 +217,7 @@ describe('the connect page', () => {
     const { query } = await askToConnect(auth, CLAUDE_CODE, { cookie });
 
     expect(await findConnectRequest({ auth, headers, query })).toEqual({
+      clientId: CLAUDE_CODE.id,
       clientName: 'Claude Code',
       returnsTo: 'localhost:3118',
       access: 'read_write',
