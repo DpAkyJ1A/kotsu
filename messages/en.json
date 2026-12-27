@@ -333,7 +333,8 @@
   "practice": {
     "pickSets": "Pick sets and how many cards from each.",
     "empty": "No cards to practise yet",
-    "emptyHint": "Type /card in a doc to add one, and its doc shows up here.",
+    "emptyHint": "Type <command>/card</command> in a doc to make the first one.",
+    "wakeBee": "Wake the bee",
     "goToShelves": "Go to Shelves",
     "sets": "Sets on {name}",
     "counts": "{cards, plural, one {# card} other {# cards}}{toReview, plural, =0 {} other { · # to review}}{new, plural, =0 {} other { · # new}}",

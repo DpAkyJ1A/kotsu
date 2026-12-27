@@ -65,6 +65,13 @@ with the hint in a tooltip and Start always on their line. With no cards picked 
 Mix needs two sets (`canMix`); with fewer it stays as it was and says why. Both preset views share `usePresetActions`.
 ⌘↵ (Ctrl Enter) starts the session from anywhere on the screen but a dialog.
 
+With no cards at all the screen is `EmptySetup`: the bee naps on the outlines of an empty deck (`NappingBee`), then why
+the screen is empty, `/card` as the way to make the first card, and one button: Go to Shelves, or New doc on the first
+shelf when there are shelves but no docs. The bee breathes and snores for about 14 s and then rests; a tap wakes it for one hop, after which it dozes off
+again. The scene is one SVG moved by CSS alone (`empty-setup.css`, imported from `globals.css`), every animation is
+`motion-safe:`, and with reduced motion a tap only takes the snores away. On a low and wide screen (a phone on its
+side) the picture stands beside the text.
+
 A doc can be picked on top of its picked shelf: its cards come in addition to the shelf's, with no card twice (see
 `cardsToDrawFrom`). The screen says so by structure, not signs: a line in the shelf's colour holds its docs while the
 shelf is picked, a doc picked on top reads “on top of the shelf”, and `pickedSets` puts it right under its shelf in the
