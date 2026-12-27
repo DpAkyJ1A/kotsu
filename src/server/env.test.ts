@@ -64,6 +64,15 @@ describe('env', () => {
     ).toBe(false);
   });
 
+  test.for(['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'])(
+    'refuses %s without the other Turnstile key, so a typo cannot turn the captcha off',
+    async (name) => {
+      await expect(loadEnv({ [name]: 'key' })).rejects.toThrow(
+        'set both or neither',
+      );
+    },
+  );
+
   test.for([
     { name: 'TRUSTED_PROXIES', value: 'proxy.example.com' },
     { name: 'APP_URL', value: 'kotsu.example.com' },

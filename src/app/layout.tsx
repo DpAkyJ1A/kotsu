@@ -7,6 +7,8 @@ import { getLocale } from 'next-intl/server';
 
 import { themeColors } from '@/lib/theme-color';
 import { THEME_COOKIE, themeAttribute, themeFrom } from '@/lib/theme-cookie';
+import { CaptchaProvider } from '@/modules/account';
+import { captchaSiteKey } from '@/server/auth/auth';
 import { findCtx } from '@/server/ctx/get-ctx';
 import { manrope } from '@/ui/font';
 
@@ -31,7 +33,9 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
       data-theme={themeAttribute(theme)}
     >
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <CaptchaProvider siteKey={captchaSiteKey}>{children}</CaptchaProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

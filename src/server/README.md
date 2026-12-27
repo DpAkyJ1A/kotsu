@@ -26,6 +26,10 @@ args)` from `mcp/testing.ts`, which skip the token.
 one address the tokens are for, made from `deployment()`. Tests connect as Claude, Claude Code or ChatGPT with
 `connect(auth, client, …)` from `oauth-testing.ts`; the client documents come from `published-clients-testing.ts`, not
 from the network.
+Sending a sign-in code passes three gates in this order: requests per IP (Better Auth), the captcha (Better Auth's plugin,
+on when both Turnstile keys are set, `captcha-keys.ts`) and codes per address (`limit-sign-in-codes.ts`), so a request
+without a captcha doesn't use up an address's codes. Better Auth logs an email that failed and still answers with success;
+`code-delivery.ts` turns that into `CODE_NOT_SENT`.
 `lockUserWrites(ctx)` in `lock-user-writes.ts` takes the user's write lock (`pg_advisory_xact_lock` on their id) until
 the transaction ends, so a write that counts the user's rows first (a place at the end of a list, the storage quota)
 can't run beside another such write of theirs; it belongs inside `command.tx()`, as the first statement that locks.

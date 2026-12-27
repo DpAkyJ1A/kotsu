@@ -8,6 +8,11 @@ go on to the passkey offer on a device that can hold one (`hooks/page-after-sign
 failures back to `/sign-in?error=…`: a cancel (`SIGN_IN_CANCELLED`) just reloads the page clean, anything else shows
 one message under the button.
 
+Sending a code: the three forms that ask for one (`EmailForm`, `CodeForm`, `ConfirmWithCode` in Settings) go through
+`useSendCode`. When the server has Turnstile keys, it solves the captcha first; its site key comes from
+`CaptchaProvider` in the root layout. Cloudflare is contacted only then, so signing in with Google or a passkey never
+touches it, and `CaptchaSlot` takes no room until Turnstile wants a click. Without an answer the code isn't asked for.
+
 Privacy: `PrivacyPolicy` is the text of the public `/privacy` page, linked under the sign-in form. Who runs Kotsu, the
 contact address and the date it was last updated are constants at the top of the file, the text is in the messages.
 

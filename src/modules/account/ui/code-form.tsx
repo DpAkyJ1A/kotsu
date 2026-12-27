@@ -20,6 +20,8 @@ import { Input } from '@/ui/input';
 
 import { type AuthError, authErrorOf } from '../core/auth-error';
 import { pageAfterSignIn } from '../hooks/page-after-sign-in';
+import { useSendCode } from '../hooks/use-send-code';
+import { CaptchaSlot } from './captcha-slot';
 
 const CODE_LENGTH = 6;
 
@@ -34,6 +36,7 @@ export function CodeForm({ email, next }: CodeFormProps) {
   const [error, setError] = useState<AuthError | null>(null);
   const [isNewCodeSent, setIsNewCodeSent] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const { sendCode, captchaRef } = useSendCode();
 
   function signIn(otp: string) {
     startTransition(async () => {
@@ -48,9 +51,7 @@ export function CodeForm({ email, next }: CodeFormProps) {
 
   function sendNewCode() {
     startTransition(async () => {
-      const failure = await authErrorOf(
-        authClient.emailOtp.sendVerificationOtp({ email, type: 'sign-in' }),
-      );
+      const failure = await sendCode(email);
       setError(failure);
       setIsNewCodeSent(!failure);
       formRef.current?.reset();
@@ -114,6 +115,7 @@ export function CodeForm({ email, next }: CodeFormProps) {
           {t('signIn')}
         </Button>
       </form>
+      <CaptchaSlot ref={captchaRef} />
       <div className="flex flex-wrap justify-between gap-2">
         <Button
           variant="ghost"

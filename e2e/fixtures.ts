@@ -10,6 +10,7 @@ import { session, user, verification } from '@/server/db/schema/auth';
 import { userSettings } from '@/server/db/schema/settings';
 
 export const WITHOUT_GOOGLE_URL = 'http://localhost:5688';
+export const WITH_CAPTCHA_URL = 'http://localhost:5689';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

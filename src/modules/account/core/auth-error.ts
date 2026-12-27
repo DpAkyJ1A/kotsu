@@ -5,6 +5,8 @@ export type AuthError =
   | 'tooManyAttempts'
   | 'tooManyRequests'
   | 'tooManyCodes'
+  | 'captchaFailed'
+  | 'codeNotSent'
   | 'passkeyFailed'
   | 'passkeyExists'
   | 'sessionNotFresh'
@@ -23,6 +25,9 @@ const ERROR_BY_CODE: Partial<Record<string, AuthError>> = {
   OTP_EXPIRED: 'expiredCode',
   TOO_MANY_ATTEMPTS: 'tooManyAttempts',
   TOO_MANY_CODES: 'tooManyCodes',
+  MISSING_RESPONSE: 'captchaFailed',
+  VERIFICATION_FAILED: 'captchaFailed',
+  CODE_NOT_SENT: 'codeNotSent',
   PASSKEY_NOT_FOUND: 'passkeyFailed',
   AUTHENTICATION_FAILED: 'passkeyFailed',
   CHALLENGE_NOT_FOUND: 'passkeyFailed',

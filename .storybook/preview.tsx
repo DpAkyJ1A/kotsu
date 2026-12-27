@@ -11,6 +11,7 @@ import { LOCALES } from '@/lib/user-settings';
 import { manrope } from '@/ui/font';
 
 sb.mock('../src/lib/auth-client.ts');
+sb.mock('../src/lib/turnstile.ts');
 sb.mock('../src/modules/account/actions.ts');
 sb.mock('../src/modules/docs/actions.ts');
 sb.mock('../src/modules/onboarding/actions.ts');

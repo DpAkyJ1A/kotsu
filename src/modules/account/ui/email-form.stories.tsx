@@ -1,10 +1,12 @@
-import type { Meta, StoryObj } from '@storybook/nextjs-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/nextjs-vite';
 import { getRouter } from '@storybook/nextjs-vite/navigation.mock';
 import { expect, mocked, waitFor } from 'storybook/test';
 
 import { authClient, browserSupportsWebAuthnAutofill } from '@/lib/auth-client';
+import { solveTurnstile } from '@/lib/turnstile';
 
 import { toNextPath } from '../core/sign-in-paths';
+import { CaptchaProvider } from './captcha-provider';
 import { EmailForm } from './email-form';
 
 const ADA = {
@@ -106,6 +108,74 @@ export const TooManyCodesToThisAddress: Story = {
       'Too many codes sent to this address. Try again in 15 minutes.',
     );
     await expect(getRouter().push).not.toHaveBeenCalled();
+  },
+};
+
+export const SaysWhenTheEmailCannotBeSent: Story = {
+  beforeEach: () => {
+    mocked(authClient.emailOtp.sendVerificationOtp).mockResolvedValue({
+      data: null,
+      error: {
+        status: 503,
+        statusText: 'Service Unavailable',
+        code: 'CODE_NOT_SENT',
+      },
+    });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+    await userEvent.click(canvas.getByRole('button', { name: 'Send code' }));
+
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      "We couldn't send the email. Sign in with Google, or try again later.",
+    );
+    await expect(getRouter().push).not.toHaveBeenCalled();
+  },
+};
+
+const withCaptcha: Decorator = (Story) => (
+  <CaptchaProvider siteKey="site-key">
+    <Story />
+  </CaptchaProvider>
+);
+
+export const SendsTheSolvedCaptchaWithTheRequest: Story = {
+  decorators: [withCaptcha],
+  beforeEach: () => {
+    mocked(solveTurnstile).mockResolvedValue('solved');
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+    await userEvent.click(canvas.getByRole('button', { name: 'Send code' }));
+
+    await waitFor(() =>
+      expect(authClient.emailOtp.sendVerificationOtp).toHaveBeenCalledWith({
+        email: 'ada@example.com',
+        type: 'sign-in',
+        fetchOptions: { headers: { 'x-captcha-response': 'solved' } },
+      }),
+    );
+  },
+};
+
+export const AsksForNoCodeWhenTheCaptchaFails: Story = {
+  decorators: [withCaptcha],
+  beforeEach: () => {
+    mocked(solveTurnstile).mockRejectedValue(new Error('blocked'));
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText('Email'), 'ada@example.com');
+    await userEvent.click(canvas.getByRole('button', { name: 'Send code' }));
+
+    await expect(await canvas.findByRole('alert')).toHaveTextContent(
+      "The bot check didn't go through.",
+    );
+    await expect(
+      authClient.emailOtp.sendVerificationOtp,
+    ).not.toHaveBeenCalled();
+    await expect(
+      canvas.getByRole('button', { name: 'Send code' }),
+    ).toBeEnabled();
   },
 };
 

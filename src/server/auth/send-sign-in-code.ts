@@ -5,7 +5,7 @@ import { Resend } from 'resend';
 
 import { env } from '@/server/env';
 
-type SignInCode = { email: string; otp: string; minutesValid: number };
+export type SignInCode = { email: string; otp: string; minutesValid: number };
 
 type ResendSender = { apiKey: string; from: string };
 

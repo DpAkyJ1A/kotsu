@@ -4,13 +4,15 @@ import { drizzleAdapter } from '@better-auth/drizzle-adapter/relations-v2';
 import { passkey } from '@better-auth/passkey';
 import { betterAuth } from 'better-auth';
 import { nextCookies } from 'better-auth/next-js';
-import { emailOTP } from 'better-auth/plugins';
+import { captcha, emailOTP } from 'better-auth/plugins';
 
 import { signInPath } from '@/lib/sign-in-path';
 import type { Db } from '@/server/db/client';
 import * as authSchema from '@/server/db/schema/auth';
 import * as oauthSchema from '@/server/db/schema/oauth';
 
+import type { CaptchaKeys } from './captcha-keys';
+import { codeDelivery } from './code-delivery';
 import { deleteExpiredOAuthRows } from './delete-expired-oauth-rows';
 import { deleteExpiredSignInRows } from './delete-expired-sign-in-rows';
 import type { Deployment } from './deployment';
@@ -22,6 +24,7 @@ import {
   UNUSED_OAUTH_PATHS,
 } from './oauth-server';
 import { passkeyName } from './passkey-name';
+import { SEND_CODE_PATH } from './send-code-path';
 import type { SendSignInCode } from './send-sign-in-code';
 
 const CODE_LIFETIME_MINUTES = 5;
@@ -42,6 +45,7 @@ type AuthDeps = OAuthServerDeps & {
   sendSignInCode: SendSignInCode;
   deployment: Deployment;
   google: GoogleClient | undefined;
+  captchaKeys: CaptchaKeys | undefined;
 };
 
 export function createAuth({
@@ -50,9 +54,12 @@ export function createAuth({
   sendSignInCode,
   deployment,
   google,
+  captchaKeys,
   mcpUrl,
   fetchClientMetadata,
 }: AuthDeps) {
+  const { deliver, reportFailure } = codeDelivery(sendSignInCode);
+
   return betterAuth({
     secret,
     baseURL: deployment.baseURL,
@@ -68,7 +75,7 @@ export function createAuth({
     rateLimit: { enabled: true, storage: 'database' },
     disabledPaths: [...UNUSED_EMAIL_OTP_PATHS, ...UNUSED_OAUTH_PATHS],
     onAPIError: { errorURL: signInPath(null) },
-    hooks: { before: limitSignInCodes(db) },
+    hooks: { before: limitSignInCodes(db), after: reportFailure },
     socialProviders: google
       ? { google: { ...google, prompt: 'select_account' } }
       : {},
@@ -87,16 +94,16 @@ export function createAuth({
       },
     },
     plugins: [
+      ...captchaOnCodes(captchaKeys),
       emailOTP({
         expiresIn: CODE_LIFETIME_MINUTES * 60,
         storeOTP: 'encrypted',
-        sendVerificationOTP: async ({ email, otp, type }) => {
+        sendVerificationOTP: async ({ email, otp, type }, ctx) => {
           if (type !== 'sign-in') return;
-          await sendSignInCode({
-            email,
-            otp,
-            minutesValid: CODE_LIFETIME_MINUTES,
-          });
+          await deliver(
+            { email, otp, minutesValid: CODE_LIFETIME_MINUTES },
+            ctx?.request,
+          );
         },
       }),
       passkey({
@@ -116,6 +123,17 @@ export function createAuth({
       nextCookies(),
     ],
   });
+}
+
+function captchaOnCodes(keys: CaptchaKeys | undefined) {
+  if (!keys) return [];
+  return [
+    captcha({
+      provider: 'cloudflare-turnstile',
+      secretKey: keys.secretKey,
+      endpoints: [SEND_CODE_PATH],
+    }),
+  ];
 }
 
 async function deleteExpiredRows(db: Db, now: Date) {

@@ -5,6 +5,7 @@ nextEnv.loadEnvConfig(process.cwd());
 
 const LOCAL_URL = 'http://localhost:5687';
 const WITHOUT_GOOGLE_URL = 'http://localhost:5688';
+const WITH_CAPTCHA_URL = 'http://localhost:5689';
 const isCI = Boolean(process.env.CI);
 // Set to test a deployment instead of a local build (the smoke tests); then no server is started
 const deploymentURL = process.env.PLAYWRIGHT_BASE_URL;
@@ -46,6 +47,9 @@ export default defineConfig({
             // Made-up Google keys turn the button on; the tests stop at Google's door
             env: {
               RESEND_API_KEY: '',
+              TURNSTILE_SITE_KEY: '',
+              TURNSTILE_SECRET_KEY: '',
+              SIGN_IN_CODES_IN_LOG: 'true',
               GOOGLE_CLIENT_ID: 'kotsu-e2e.apps.googleusercontent.com',
               GOOGLE_CLIENT_SECRET: 'e2e-only-google-secret',
             },
@@ -57,8 +61,22 @@ export default defineConfig({
             reuseExistingServer: !isCI,
             env: {
               RESEND_API_KEY: '',
+              TURNSTILE_SITE_KEY: '',
+              TURNSTILE_SECRET_KEY: '',
               GOOGLE_CLIENT_ID: '',
               GOOGLE_CLIENT_SECRET: '',
+            },
+          },
+          {
+            // The same build with the captcha on, by Cloudflare's test keys that let everyone through
+            command: 'pnpm exec next start --port 5689',
+            url: WITH_CAPTCHA_URL,
+            reuseExistingServer: !isCI,
+            env: {
+              RESEND_API_KEY: '',
+              SIGN_IN_CODES_IN_LOG: 'true',
+              TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+              TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
             },
           },
         ],
