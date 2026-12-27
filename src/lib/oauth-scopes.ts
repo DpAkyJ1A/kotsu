@@ -15,3 +15,11 @@ export function scopesWithin(access: TokenScope, requested: readonly string[]) {
     (scope) => scope !== WRITE_SCOPE || access === 'read_write',
   );
 }
+
+export function scopesWithAccess(
+  access: TokenScope,
+  allowed: readonly string[],
+) {
+  const others = allowed.filter((scope) => scope !== WRITE_SCOPE);
+  return access === 'read_write' ? [...others, WRITE_SCOPE] : others;
+}

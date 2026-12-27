@@ -32,7 +32,11 @@ import {
 } from '@/server/db/schema/oauth';
 import { dbTest as test } from '@/server/db/testing';
 
-import { disconnectApp, listConnectedApps } from './connected-apps';
+import {
+  changeAppAccess,
+  disconnectApp,
+  listConnectedApps,
+} from './connected-apps';
 import { recordConnectionUse } from './record-connection-use';
 import { NOW } from './testing';
 
@@ -182,6 +186,105 @@ describe('listConnectedApps', () => {
 
     expect(await namesOf(ctx)).toEqual([]);
     expect(await namesOf(grace.ctx)).toEqual(['Claude']);
+  });
+});
+
+describe('changeAppAccess', () => {
+  test('read only counts from the next call, and read and write gives writing back to the same token', async ({
+    db,
+  }) => {
+    const { auth, cookie, ctx } = await signedIn(db);
+    const claude = await connect(auth, CLAUDE, {
+      cookie,
+      access: 'read_write',
+    });
+    const [app] = await listConnectedApps(ctx);
+    const id = app?.id ?? '';
+
+    await changeAppAccess(ctx, { id, scope: 'read' });
+    expect(await use(db, claude.access_token)).toMatchObject({ scope: 'read' });
+    expect(await listConnectedApps(ctx)).toEqual([
+      { ...app, scope: 'read', lastUsedAt: NOW },
+    ]);
+
+    await changeAppAccess(ctx, { id, scope: 'read_write' });
+    expect(await use(db, claude.access_token)).toMatchObject({
+      scope: 'read_write',
+    });
+  });
+
+  test('an app connected with read only can write after the change, also once its token is renewed', async ({
+    db,
+  }) => {
+    const { auth, cookie, ctx } = await signedIn(db);
+    const chatGpt = await connect(auth, CHATGPT, { cookie, access: 'read' });
+    const [app] = await listConnectedApps(ctx);
+
+    await changeAppAccess(ctx, { id: app?.id ?? '', scope: 'read_write' });
+    const renewed = await tokensIn(
+      await refresh(auth, CHATGPT, chatGpt.refresh_token),
+    );
+
+    for (const token of [chatGpt.access_token, renewed.access_token]) {
+      expect(await use(db, token)).toMatchObject({ scope: 'read_write' });
+    }
+  });
+
+  test("leaves the person's other apps and another person's same app as they were", async ({
+    db,
+  }) => {
+    const { auth, cookie, ctx } = await signedIn(db);
+    await connect(auth, CLAUDE_CODE, { cookie, access: 'read' });
+    await connect(auth, CLAUDE, { cookie, access: 'read' });
+    const grace = await connectGraceToClaude(db);
+    const claude = (await listConnectedApps(ctx)).find(
+      ({ name }) => name === 'Claude',
+    );
+
+    await changeAppAccess(ctx, { id: claude?.id ?? '', scope: 'read_write' });
+
+    const scopes = (await listConnectedApps(ctx)).map(({ name, scope }) => [
+      name,
+      scope,
+    ]);
+    expect(Object.fromEntries(scopes)).toEqual({
+      Claude: 'read_write',
+      'Claude Code': 'read',
+    });
+    expect(await use(db, grace.accessToken)).toMatchObject({ scope: 'read' });
+  });
+
+  test('a disconnected app is not brought back', async ({ db }) => {
+    const { auth, cookie, ctx } = await signedIn(db);
+    const claude = await connect(auth, CLAUDE, { cookie, access: 'read' });
+    const [app] = await listConnectedApps(ctx);
+    const id = app?.id ?? '';
+    await disconnectApp(ctx, { id });
+
+    await expect(
+      changeAppAccess(ctx, { id, scope: 'read_write' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    expect(await use(db, claude.access_token)).toBeNull();
+    expect(await db.$count(oauthConsent)).toBe(0);
+  });
+
+  test("refuses another person's app and leaves its access alone", async ({
+    db,
+  }) => {
+    const { auth, cookie, ctx } = await signedIn(db);
+    const claude = await connect(auth, CLAUDE, { cookie, access: 'read' });
+    const [app] = await listConnectedApps(ctx);
+    const grace = await createUser(db, 'grace@example.com');
+
+    await expect(
+      changeAppAccess(await ctxOf(db, grace, ctx.now), {
+        id: app?.id ?? '',
+        scope: 'read_write',
+      }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
+
+    expect(await use(db, claude.access_token)).toMatchObject({ scope: 'read' });
   });
 });
 

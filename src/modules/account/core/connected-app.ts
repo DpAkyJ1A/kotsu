@@ -4,6 +4,11 @@ import { TOKEN_SCOPES } from '@/lib/token-scopes';
 
 import type { AssistantId } from './mcp-setup';
 
+export const ChangeAppAccessInput = z.strictObject({
+  id: z.uuid(),
+  scope: z.enum(TOKEN_SCOPES),
+});
+
 export const DisconnectAppInput = z.strictObject({ id: z.uuid() });
 
 export const ConnectedApp = z.object({

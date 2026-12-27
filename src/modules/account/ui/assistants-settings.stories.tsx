@@ -12,6 +12,7 @@ import {
 import { toast, Toaster } from '@/ui/toast';
 
 import {
+  changeAppAccessAction,
   createTokenAction,
   disconnectAppAction,
   regenerateTokenAction,
@@ -163,6 +164,146 @@ export const NothingAboutAppsUntilOneIsConnected: Story = {
     await expect(
       canvas.queryByRole('region', { name: 'Connected apps' }),
     ).not.toBeInTheDocument();
+  },
+};
+
+async function openAccessOf(
+  { canvas, userEvent }: Pick<PlayContext, 'canvas' | 'userEvent'>,
+  label: string,
+) {
+  await userEvent.click(await canvas.findByRole('button', { name: label }));
+  return within(await screen.findByRole('menu'));
+}
+
+export const ChangesTheAccessOfAnApp: Story = {
+  beforeEach: () => {
+    appAnswers = [
+      listing([CHATGPT_APP, CLAUDE_APP]),
+      listing([{ ...CHATGPT_APP, scope: 'read_write' }, CLAUDE_APP]),
+    ];
+  },
+  play: async ({ canvas, userEvent }) => {
+    const menu = await openAccessOf(
+      { canvas, userEvent },
+      'Access for ChatGPT: Read only',
+    );
+    await expect(
+      menu.getByRole('menuitemradio', { name: /^Read only/ }),
+    ).toBeChecked();
+    await userEvent.click(
+      menu.getByRole('menuitemradio', { name: /^Read & write/ }),
+    );
+
+    await expect(changeAppAccessAction).toHaveBeenCalledWith({
+      id: CHATGPT_APP.id,
+      scope: 'read_write',
+    });
+    await waitFor(() =>
+      expect(
+        canvas.getByRole('button', {
+          name: 'Access for ChatGPT: Read & write',
+        }),
+      ).toHaveFocus(),
+    );
+  },
+};
+
+export const ShowsThePickedAccessBeforeItIsSaved: Story = {
+  beforeEach: withApps,
+  play: async ({ canvas, userEvent }) => {
+    const saving = Promise.withResolvers<{ ok: true; data: undefined }>();
+    mocked(changeAppAccessAction).mockReturnValue(saving.promise);
+    const menu = await openAccessOf(
+      { canvas, userEvent },
+      'Access for ChatGPT: Read only',
+    );
+    await userEvent.click(
+      menu.getByRole('menuitemradio', { name: /^Read & write/ }),
+    );
+
+    await expect(
+      await canvas.findByRole('button', {
+        name: 'Access for ChatGPT: Read & write',
+      }),
+    ).toBeVisible();
+    saving.resolve({ ok: true, data: undefined });
+  },
+};
+
+export const ASavedAccessStaysAndCanBeUndoneWhenTheListDoesNotReload: Story = {
+  beforeEach: withApps,
+  play: async ({ canvas, userEvent }) => {
+    const before = await openAccessOf(
+      { canvas, userEvent },
+      'Access for ChatGPT: Read only',
+    );
+    const failedReload = fn(serverError);
+    appAnswers = [failedReload];
+    await userEvent.click(
+      before.getByRole('menuitemradio', { name: /^Read & write/ }),
+    );
+    await waitFor(() => expect(failedReload).toHaveBeenCalled());
+    await failedReload.mock.results[0]?.value;
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+
+    const after = await openAccessOf(
+      { canvas, userEvent },
+      'Access for ChatGPT: Read & write',
+    );
+    await userEvent.click(
+      after.getByRole('menuitemradio', { name: /^Read only/ }),
+    );
+
+    await expect(changeAppAccessAction).toHaveBeenLastCalledWith({
+      id: CHATGPT_APP.id,
+      scope: 'read',
+    });
+  },
+};
+
+export const PickingTheSameAccessAsksNothing: Story = {
+  beforeEach: withApps,
+  play: async ({ canvas, userEvent }) => {
+    const menu = await openAccessOf(
+      { canvas, userEvent },
+      'Access for ChatGPT: Read only',
+    );
+    await userEvent.click(
+      menu.getByRole('menuitemradio', { name: /^Read only/ }),
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument(),
+    );
+    await expect(changeAppAccessAction).not.toHaveBeenCalled();
+  },
+};
+
+export const AnAccessThatWasNotSavedGoesBack: Story = {
+  beforeEach: () => {
+    withApps();
+    mocked(changeAppAccessAction).mockResolvedValue({
+      ok: false,
+      error: { code: 'INTERNAL' },
+    });
+  },
+  play: async ({ canvas, userEvent }) => {
+    const menu = await openAccessOf(
+      { canvas, userEvent },
+      'Access for Claude: Read & write',
+    );
+    await userEvent.click(
+      menu.getByRole('menuitemradio', { name: /^Read only/ }),
+    );
+
+    await shownToast('Something went wrong. Try again.');
+    await expect(
+      await canvas.findByRole('button', {
+        name: 'Access for Claude: Read & write',
+      }),
+    ).toBeVisible();
   },
 };
 

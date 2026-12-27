@@ -702,6 +702,7 @@
       "appsLoadFailed": "Couldn't load your connected apps.",
       "connectedOn": "since {date, date, monthDayYear}",
       "disconnect": "Disconnect",
+      "appAccess": "Access for {name}: {access}",
       "disconnectApp": "Disconnect {name}",
       "disconnectTitle": "Disconnect {name}?",
       "disconnectDescription": "{name} loses access to your Kotsu at once, on every device where it's signed in. Personal tokens keep working. You can connect it again at any time.",

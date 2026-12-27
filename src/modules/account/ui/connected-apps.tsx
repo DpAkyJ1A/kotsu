@@ -11,6 +11,7 @@ import {
   retryConnectedApps,
   useConnectedApps,
 } from '../hooks/use-connected-apps';
+import { AppAccess } from './app-access';
 import { AssistantLogo } from './assistant-logo';
 import { DisconnectApp } from './disconnect-app';
 import { LastUsed } from './last-used';
@@ -64,8 +65,8 @@ function AppRow({ app }: { app: ConnectedApp }) {
         </span>
         <span className="flex flex-col gap-x-2 gap-y-0.5 text-xs @sm:flex-row @sm:items-center">
           <LastUsed at={app.lastUsedAt} />
-          <span className="text-muted-foreground @sm:before:mr-2 @sm:before:content-['·']">
-            {t(`scopes.${app.scope}`)}
+          <span className="flex items-center text-muted-foreground @sm:before:mr-2 @sm:before:content-['·']">
+            <AppAccess app={app} />
           </span>
         </span>
       </span>

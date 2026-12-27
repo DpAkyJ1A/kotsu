@@ -119,7 +119,8 @@ Docker Compose command starts the app with its database (see [Self-hosting](#sel
 makes personal tokens and shows how to connect Claude Code, Codex, Cursor, VS Code, Gemini CLI and Devin. Claude (on the
 web, on the desktop and on a phone) and ChatGPT connect without a token: give them the server's address, sign in to Kotsu
 and pick what they may do, read only or read and write. The same page lists the apps connected this way, with their
-access and when they were last used, and Disconnect takes the access back at once. A connected assistant can search your
+access and when they were last used. You can switch an app between read only and read and write there, and Disconnect
+takes the access back at once. A connected assistant can search your
 shelves, docs and cards, list your shelves and cards (with each card's status and when you last practised it) and read a
 doc as Markdown. Read and write access also lets it build for you: make a shelf, a doc from Markdown (its `<details>`
 blocks become cards), add text or cards at the end of a doc, and save a practice preset. It can't delete or change what

@@ -2,7 +2,7 @@ import 'server-only';
 
 import { and, desc, eq, exists, gt, isNull, or } from 'drizzle-orm';
 
-import { accessOf } from '@/lib/oauth-scopes';
+import { accessOf, scopesWithAccess } from '@/lib/oauth-scopes';
 import type { Ctx } from '@/server/ctx/load-ctx';
 import {
   oauthAccessToken,
@@ -12,7 +12,11 @@ import {
 } from '@/server/db/schema/oauth';
 import { AppError, command } from '@/server/domain';
 
-import { type ConnectedApp, DisconnectAppInput } from '../core/connected-app';
+import {
+  ChangeAppAccessInput,
+  type ConnectedApp,
+  DisconnectAppInput,
+} from '../core/connected-app';
 
 export async function listConnectedApps(ctx: Ctx): Promise<ConnectedApp[]> {
   const rows = await ctx.db
@@ -44,12 +48,32 @@ export async function listConnectedApps(ctx: Ctx): Promise<ConnectedApp[]> {
   });
 }
 
+export const changeAppAccess = command.tx(
+  ChangeAppAccessInput,
+  async (ctx, { id, scope }) => {
+    const [consent] = await ctx.db
+      .select({ scopes: oauthConsent.scopes })
+      .from(oauthConsent)
+      .where(ownConsent(ctx, id))
+      .for('update');
+    if (!consent) throw new AppError('NOT_FOUND');
+
+    await ctx.db
+      .update(oauthConsent)
+      .set({
+        scopes: scopesWithAccess(scope, consent.scopes),
+        updatedAt: ctx.now,
+      })
+      .where(ownConsent(ctx, id));
+  },
+);
+
 export const disconnectApp = command.tx(
   DisconnectAppInput,
   async (ctx, { id }) => {
     const [consent] = await ctx.db
       .delete(oauthConsent)
-      .where(and(eq(oauthConsent.id, id), eq(oauthConsent.userId, ctx.userId)))
+      .where(ownConsent(ctx, id))
       .returning({ clientId: oauthConsent.clientId });
     if (!consent) throw new AppError('NOT_FOUND');
 
@@ -65,6 +89,10 @@ export const disconnectApp = command.tx(
     }
   },
 );
+
+function ownConsent(ctx: Ctx, id: string) {
+  return and(eq(oauthConsent.id, id), eq(oauthConsent.userId, ctx.userId));
+}
 
 function hasLiveToken(
   ctx: Ctx,

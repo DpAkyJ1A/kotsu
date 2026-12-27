@@ -702,6 +702,7 @@
       "appsLoadFailed": "Не удалось загрузить подключённые приложения.",
       "connectedOn": "с {date, date, monthDayYear}",
       "disconnect": "Отключить",
+      "appAccess": "Доступ для {name}: {access}",
       "disconnectApp": "Отключить {name}",
       "disconnectTitle": "Отключить {name}?",
       "disconnectDescription": "{name} сразу потеряет доступ к твоему Kotsu на всех устройствах, где выполнен вход. Личные токены продолжат работать. Подключить снова можно в любой момент.",
